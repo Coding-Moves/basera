@@ -12,6 +12,10 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. The first
 
 Postgres is the database selected in the supplied MVP plan. This repository does not configure MySQL.
 
+## Project documentation
+
+The in-app [project documentation](app/docs/page.tsx) describes the current code and the product direction. The supplied [MVP overview PDF](public/docs/Basera-Project-Overview.pdf) is a planning reference; its proposed features and package prices are not a statement that those features are already live.
+
 ## Repository map
 
 ```text
@@ -24,7 +28,7 @@ supabase/seed.sql            Package and Multan area reference data
 .github/workflows/ci.yml     Lint, typecheck and production build on PRs
 ```
 
-The opening page is a branded shell. Authentication screens, search, property pages and dealer tools are intentionally the next implementation phases.
+The opening page is a branded shell. Authentication screens, search, property pages and dealer tools are intentionally the next implementation phases. A short brand animation appears when a page session first opens; the animated mark respects the browser's reduced-motion preference.
 
 ## Run the web app
 
