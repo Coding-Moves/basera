@@ -1,5 +1,6 @@
 import { House, MapPin, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { InstallAppButton } from "@/components/install-app-button";
 
 const nextSteps = [
   "Explore rental homes",
@@ -11,17 +12,20 @@ export default function Home() {
   return (
     <main className="min-h-screen overflow-hidden bg-page text-ink">
       <div className="site-shell">
-        <header className="flex items-center justify-between py-6 sm:py-8">
-          <Link aria-label="Basera home" className="flex items-center gap-2.5" href="/">
+        <header className="flex items-center justify-between gap-3 py-6 sm:py-8">
+          <Link aria-label="Basera home" className="flex shrink-0 items-center gap-2.5" href="/">
             <span className="grid size-10 place-items-center rounded-2xl bg-brand text-white shadow-sm">
               <House aria-hidden="true" size={21} strokeWidth={2.3} />
             </span>
             <span className="text-[21px] font-extrabold tracking-[-0.06em]">basera</span>
           </Link>
-          <span className="hidden items-center gap-2 rounded-full border border-line bg-white/70 px-4 py-2 text-sm font-semibold text-muted sm:inline-flex">
-            <MapPin aria-hidden="true" size={15} className="text-brand" />
-            Multan, Pakistan
-          </span>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="hidden items-center gap-2 rounded-full border border-line bg-white/70 px-4 py-2 text-sm font-semibold text-muted sm:inline-flex">
+              <MapPin aria-hidden="true" size={15} className="text-brand" />
+              Multan, Pakistan
+            </span>
+            <InstallAppButton />
+          </div>
         </header>
 
         <section className="relative grid min-h-[calc(100vh-104px)] items-center pb-14 pt-10 sm:min-h-[calc(100vh-128px)] sm:pb-20 sm:pt-8">
