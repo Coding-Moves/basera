@@ -13,6 +13,8 @@ export function InstallAppButton() {
   const [isIos, setIsIos] = useState(false);
   const [showIosInstructions, setShowIosInstructions] = useState(false);
   const [installed, setInstalled] = useState(false);
+  const [isPrompting, setIsPrompting] = useState(false);
+  const [installError, setInstallError] = useState(false);
 
   useEffect(() => {
     const userAgent = window.navigator.userAgent;
@@ -44,14 +46,23 @@ export function InstallAppButton() {
   }, []);
 
   async function install() {
-    if (!installPrompt) return;
+    if (!installPrompt || isPrompting) return;
 
-    await installPrompt.prompt();
-    await installPrompt.userChoice;
-    setInstallPrompt(null);
+    setIsPrompting(true);
+    setInstallError(false);
+
+    try {
+      await installPrompt.prompt();
+      await installPrompt.userChoice;
+    } catch {
+      setInstallError(true);
+    } finally {
+      setInstallPrompt(null);
+      setIsPrompting(false);
+    }
   }
 
-  if (installed || (!isIos && !installPrompt)) return null;
+  if (installed || (!isIos && !installPrompt && !installError)) return null;
 
   if (isIos) {
     return (
@@ -80,14 +91,23 @@ export function InstallAppButton() {
     );
   }
 
+  if (installError) {
+    return (
+      <p className="max-w-48 text-right text-xs leading-5 text-muted" role="status">
+        Use your browser menu to install Basera.
+      </p>
+    );
+  }
+
   return (
     <button
       className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-white/80 px-3.5 text-sm font-semibold text-brand-dark shadow-sm transition hover:bg-white"
+      disabled={isPrompting}
       onClick={install}
       type="button"
     >
       <Download aria-hidden="true" size={16} />
-      Install app
+      {isPrompting ? "Opening install prompt…" : "Install app"}
     </button>
   );
 }
