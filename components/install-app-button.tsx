@@ -77,16 +77,15 @@ export function InstallAppButton() {
           <Share aria-hidden="true" size={16} />
           Add to Home Screen
         </button>
-        {showIosInstructions && (
-          <div
-            className="absolute right-0 top-12 z-20 w-64 rounded-2xl border border-line bg-white p-4 text-sm leading-6 text-muted shadow-lg"
-            id="ios-install-instructions"
-            role="status"
-          >
-            In Safari, tap <Share aria-hidden="true" className="mx-1 inline" size={15} /> Share,
-            then choose <span className="font-semibold text-ink">Add to Home Screen</span>.
-          </div>
-        )}
+        <div
+          className="absolute right-0 top-12 z-20 w-64 rounded-2xl border border-line bg-white p-4 text-sm leading-6 text-muted shadow-lg"
+          hidden={!showIosInstructions}
+          id="ios-install-instructions"
+          role="status"
+        >
+          In Safari, tap <Share aria-hidden="true" className="mx-1 inline" size={15} /> Share,
+          then choose <span className="font-semibold text-ink">Add to Home Screen</span>.
+        </div>
       </div>
     );
   }
