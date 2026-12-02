@@ -3,15 +3,14 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Basera | Rental homes in Multan",
+    name: "Basera | Find your home",
     short_name: "Basera",
-    description:
-      "Find a rental home in Multan with Basera, a place for tenants, property owners and local dealers.",
+    description: "A rental home marketplace for Multan, Pakistan.",
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#f5f7f4",
-    theme_color: "#f5f7f4",
+    background_color: "#F6F2EA",
+    theme_color: "#0B4D3E",
     orientation: "portrait-primary",
     categories: ["housing", "lifestyle"],
     icons: [
@@ -26,6 +25,12 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
+      },
+      {
+        src: "/icons/basera-192-maskable.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
       },
       {
         src: "/icons/basera-512-maskable.png",
