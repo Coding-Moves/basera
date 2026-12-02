@@ -220,14 +220,6 @@ create policy dealers_read_approved_or_related on public.dealers
     or profile_id = (select auth.uid())
     or (select private.current_user_role()) = 'admin'
   );
-create policy dealers_insert_own_pending on public.dealers
-  for insert to authenticated
-  with check (
-    profile_id = (select auth.uid())
-    and status = 'pending'
-    and cnic_verified = false
-    and (select private.current_user_role()) = 'dealer'
-  );
 create policy dealers_update_own on public.dealers
   for update to authenticated
   using (profile_id = (select auth.uid()))
@@ -451,7 +443,7 @@ create policy reports_admin_update on public.reports
 grant select on public.dealers, public.packages, public.areas, public.listings,
   public.listing_photos, public.visit_slots, public.active_listings to anon, authenticated;
 grant select, update on public.profiles to authenticated;
-grant select, insert, update on public.dealers to authenticated;
+grant select, update on public.dealers to authenticated;
 grant select, insert, update, delete on public.packages, public.areas to authenticated;
 grant select on public.subscriptions, public.dealer_usage to authenticated;
 grant select, insert, update on public.payments to authenticated;
