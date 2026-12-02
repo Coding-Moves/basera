@@ -73,6 +73,8 @@ export function FormSelect({
       event.preventDefault();
       setOpen(false);
       trigger.current?.focus();
+    } else if (event.key === "Tab") {
+      window.setTimeout(() => setOpen(false), 0);
     }
   }
 
@@ -111,6 +113,7 @@ export function FormSelect({
           aria-selected={isSelected}
           className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 ${isSelected ? "bg-brand-light font-bold text-brand-dark" : "text-ink hover:bg-page"}`}
           key={option.value}
+          tabIndex={activeIndex === index ? 0 : -1}
           onClick={() => {
             onChange(option.value);
             setOpen(false);
