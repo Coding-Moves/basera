@@ -17,7 +17,7 @@ If sign-up or **Resend confirmation email** fails, check **Supabase → Logs →
 1. Set the SMTP username to the full Gmail address used to authenticate.
 2. Use a Google [App Password](https://support.google.com/mail/answer/185833) as the SMTP password, not the account's regular password. Google requires 2-Step Verification to create one, and revokes App Passwords after an account password change.
 3. In **Supabase → Authentication → Emails → SMTP Settings**, replace the stored password and save. Keep the SMTP host as `smtp.gmail.com` and use port `465` for SSL or `587` for STARTTLS.
-4. After saving, use **Resend confirmation email** for an account that was left unconfirmed, or retry sign-up. Check Auth Logs again to confirm the SMTP rejection has stopped.
+4. After saving, check **Authentication → Users** for the account. The app's resend notice is conditional; it does not confirm that a pending account exists or that a message was delivered. If no unconfirmed user exists, submit sign-up again. Use **Resend confirmation email** only for an existing unconfirmed account, then verify delivery in a mailbox you control. Check Auth Logs again if signup or resend still reports an error.
 
 Never put the Gmail password or App Password in application code, environment files, logs, screenshots, or pull requests. If Google does not offer App Passwords for the account, use a transactional SMTP provider instead.
 
