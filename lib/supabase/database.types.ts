@@ -1,0 +1,230 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+type Table<Row, Required extends keyof Row = never> = {
+  Row: Row;
+  Insert: Pick<Row, Required> & Partial<Omit<Row, Required>>;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+type Profile = {
+  id: string;
+  role: Database["public"]["Enums"]["user_role"] | null;
+  full_name: string | null;
+  phone: string | null;
+  avatar_url: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type Dealer = {
+  profile_id: string;
+  business_name: string;
+  kind: "dealer" | "owner";
+  cnic_verified: boolean;
+  status: "pending" | "approved" | "suspended";
+  about: string | null;
+  response_minutes: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type Listing = {
+  id: string;
+  dealer_id: string;
+  title: string;
+  type: Database["public"]["Enums"]["property_type"];
+  area_id: string;
+  rent: number;
+  advance: number;
+  beds: number;
+  baths: number;
+  size_text: string | null;
+  furnishing: Database["public"]["Enums"]["furnishing"];
+  allowed_for: string[];
+  amenities: string[];
+  about: string | null;
+  status: Database["public"]["Enums"]["listing_status"];
+  featured_until: string | null;
+  views: number;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type ActiveListing = Omit<Listing, "status">;
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: Table<Profile, "id">;
+      dealers: Table<Dealer, "profile_id" | "business_name" | "kind">;
+      packages: Table<{
+        code: "starter" | "standard" | "pro" | "agency";
+        name: string;
+        price_month: number;
+        listings_limit: number | null;
+        boosts_limit: number;
+        seats: number;
+        created_at: string;
+      }, "code" | "name" | "price_month" | "boosts_limit">;
+      subscriptions: Table<{
+        id: string;
+        dealer_id: string;
+        package_code: "starter" | "standard" | "pro" | "agency";
+        status: "pending" | "active" | "expired" | "cancelled";
+        period_start: string;
+        period_end: string;
+        created_at: string;
+      }, "dealer_id" | "package_code" | "status" | "period_start" | "period_end">;
+      dealer_usage: Table<{
+        dealer_id: string;
+        period_start: string;
+        listings_used: number;
+        boosts_used: number;
+        extra_listings: number;
+        extra_boosts: number;
+        updated_at: string;
+      }, "dealer_id" | "period_start">;
+      payments: Table<{
+        id: string;
+        dealer_id: string;
+        kind: "package" | "extra_listing" | "extra_boost";
+        package_code: "starter" | "standard" | "pro" | "agency" | null;
+        quantity: number;
+        period_months: number;
+        amount: number;
+        method: "jazzcash" | "easypaisa" | "bank_transfer";
+        receipt_path: string;
+        status: Database["public"]["Enums"]["payment_status"];
+        reviewed_by: string | null;
+        review_note: string | null;
+        created_at: string;
+        reviewed_at: string | null;
+      }, "dealer_id" | "kind" | "amount" | "method" | "receipt_path">;
+      areas: Table<{
+        id: string;
+        city: string;
+        name: string;
+        slug: string;
+        created_at: string;
+      }, "name" | "slug">;
+      listings: Table<Listing, "dealer_id" | "title" | "type" | "area_id" | "rent">;
+      listing_private_details: Table<{
+        listing_id: string;
+        address_line: string;
+        lat: number | null;
+        lng: number | null;
+        updated_at: string;
+      }, "listing_id" | "address_line">;
+      listing_photos: Table<{
+        id: string;
+        listing_id: string;
+        path: string;
+        sort: number;
+        taken_at: string | null;
+        created_at: string;
+      }, "listing_id" | "path">;
+      listing_photo_capture_metadata: Table<{
+        photo_id: string;
+        lat: number | null;
+        lng: number | null;
+        captured_at: string | null;
+        created_at: string;
+      }, "photo_id">;
+      saved_listings: Table<{
+        tenant_id: string;
+        listing_id: string;
+        created_at: string;
+      }, "tenant_id" | "listing_id">;
+      visit_slots: Table<{
+        id: string;
+        dealer_id: string;
+        starts_at: string;
+        ends_at: string;
+        is_booked: boolean;
+        created_at: string;
+      }, "dealer_id" | "starts_at" | "ends_at">;
+      visits: Table<{
+        id: string;
+        listing_id: string;
+        tenant_id: string;
+        dealer_id: string;
+        slot_id: string;
+        note: string | null;
+        status: Database["public"]["Enums"]["visit_status"];
+        created_at: string;
+        updated_at: string;
+      }, "listing_id" | "tenant_id" | "dealer_id" | "slot_id">;
+      enquiries: Table<{
+        id: string;
+        listing_id: string;
+        dealer_id: string;
+        tenant_id: string;
+        kind: Database["public"]["Enums"]["enquiry_kind"];
+        state: "new" | "handled";
+        created_at: string;
+      }, "listing_id" | "dealer_id" | "tenant_id" | "kind">;
+      reports: Table<{
+        id: string;
+        listing_id: string;
+        reporter_id: string;
+        reason: "already_rented" | "photos_mismatch" | "wrong_price" | "fake_dealer" | "other";
+        note: string | null;
+        status: "open" | "resolved";
+        created_at: string;
+        resolved_at: string | null;
+      }, "listing_id" | "reporter_id" | "reason">;
+      listing_views: Table<{
+        listing_id: string;
+        viewer_key: string;
+        first_seen_at: string;
+      }, "listing_id" | "viewer_key">;
+    };
+    Views: {
+      active_listings: {
+        Row: ActiveListing;
+        Relationships: [];
+      };
+    };
+    Functions: {
+      set_initial_role: {
+        Args: { p_role: Database["public"]["Enums"]["user_role"] };
+        Returns: Database["public"]["Enums"]["user_role"];
+      };
+      create_dealer_profile: {
+        Args: { p_business_name: string; p_kind: string; p_about?: string | null };
+        Returns: string;
+      };
+      publish_listing: { Args: { p_listing_id: string }; Returns: undefined };
+      mark_listing_rented: { Args: { p_listing_id: string }; Returns: undefined };
+      boost_listing: { Args: { p_listing_id: string }; Returns: string };
+      book_visit: {
+        Args: { p_slot_id: string; p_listing_id: string; p_note?: string | null };
+        Returns: string;
+      };
+      respond_to_visit: {
+        Args: { p_visit_id: string; p_status: Database["public"]["Enums"]["visit_status"] };
+        Returns: undefined;
+      };
+      review_dealer: { Args: { p_dealer_id: string; p_approve: boolean }; Returns: undefined };
+      increment_views: { Args: { p_listing_id: string; p_viewer_key: string }; Returns: boolean };
+    };
+    Enums: {
+      user_role: "tenant" | "dealer" | "admin";
+      property_type: "house" | "portion" | "flat" | "room" | "hostel";
+      furnishing: "unfurnished" | "semi" | "furnished";
+      listing_status: "draft" | "active" | "rented" | "hidden" | "removed";
+      visit_status: "pending" | "confirmed" | "declined" | "cancelled" | "done";
+      enquiry_kind: "call" | "whatsapp" | "visit";
+      payment_status: "pending" | "approved" | "rejected";
+    };
+    CompositeTypes: { [_ in never]: never };
+  };
+};

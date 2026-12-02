@@ -1,34 +1,39 @@
 # Basera
 
-Basera is a mobile-first rental home marketplace for Multan, Pakistan. The first release is planned for tenants, property dealers and owners, with an admin role for review and support.
+Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses Next.js and Supabase Postgres, Auth, Storage and Realtime; there is no separate Express or MySQL service.
 
-## First release direction
+## Current app flows
 
-- **Web app:** Next.js 15 App Router and TypeScript, deployed on Vercel.
-- **Data and identity:** Supabase Postgres, Auth and Storage. There is no separate Express service.
-- **Forms and UI:** Tailwind CSS, shadcn/ui conventions, React Hook Form and Zod.
-- **Payments:** manual JazzCash/Easypaisa receipt review for the first release; no payment gateway yet.
-- **Launch area:** Multan only. More cities and phone OTP are later work.
+- People create accounts with email and password, confirm their email, then choose **looking for a home** or **owner/dealer**.
+- Renters browse active homes, save listings, send a call request with a phone number they explicitly share, report a listing, book available viewing times and track visit requests.
+- Owners/dealers complete a profile, add private listing drafts with 4–12 photos, create viewing slots and see incoming requests. An approved profile is required to publish.
+- Admins can approve or suspend owner/dealer profiles. The first admin must be bootstrapped by a trusted operator in Supabase.
+- The UI subscribes to listing, enquiry, visit and visit-slot changes. The realtime publication and restricted contact-visibility migrations in this PR must be applied to the hosted database before those subscriptions work there.
 
-Postgres is the database selected in the supplied MVP plan. This repository does not configure MySQL.
+Package payments and plan selection are not yet built. The seeded Starter package currently allows one active listing. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
 
-## Project documentation
+The project documentation is available in the in-app [Docs section](/docs). The supplied [MVP overview PDF](public/docs/Basera-Project-Overview.pdf) describes planned features and package prices; it is not a statement that every proposal is implemented.
 
-The in-app [project documentation](app/docs/page.tsx) describes the current code and the product direction. The supplied [MVP overview PDF](public/docs/Basera-Project-Overview.pdf) is a planning reference; its proposed features and package prices are not a statement that those features are already live.
+## Install on a phone
 
-## Repository map
+Basera is an installable web app. Open the HTTPS site on your phone; Android Chrome offers **Install app** when supported. On iPhone or iPad, open the site in Safari, tap **Share**, then choose **Add to Home Screen**.
+
+## Tech stack and repository map
+
+- **Web app:** Next.js 15 App Router, React, TypeScript and Tailwind CSS.
+- **Data and identity:** Supabase Postgres, email/password Auth, Storage and Realtime.
+- **Hosting:** Vercel.
+- **Payments:** manual JazzCash/Easypaisa receipt review remains planned; there is no payment gateway or checkout yet.
+- **Launch area:** Multan only. Phone OTP and social sign-in are not used.
 
 ```text
-app/                         Next.js App Router and global styles
-components.json              shadcn/ui generator settings
-lib/supabase/                Browser, server and middleware clients
-supabase/config.toml         Local Supabase development settings
-supabase/migrations/         Versioned schema, access policies and workflows
-supabase/seed.sql            Package and Multan area reference data
-.github/workflows/ci.yml     Lint, typecheck and production build on PRs
+app/                         Routes, docs and global styles
+components/                  Auth, renter, owner and realtime UI
+lib/supabase/                Browser, server, middleware clients and database types
+supabase/migrations/         Versioned schema, policies and workflows
+supabase/email-templates/    Source for the branded signup email
+supabase/seed.sql            Packages and Multan areas
 ```
-
-The opening page is a branded shell. Authentication screens, search, property pages and dealer tools are intentionally the next implementation phases. A short brand animation appears when a page session first opens; the animated mark respects the browser's reduced-motion preference.
 
 ## Run the web app
 
@@ -40,15 +45,11 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Add the Supabase project URL and public anon/publishable key to `.env.local` before using an auth or data client. The opening page can render without Supabase values. `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never be imported into browser code.
+Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `.env.local` before trying auth or data flows. The public landing page and configuration states can render without them. The anon key is intended for browser use and is constrained by RLS. Never expose `SUPABASE_SERVICE_ROLE_KEY` in browser code.
 
-## Install on a phone
+## Database development
 
-Basera includes a web app manifest and home-screen icons so the site can open in its own app window. Visit the deployed site over HTTPS on your phone. In Android Chrome, use **Install app** when it appears. On iPhone or iPad, open the site in Safari, tap **Share**, then choose **Add to Home Screen**. The install action is shown on supported browsers; iOS displays the Safari steps directly.
-
-## Local database
-
-Requirements: Docker and the Supabase CLI dependency installed by npm.
+Requirements: Docker and the Supabase CLI included in the npm dependencies.
 
 ```bash
 npm run db:start
@@ -56,34 +57,38 @@ npx supabase status -o env
 npm run db:reset
 ```
 
-`db:reset` recreates the **local** database, applies every migration and runs `supabase/seed.sql`. It discards local database changes that have not been saved as migrations. Do not add `--linked` to this command. The migrations in this first PR have not been applied to a hosted Supabase project; review them before any remote database change.
+`db:reset` recreates the **local** database, applies every migration and runs `supabase/seed.sql`. It removes local database changes that have not been saved as migrations. Do not add `--linked` to the command. Do not use the CLI to target the hosted project from an account that is not authorized for that project.
 
-To refresh TypeScript database types after the local schema is running:
+Database types are maintained in `lib/supabase/database.types.ts`; with the local schema running, regenerate them with:
 
 ```bash
-npx supabase gen types typescript --local > lib/supabase/database.types.ts
+npm run db:types
 ```
 
-The seed contains only shared reference data: four packages and eight Multan areas. It does not invent user accounts, dealer identities or property listings. Demo listings can be added as explicitly synthetic fixtures when the first browsing flow is built.
+The seed contains only four packages and eight Multan areas. It does not invent user accounts, dealer identities or property listings.
 
-## Data and access design
+## Hosted services
 
-The schema covers profiles, dealers, packages, subscriptions, monthly usage, payments, Multan areas, listings and photos, saved homes, visit slots and bookings, enquiries, reports, and view counts. SQL functions own the actions that must be atomic, including publishing within package limits, reserving one visit slot, approving a payment and counting one listing view per browser session key.
+The hosted Supabase project already has the base schema, seed data and row-level security. This PR adds migrations for realtime subscriptions and narrowly scoped renter contact visibility. Those migrations are not live until they are applied to the hosted project after PR review.
 
-Row Level Security is enabled for every application table. Direct browser access is limited by role and row ownership; publishing, boosts, bookings and admin approvals use checked Postgres functions. Public listing data is projected through `active_listings`. Exact street addresses and captured photo coordinates are kept in owner/admin-only tables, separate from public listing and photo queries.
+The Supabase project uses email confirmation and a branded signup email. Custom SMTP is configured with a Gmail sender in the Supabase dashboard; its app password is stored only there. Supabase displayed a warning that a personal mail provider may have weaker deliverability. Check the Auth logs and test confirmation with a mailbox you control before public signup.
 
-Admin access is not self-service. An existing trusted administrator must assign the first admin role through a controlled database operation after the hosted project is created. Do not expose the service-role key to a browser to work around this.
+Supabase Auth’s Site URL is `https://basera-rho.vercel.app`; callback allowlist entries cover that production URL, Vercel previews and localhost. A custom Basera website domain is not configured yet. See [`docs/supabase-auth-setup.md`](docs/supabase-auth-setup.md) for the current values and the later domain update.
 
-## Vercel and hosted Supabase setup
+The Vercel project has the public Supabase URL and anon key configured for Production. Preview environment variables still need to be added before preview deployments can run Supabase-backed flows. No service-role value belongs in Vercel’s browser environment.
 
-This codebase is Vercel-compatible, and the private GitHub repository can be imported into a Vercel project. The Vercel project and hosted Supabase database still need to be created and linked in the owner’s accounts. Set the two public Supabase variables in Vercel for Preview and Production, keep the service-role key server-only, and review/apply migrations only after the SQL has been approved. No custom domain is configured here.
+## Access design
 
-## Build sequence
+Row-level security applies to every application table. Public queries use the `active_listings` view; exact street addresses and photo capture coordinates stay in owner/admin-only tables. Atomic database functions handle role selection, dealer onboarding, listing publishing, visit booking, visit responses, approvals and view counting. Contact phone access is limited to the owner/dealer connected to a renter’s enquiry after the renter explicitly shares it.
 
-1. Project shell and database foundation.
-2. Email/Google sign-in, role selection and dealer onboarding.
-3. Shared mobile-first design system.
-4. Public search and property details.
-5. Tenant saves, enquiries and visit booking.
-6. Dealer listings, packages and admin review.
-7. Launch checks for privacy, accessibility, performance and real phone browsers.
+## Validation
+
+The repository includes CI for lint, TypeScript and production build. Run the relevant checks before opening or updating a PR:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
+
+For browser QA, run `browser-use --doctor` first. Use local or Vercel Preview data only; do not run automated tests against real user data.

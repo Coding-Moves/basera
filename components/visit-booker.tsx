@@ -1,0 +1,31 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+type Slot = { id: string; starts_at: string; ends_at: string };
+
+export function VisitBooker({ listingId, slots }: { listingId: string; slots: Slot[] }) {
+  const router = useRouter();
+  const [slotId, setSlotId] = useState(slots[0]?.id ?? "");
+  const [note, setNote] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function book() {
+    setBusy(true); setMessage("");
+    const supabase = createClient();
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) { router.push(`/login?next=${encodeURIComponent(`/p/${listingId}`)}`); setBusy(false); return; }
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+    if (profile?.role !== "tenant") { setBusy(false); return setMessage("Choose the renter account type to book a viewing."); }
+    const { error } = await supabase.rpc("book_visit", { p_slot_id: slotId, p_listing_id: listingId, p_note: note.trim() || null });
+    setBusy(false);
+    if (error) return setMessage(error.message);
+    setMessage("Visit requested. You can track the response from your dashboard."); router.refresh();
+  }
+
+  if (!slots.length) return <p className="rounded-2xl bg-white p-4 text-sm leading-6 text-muted">No visit times are available right now. Ask the owner to contact you or check back later.</p>;
+  return <div className="rounded-2xl border border-line bg-white p-5"><h2 className="text-lg font-bold">Plan a visit</h2><label className="mt-4 block text-sm font-semibold">Available time<select className="form-input mt-2" onChange={(event) => setSlotId(event.target.value)} value={slotId}>{slots.map((slot) => <option key={slot.id} value={slot.id}>{new Date(slot.starts_at).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" })}</option>)}</select></label><label className="mt-4 block text-sm font-semibold">Note for the owner <span className="font-normal text-muted">(optional)</span><textarea className="form-input mt-2 min-h-20" maxLength={1000} onChange={(event) => setNote(event.target.value)} value={note} /></label><button className="mt-4 rounded-xl bg-brand px-4 py-2.5 font-bold text-white disabled:opacity-60" disabled={busy} onClick={book} type="button">{busy ? "Requesting…" : "Request visit"}</button>{message ? <p aria-live="polite" className="mt-3 text-sm leading-6 text-muted">{message}</p> : null}</div>;
+}

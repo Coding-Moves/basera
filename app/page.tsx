@@ -1,131 +1,42 @@
-import Image from "next/image";
-import { MapPin, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { InstallAppButton } from "@/components/install-app-button";
+import { MapPin, Search } from "lucide-react";
+import { SiteHeader } from "@/components/site-header";
+import { ListingCard, type ListingCardData } from "@/components/listing-card";
+import { RealtimeRefresh } from "@/components/realtime-refresh";
+import { createClient } from "@/lib/supabase/server";
+import { getSupabasePublicConfig } from "@/lib/supabase/config";
 
-const nextSteps = [
-  "Explore rental homes",
-  "Speak with local dealers and owners",
-  "Arrange a visit that suits your day",
-];
+type SearchParams = Promise<{ q?: string; area?: string; min?: string; max?: string }>;
 
-export default function Home() {
-  return (
-    <main className="min-h-screen overflow-hidden bg-page text-ink">
-      <div className="site-shell">
-        <header className="flex items-center justify-between gap-3 py-6 sm:py-8">
-          <Link aria-label="Basera home" className="flex shrink-0 items-center" href="/">
-            <Image
-              alt="Basera"
-              className="h-9 w-auto"
-              height={44}
-              priority
-              src="/brand/basera-logo-horizontal.svg"
-              width={204}
-            />
-          </Link>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Link
-              className="hidden min-h-10 items-center rounded-full px-3 text-sm font-semibold text-brand-dark transition hover:bg-brand-light sm:inline-flex"
-              href="/docs"
-            >
-              Docs
-            </Link>
-            <span className="hidden items-center gap-2 rounded-full border border-line bg-white/70 px-4 py-2 text-sm font-semibold text-muted sm:inline-flex">
-              <MapPin aria-hidden="true" size={15} className="text-brand" />
-              Multan, Pakistan
-            </span>
-            <InstallAppButton />
-          </div>
-        </header>
-
-        <section className="relative grid min-h-[calc(100vh-104px)] items-center pb-14 pt-10 sm:min-h-[calc(100vh-128px)] sm:pb-20 sm:pt-8">
-          <div aria-hidden="true" className="hero-orbit hero-orbit-one" />
-          <div aria-hidden="true" className="hero-orbit hero-orbit-two" />
-
-          <div className="relative z-10 max-w-3xl">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#cfe2d9] bg-white/75 px-3.5 py-2 text-[12px] font-bold uppercase tracking-[0.13em] text-brand-dark shadow-sm">
-              <span className="size-2 rounded-full bg-accent" />
-              A fresh start in Multan
-            </div>
-
-            <h1 className="max-w-3xl text-[clamp(3.25rem,10vw,6.5rem)] font-extrabold leading-[0.99] tracking-[-0.075em] text-ink">
-              Find a place
-              <br />
-              to feel <span className="text-brand">at home.</span>
-            </h1>
-
-            <p className="mt-7 max-w-xl text-[16px] leading-7 text-muted sm:text-[18px] sm:leading-8">
-              Basera is a new way to find a rental home in Multan. We are bringing tenants,
-              property owners and local dealers together in one thoughtful place.
-            </p>
-
-            <div className="mt-10 grid max-w-xl gap-3 sm:grid-cols-3 sm:gap-4">
-              {nextSteps.map((step, index) => (
-                <div className="rounded-2xl border border-line bg-white/75 p-4 shadow-[0_8px_28px_rgba(20,32,28,0.035)]" key={step}>
-                  <span className="mb-3 grid size-8 place-items-center rounded-xl bg-brand-light text-[12px] font-extrabold text-brand-dark">
-                    0{index + 1}
-                  </span>
-                  <p className="text-[13px] font-semibold leading-5 text-ink">{step}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-11 flex items-center gap-3 border-t border-line pt-6 text-sm text-muted">
-              <span className="grid size-9 place-items-center rounded-full bg-[#f4e6d8] text-accent">
-                <Sparkles aria-hidden="true" size={18} />
-              </span>
-              <p>
-                We are getting the foundations ready. <span className="font-semibold text-ink">More soon.</span>
-              </p>
-            </div>
-          </div>
-
-          <div aria-hidden="true" className="hidden lg:block">
-            <div className="house-card house-card-back">
-              <div className="house-card-image house-card-image-back" />
-              <div className="flex items-center justify-between px-5 py-4">
-                <div className="space-y-2">
-                  <div className="h-2 w-28 rounded-full bg-[#e6e9e5]" />
-                  <div className="h-2 w-20 rounded-full bg-[#f0f1ee]" />
-                </div>
-                <div className="size-9 rounded-full bg-brand-light" />
-              </div>
-            </div>
-            <div className="house-card house-card-front">
-              <div className="house-card-image" />
-              <div className="p-5">
-                <div className="mb-3 flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-sm font-bold text-ink">Make room for what’s next</p>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-muted">
-                      <MapPin aria-hidden="true" size={12} /> A new home in Multan
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-brand-light px-2.5 py-1 text-[10px] font-bold text-brand-dark">
-                    YOUR NEXT CHAPTER
-                  </span>
-                </div>
-                <div className="h-px bg-line" />
-                <div className="mt-3 flex items-center justify-between text-xs text-muted">
-                  <span>Find a place that feels like yours</span>
-                  <Sparkles aria-hidden="true" size={15} className="text-accent" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <footer className="flex flex-col gap-2 border-t border-line py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <span>Basera · A place to call your own</span>
-          <div className="flex items-center gap-4">
-            <Link className="font-semibold text-brand-dark hover:underline" href="/docs">
-              Project docs
-            </Link>
-            <span>Made for Multan</span>
-          </div>
-        </footer>
-      </div>
-    </main>
-  );
+export default async function Home({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const config = getSupabasePublicConfig();
+  let listings: ListingCardData[] = [];
+  let areas: { id: string; name: string; slug: string }[] = [];
+  if (config) {
+    const supabase = await createClient();
+    const { data: areaRows } = await supabase.from("areas").select("id, name, slug").order("name");
+    areas = areaRows ?? [];
+    const selectedArea = areas.find((area) => area.slug === params.area);
+    let query = supabase.from("active_listings").select("id, title, type, area_id, rent, advance, beds, baths, published_at").order("published_at", { ascending: false }).limit(24);
+    if (selectedArea) query = query.eq("area_id", selectedArea.id);
+    const min = Number(params.min); const max = Number(params.max);
+    if (Number.isFinite(min) && min > 0) query = query.gte("rent", min);
+    if (Number.isFinite(max) && max > 0) query = query.lte("rent", max);
+    const term = params.q?.trim().replace(/[,%()]/g, " ").slice(0, 60);
+    if (term) query = query.ilike("title", `%${term}%`);
+    const { data: rows } = await query;
+    const ids = (rows ?? []).map((row) => row.id);
+    const photoByListing = new Map<string, string>();
+    if (ids.length) {
+      const { data: photos } = await supabase.from("listing_photos").select("listing_id, path, sort").in("listing_id", ids).order("sort");
+      for (const photo of photos ?? []) if (!photoByListing.has(photo.listing_id)) photoByListing.set(photo.listing_id, supabase.storage.from("listing-photos").getPublicUrl(photo.path).data.publicUrl);
+    }
+    const areaById = new Map(areas.map((area) => [area.id, area.name]));
+    listings = (rows ?? []).map((row) => ({ ...row, area: areaById.get(row.area_id) ?? "Multan", photo: photoByListing.get(row.id) ?? null }));
+  }
+  return <main className="min-h-screen text-ink"><SiteHeader/>
+    <section className="site-shell pb-8 pt-6 sm:pb-12 sm:pt-12"><div className="relative overflow-hidden rounded-[32px] bg-brand px-6 py-10 text-white sm:px-10 sm:py-14"><div aria-hidden="true" className="absolute -right-14 -top-24 size-80 rounded-full border border-white/10"/><div aria-hidden="true" className="absolute -right-2 -top-12 size-64 rounded-full border border-amber-200/20"/><div className="relative max-w-3xl"><p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-100">Made for Multan</p><h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">A place to feel<br className="hidden sm:block"/> at home.</h1><p className="mt-4 max-w-lg text-sm leading-6 text-emerald-50 sm:text-base sm:leading-7">Browse rental homes, save the ones you like, and request a visit directly through Basera.</p><form action="/" className="mt-7 grid gap-3 rounded-2xl bg-white p-3 text-ink sm:grid-cols-[1fr_0.75fr_auto] sm:p-2"><label className="flex items-center gap-2 px-3"><Search aria-hidden="true" className="shrink-0 text-muted" size={17}/><input className="min-h-11 w-full bg-transparent text-sm outline-none" defaultValue={params.q} name="q" placeholder="Search by home title"/></label><label className="flex items-center gap-2 border-t border-line px-3 sm:border-l sm:border-t-0"><MapPin aria-hidden="true" className="shrink-0 text-muted" size={17}/><select className="min-h-11 w-full bg-transparent text-sm outline-none" defaultValue={params.area ?? ""} name="area"><option value="">All Multan</option>{areas.map((area) => <option key={area.id} value={area.slug}>{area.name}</option>)}</select></label><button className="rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white" type="submit">Find homes</button></form></div></div></section>
+    <section className="site-shell pb-14"><div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.13em] text-brand">Rental homes</p><h2 className="mt-2 text-2xl font-extrabold">Available in Multan</h2></div>{config ? <RealtimeRefresh tables={["listings"]}/> : null}</div>{listings.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{listings.map((listing) => <ListingCard key={listing.id} listing={listing}/>)}</div> : <div className="rounded-3xl border border-dashed border-line bg-white/70 px-6 py-12 text-center"><p className="text-lg font-bold">{config ? "No homes match this search yet" : "Listings are being connected"}</p><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">{config ? "Try another area or come back soon as owners add their homes." : "The Basera Supabase project is set up. This deployment needs its public project settings to load listings."}</p>{!config ? <Link className="mt-5 inline-flex rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white" href="/login">Sign in</Link> : null}</div>}</section>
+    <footer className="site-shell flex flex-col gap-3 border-t border-line py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between"><span>Basera · A place to call your own</span><div className="flex gap-4"><Link className="font-semibold text-brand-dark hover:underline" href="/docs">Project docs</Link><Link className="font-semibold text-brand-dark hover:underline" href="/welcome">List a home</Link></div></footer></main>;
 }

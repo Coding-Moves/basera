@@ -1,6 +1,7 @@
 "use client";
 
 import { createBrowserClient } from "@supabase/ssr";
+import type { Database } from "./database.types";
 import { getSupabasePublicConfig } from "./config";
 
 export function createClient() {
@@ -9,5 +10,5 @@ export function createClient() {
     throw new Error("Supabase is not configured. Copy .env.example to .env.local first.");
   }
 
-  return createBrowserClient(config.url, config.anonKey);
+  return createBrowserClient<Database>(config.url, config.anonKey);
 }
