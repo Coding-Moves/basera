@@ -38,6 +38,10 @@ npm run dev
 
 Add the Supabase project URL and public anon/publishable key to `.env.local` before using an auth or data client. The opening page can render without Supabase values. `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never be imported into browser code.
 
+## Install on a phone
+
+Basera includes a web app manifest and home-screen icons so the site can open in its own app window. Visit the deployed site over HTTPS on your phone. In Android Chrome, use **Install app** when it appears. On iPhone or iPad, open the site in Safari, tap **Share**, then choose **Add to Home Screen**. The install action is shown on supported browsers; iOS displays the Safari steps directly.
+
 ## Local database
 
 Requirements: Docker and the Supabase CLI dependency installed by npm.
