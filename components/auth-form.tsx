@@ -46,9 +46,9 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
     setMessage("");
     setCanResend(false);
     setBusy(true);
-    const supabase = createClient();
 
     try {
+      const supabase = createClient();
       if (mode === "signup") {
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
