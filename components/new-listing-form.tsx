@@ -37,13 +37,32 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
 
   useEffect(() => () => photoUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
-  function replacePhotos(files: File[]) {
+  function replacePhotos(files: File[], clearError = true) {
     photoUrls.current.forEach((url) => URL.revokeObjectURL(url));
     const previews = files.map((file) => ({ file, url: URL.createObjectURL(file) }));
     photoUrls.current = previews.map((preview) => preview.url);
     setSelectedPhotos(files);
     setPhotoPreviews(previews);
-    setError("");
+    if (clearError) setError("");
+  }
+
+  function addPhotos(files: File[]) {
+    const next = [...selectedPhotos];
+    const keys = new Set(next.map((file) => `${file.name}:${file.size}:${file.lastModified}`));
+    let skipped = 0;
+    for (const file of files) {
+      const key = `${file.name}:${file.size}:${file.lastModified}`;
+      if (keys.has(key)) continue;
+      if (next.length === 12) {
+        skipped += 1;
+        continue;
+      }
+      keys.add(key);
+      next.push(file);
+    }
+    replacePhotos(next, false);
+    setError(skipped ? "A listing can have at most 12 photos. Extra files were not added." : "");
+    if (photoInput.current) photoInput.current.value = "";
   }
 
   function removePhoto(index: number) {
@@ -187,7 +206,7 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
 
       <div className="sm:col-span-2">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <div><label className="text-sm font-semibold" htmlFor="listing-photos">Home photos</label><p className="mt-1 text-sm leading-5 text-muted" id="listing-photos-help">Choose 4–12 JPG, PNG, or WebP images. Max 5 MB each.</p></div>
+          <div><label className="text-sm font-semibold" htmlFor="listing-photos">Home photos</label><p className="mt-1 text-sm leading-5 text-muted" id="listing-photos-help">Add 4–12 JPG, PNG, or WebP images in one or more batches. Max 5 MB each.</p></div>
           <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-dark">{selectedPhotos.length} / 12 selected</span>
         </div>
         <div className="mt-3 rounded-2xl border border-dashed border-brand/30 bg-[#F8FAFA] p-4 sm:p-5">
@@ -195,7 +214,7 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-light text-brand"><ImagePlus aria-hidden="true" size={21} /></span>
             <div><p className="font-semibold">Add clear photos of the home</p><p className="mt-1 text-sm leading-5 text-muted">Good photos help renters understand the rooms before they request a visit.</p></div>
           </div>
-          <input ref={photoInput} accept="image/jpeg,image/png,image/webp" aria-describedby="listing-photos-help" className="form-input mt-4" id="listing-photos" multiple name="photos" onChange={(event) => replacePhotos(Array.from(event.currentTarget.files ?? []))} type="file" />
+          <input ref={photoInput} accept="image/jpeg,image/png,image/webp" aria-describedby="listing-photos-help" className="form-input mt-4" id="listing-photos" multiple name="photos" onChange={(event) => addPhotos(Array.from(event.currentTarget.files ?? []))} type="file" />
           {photoPreviews.length ? <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {photoPreviews.map((preview, index) => <li className="min-w-0 overflow-hidden rounded-xl border border-line bg-white" key={`${preview.file.name}-${preview.file.lastModified}-${index}`}>
               <div className="relative aspect-[4/3] bg-brand-light"><Image alt={`Preview of ${preview.file.name}`} className="object-cover" fill sizes="(max-width: 640px) 45vw, 180px" src={preview.url} unoptimized /></div>
