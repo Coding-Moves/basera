@@ -1,9 +1,27 @@
 "use client";
 
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+
+function friendlyAuthError(message: string) {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("email not confirmed") || normalized.includes("email_not_confirmed")) {
+    return "This email address still needs confirmation. Use the button below to request a fresh link.";
+  }
+  if (normalized.includes("error sending confirmation email") || normalized.includes("failed to send confirmation")) {
+    return "Supabase could not send the confirmation email. The project’s SMTP sender needs attention. Try signing in if you already have an account, or request a new link after email delivery is fixed.";
+  }
+  if (normalized.includes("invalid login credentials")) {
+    return "That email and password do not match. Check them and try again.";
+  }
+  if (normalized.includes("rate limit")) {
+    return "Too many attempts in a short time. Wait a little, then try again.";
+  }
+  return message;
+}
 
 export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPath?: string; confirmationError?: boolean }) {
   const router = useRouter();
@@ -11,55 +29,105 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [message, setMessage] = useState(confirmationError ? "That confirmation link is invalid or expired. Sign in and request a new confirmation email." : "");
+  const [message, setMessage] = useState(confirmationError ? "That confirmation link is invalid or expired. Sign in and request a new one." : "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [canResend, setCanResend] = useState(confirmationError);
+  const [showPassword, setShowPassword] = useState(false);
+
+  function confirmationRedirect() {
+    return `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setMessage("");
+    setCanResend(false);
     setBusy(true);
-    const supabase = createClient();
-    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
-    if (mode === "signup") {
-      const { data, error: authError } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: { data: { full_name: fullName.trim() }, emailRedirectTo: redirectTo },
-      });
-      setBusy(false);
-      if (authError) return setError(authError.message);
-      if (!data.session) return setMessage("Check your email for a confirmation link. After confirming, choose whether you are looking for a home or listing one.");
-      router.replace("/welcome");
+    try {
+      const supabase = createClient();
+      if (mode === "signup") {
+        const { data, error: authError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { data: { full_name: fullName.trim() }, emailRedirectTo: confirmationRedirect() },
+        });
+        if (authError) {
+          const needsEmail = /confirmation email|email not confirmed/i.test(authError.message);
+          setCanResend(needsEmail);
+          setError(friendlyAuthError(authError.message));
+          return;
+        }
+        if (!data.session) {
+          setCanResend(true);
+          setMessage("Your account is ready for email confirmation. Check your inbox and spam folder for the link.");
+          return;
+        }
+        router.replace("/welcome");
+        router.refresh();
+        return;
+      }
+
+      const { data: signedIn, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (authError) {
+        const needsEmail = /email not confirmed|email_not_confirmed/i.test(authError.message);
+        setCanResend(needsEmail);
+        setError(friendlyAuthError(authError.message));
+        return;
+      }
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", signedIn.user.id).maybeSingle();
+      router.replace(profile?.role ? (nextPath === "/" ? "/welcome" : nextPath) : "/welcome");
       router.refresh();
-      return;
+    } catch {
+      setError("We could not reach Basera right now. Check your connection and try again.");
+    } finally {
+      setBusy(false);
     }
-
-    const { data: signedIn, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setBusy(false);
-    if (authError) return setError(authError.message);
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", signedIn.user.id).maybeSingle();
-    router.replace(profile?.role ? (nextPath === "/" ? "/welcome" : nextPath) : "/welcome");
-    router.refresh();
   }
 
-  return (
-    <section className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-[0_18px_55px_rgba(20,32,28,0.08)] sm:p-8">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Your Basera account</p>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight">{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
-      <p className="mt-2 text-sm leading-6 text-muted">Sign in securely with your email and password. No phone code or social sign-in is needed.</p>
-      <form className="mt-7 space-y-4" onSubmit={submit}>
-        {mode === "signup" ? <label className="block text-sm font-semibold">Full name<input autoComplete="name" className="form-input mt-2" maxLength={120} onChange={(event) => setFullName(event.target.value)} required value={fullName} /></label> : null}
-        <label className="block text-sm font-semibold">Email<input autoComplete="email" className="form-input mt-2" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
-        <label className="block text-sm font-semibold">Password<input autoComplete={mode === "signin" ? "current-password" : "new-password"} className="form-input mt-2" minLength={8} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} /></label>
-        {error ? <p aria-live="polite" className="rounded-xl bg-red-50 p-3 text-sm text-danger">{error}</p> : null}
-        {message ? <p aria-live="polite" className="rounded-xl bg-brand-light p-3 text-sm leading-6 text-brand-dark">{message}</p> : null}
-        <button className="w-full rounded-xl bg-brand px-4 py-3 font-bold text-white transition hover:opacity-90 disabled:opacity-60" disabled={busy} type="submit">{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
-      </form>
-      <p className="mt-5 text-center text-sm text-muted">{mode === "signin" ? "New to Basera?" : "Already have an account?"}{" "}<button className="font-bold text-brand-dark underline underline-offset-4" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); setMessage(""); }} type="button">{mode === "signin" ? "Create an account" : "Sign in"}</button></p>
-      <p className="mt-5 text-center text-xs text-muted"><Link className="underline underline-offset-2" href="/">Back to home</Link></p>
-    </section>
-  );
+  async function resendConfirmation() {
+    if (!email.trim()) {
+      setError("Enter your email address first.");
+      return;
+    }
+    setError("");
+    setMessage("");
+    setResending(true);
+    try {
+      const { error: resendError } = await createClient().auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: confirmationRedirect() },
+      });
+      if (resendError) {
+        setError(friendlyAuthError(resendError.message));
+        return;
+      }
+      setMessage("If this email has an unconfirmed account, a fresh link is on its way. Check your inbox and spam folder.");
+    } catch {
+      setError("We could not reach the email service. Try again in a moment.");
+    } finally {
+      setResending(false);
+    }
+  }
+
+  return <section aria-labelledby="auth-title">
+    <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Your Basera account</p>
+    <h1 className="mt-3 text-3xl font-extrabold tracking-tight" id="auth-title">{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
+    <p className="mt-2 text-sm leading-6 text-muted">{mode === "signin" ? "Sign in with the email and password you used to join." : "Create one account to find a home or list a property."}</p>
+    <form className="mt-7 space-y-5" onSubmit={submit}>
+      {mode === "signup" ? <label className="block text-sm font-semibold">Full name<input autoComplete="name" className="form-input mt-2" maxLength={120} onChange={(event) => setFullName(event.target.value)} required value={fullName} /></label> : null}
+      <label className="block text-sm font-semibold">Email address<input autoComplete="email" className="form-input mt-2" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
+      <label className="block text-sm font-semibold">Password<span className="relative mt-2 block"><input autoComplete={mode === "signin" ? "current-password" : "new-password"} className="form-input pr-12" minLength={8} onChange={(event) => setPassword(event.target.value)} required type={showPassword ? "text" : "password"} value={password} /><button aria-label={showPassword ? "Hide password" : "Show password"} className="absolute inset-y-0 right-2 grid w-10 place-items-center rounded-lg text-muted transition hover:bg-brand-light hover:text-brand-dark" onClick={() => setShowPassword(!showPassword)} type="button">{showPassword ? <EyeOff aria-hidden="true" size={18} /> : <Eye aria-hidden="true" size={18} />}</button></span></label>
+      {error ? <p aria-live="polite" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm leading-6 text-danger" role="alert">{error}</p> : null}
+      {message ? <p aria-live="polite" className="rounded-xl border border-brand/10 bg-brand-light p-3 text-sm leading-6 text-brand-dark" role="status">{message}</p> : null}
+      {canResend ? <button className="w-full rounded-xl border border-brand/20 px-4 py-3 text-sm font-bold text-brand-dark transition hover:bg-brand-light disabled:opacity-60" disabled={resending} onClick={resendConfirmation} type="button">{resending ? "Sending link…" : "Resend confirmation email"}</button> : null}
+      <button className="w-full rounded-xl bg-brand px-4 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60" disabled={busy} type="submit">{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
+    </form>
+    <p className="mt-6 text-center text-sm text-muted">{mode === "signin" ? "New to Basera?" : "Already have an account?"}{" "}<button className="font-bold text-brand-dark underline decoration-brand/30 underline-offset-4 hover:decoration-brand" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); setMessage(""); setCanResend(false); }} type="button">{mode === "signin" ? "Create an account" : "Sign in"}</button></p>
+    <p className="mt-5 text-center text-xs text-muted"><Link className="underline underline-offset-2" href="/">Browse homes without an account</Link></p>
+  </section>;
 }
