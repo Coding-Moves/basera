@@ -85,7 +85,7 @@ export function FormSelect({
       aria-haspopup="listbox"
       aria-labelledby={`${labelId} ${id}-value`}
       aria-required={required}
-      className="form-input mt-2 flex cursor-pointer items-center justify-between gap-3 text-left"
+      className="form-input form-select-trigger mt-2 cursor-pointer gap-3 text-left"
       id={id}
       onClick={() => open ? setOpen(false) : showOptions()}
       onKeyDown={(event) => {

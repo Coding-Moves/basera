@@ -96,6 +96,12 @@ a {
   transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
 }
 
+.form-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .form-input::placeholder {
   color: #718087;
   opacity: 1;
