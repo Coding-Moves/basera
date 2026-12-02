@@ -2,15 +2,15 @@
 
 :root {
   color-scheme: light;
-  --background: #f5f7f4;
-  --foreground: #14201c;
-  --brand: #0e6b55;
-  --brand-dark: #0a4f3f;
-  --brand-light: #e2f1ea;
-  --accent: #d9822b;
-  --danger: #bf3f2b;
-  --muted: #66756f;
-  --line: #e2e8e2;
+  --background: #F6F2EA;
+  --foreground: #0F1A17;
+  --brand: #0B4D3E;
+  --brand-dark: #0B4D3E;
+  --brand-light: #E6EEE9;
+  --accent: #D4A256;
+  --danger: #B64435;
+  --muted: #6B756F;
+  --line: #E4E2D9;
 }
 
 @theme inline {
@@ -39,7 +39,7 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(ellipse at 84% 20%, rgba(226, 241, 234, 0.82), transparent 30rem),
+    radial-gradient(ellipse at 84% 20%, rgba(19, 102, 79, 0.1), transparent 30rem),
     var(--background);
   color: var(--foreground);
   font-family: var(--font-jakarta), sans-serif;
@@ -57,7 +57,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(14, 107, 85, 0.65);
+  outline: 3px solid rgba(11, 77, 62, 0.65);
   outline-offset: 3px;
 }
 
@@ -71,7 +71,7 @@ a {
   position: absolute;
   z-index: 0;
   right: -16%;
-  border: 1px solid rgba(14, 107, 85, 0.11);
+  border: 1px solid rgba(11, 77, 62, 0.11);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -87,7 +87,7 @@ a {
   right: -7%;
   width: min(52vw, 520px);
   aspect-ratio: 1;
-  border-color: rgba(217, 130, 43, 0.14);
+  border-color: rgba(212, 162, 86, 0.2);
 }
 
 .house-card {
@@ -116,7 +116,7 @@ a {
 .house-card-image {
   height: 188px;
   background:
-    linear-gradient(145deg, transparent 34%, rgba(10, 79, 63, 0.36) 34.4% 35%, transparent 35.4%),
+    linear-gradient(145deg, transparent 34%, rgba(11, 77, 62, 0.36) 34.4% 35%, transparent 35.4%),
     linear-gradient(32deg, transparent 47%, rgba(255, 255, 255, 0.7) 47.4% 48%, transparent 48.4%),
     radial-gradient(ellipse at 73% 32%, #f7d9a8 0 9%, transparent 9.5%),
     linear-gradient(140deg, #b4d5c3, #edf0dd 47%, #d2e2d2 48%, #9bc2ae);
@@ -142,6 +142,12 @@ a {
 
   .hero-orbit-two {
     animation: drift 22s ease-in-out infinite alternate-reverse;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-splash {
+    transition-duration: 0ms;
   }
 }
 

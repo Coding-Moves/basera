@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="9 7 82 87"><style>
+.r{animation:drop .7s cubic-bezier(.2,.9,.3,1) both}
+.t{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.34,1.6,.64,1) both}
+.t1{animation-delay:.5s}.t2{animation-delay:.65s}.t3{animation-delay:.8s}.t4{animation-delay:.95s}
+.lit{animation:pop .45s cubic-bezier(.34,1.6,.64,1) .95s both,on .7s ease-out 1.4s both}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes on{0%{fill:#0B4D3E}45%{fill:#FFE6B8}100%{fill:#D4A256}}
+@media (prefers-reduced-motion:reduce){.r,.t,.lit{animation:none}}
+</style>
+<path class="r" d="M15 42 L50 13 L85 42" fill="none" stroke="#0B4D3E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect class="t t1" x="27" y="50" width="21" height="19" rx="4.5" fill="#0B4D3E"/><rect class="t t2" x="27" y="73" width="21" height="19" rx="4.5" fill="#0B4D3E"/>
+<rect class="t t3" x="52" y="73" width="21" height="19" rx="4.5" fill="#0B4D3E"/><rect class="t lit" x="52" y="50" width="21" height="19" rx="4.5" fill="#D4A256"/></svg>

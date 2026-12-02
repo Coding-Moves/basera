@@ -12,6 +12,10 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. The first
 
 Postgres is the database selected in the supplied MVP plan. This repository does not configure MySQL.
 
+## Project documentation
+
+The in-app [project documentation](app/docs/page.tsx) describes the current code and the product direction. The supplied [MVP overview PDF](public/docs/Basera-Project-Overview.pdf) is a planning reference; its proposed features and package prices are not a statement that those features are already live.
+
 ## Repository map
 
 ```text
@@ -24,7 +28,7 @@ supabase/seed.sql            Package and Multan area reference data
 .github/workflows/ci.yml     Lint, typecheck and production build on PRs
 ```
 
-The opening page is a branded shell. Authentication screens, search, property pages and dealer tools are intentionally the next implementation phases.
+The opening page is a branded shell. Authentication screens, search, property pages and dealer tools are intentionally the next implementation phases. A short brand animation appears when a page session first opens; the animated mark respects the browser's reduced-motion preference.
 
 ## Run the web app
 
@@ -37,6 +41,10 @@ npm run dev
 ```
 
 Add the Supabase project URL and public anon/publishable key to `.env.local` before using an auth or data client. The opening page can render without Supabase values. `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never be imported into browser code.
+
+## Install on a phone
+
+Basera includes a web app manifest and home-screen icons so the site can open in its own app window. Visit the deployed site over HTTPS on your phone. In Android Chrome, use **Install app** when it appears. On iPhone or iPad, open the site in Safari, tap **Share**, then choose **Add to Home Screen**. The install action is shown on supported browsers; iOS displays the Safari steps directly.
 
 ## Local database
 
