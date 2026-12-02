@@ -98,6 +98,7 @@ export function FormSelect({
         }
       }}
       ref={trigger}
+      role="combobox"
       type="button"
     >
       <span className={selected ? "truncate" : "truncate text-muted"} id={`${id}-value`}>{selected?.label ?? placeholder}</span>
