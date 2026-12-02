@@ -10,6 +10,17 @@ The production **Confirm sign up** template is configured in the Basera Supabase
 
 Custom SMTP is enabled with the Gmail SMTP host (`smtp.gmail.com`, port 465) and a sender identity configured in the Supabase dashboard. The Gmail app password stays only in Supabase and is not stored in this repository. Supabase’s dashboard warned that Gmail is a personal mail provider and delivery may be affected; use this for early testing and monitor delivery before public launch. A dedicated transactional sender can be selected later.
 
+### Troubleshoot Gmail authentication failures
+
+If sign-up or **Resend confirmation email** fails, check **Supabase → Logs → Auth Logs** for the matching request. A Gmail response such as `535 5.7.8 Username and Password not accepted` means Gmail rejected SMTP authentication; it is not an email-template or callback-URL error.
+
+1. Set the SMTP username to the full Gmail address used to authenticate.
+2. Use a Google [App Password](https://support.google.com/mail/answer/185833) as the SMTP password, not the account's regular password. Google requires 2-Step Verification to create one, and revokes App Passwords after an account password change.
+3. In **Supabase → Authentication → Emails → SMTP Settings**, replace the stored password and save. Keep the SMTP host as `smtp.gmail.com` and use port `465` for SSL or `587` for STARTTLS.
+4. After saving, use **Resend confirmation email** for an account that was left unconfirmed, or retry sign-up. Check Auth Logs again to confirm the SMTP rejection has stopped.
+
+Never put the Gmail password or App Password in application code, environment files, logs, screenshots, or pull requests. If Google does not offer App Passwords for the account, use a transactional SMTP provider instead.
+
 ## Callback URLs
 
 Supabase **Authentication → URL Configuration** uses `https://basera-rho.vercel.app` as the Site URL. Its callback allowlist contains:
