@@ -80,13 +80,14 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
       }
 
       const numericFields = [
-        { name: "Monthly rent", field: form.get("rent"), minimum: 1, maximum: 9_999_999_999 },
-        { name: "Advance", field: form.get("advance"), minimum: 0, maximum: 9_999_999_999 },
-        { name: "Bedrooms", field: form.get("beds"), minimum: 0, maximum: 99 },
-        { name: "Bathrooms", field: form.get("baths"), minimum: 0, maximum: 99 },
+        { name: "Monthly rent", field: form.get("rent"), minimum: 1, maximum: 9_999_999_999, optional: false },
+        { name: "Advance", field: form.get("advance"), minimum: 0, maximum: 9_999_999_999, optional: true },
+        { name: "Bedrooms", field: form.get("beds"), minimum: 0, maximum: 99, optional: true },
+        { name: "Bathrooms", field: form.get("baths"), minimum: 0, maximum: 99, optional: true },
       ];
       for (const item of numericFields) {
         const value = String(item.field ?? "");
+        if (item.optional && value === "") continue;
         const number = Number(value);
         if (!/^\d+$/.test(value) || !Number.isSafeInteger(number) || number < item.minimum || number > item.maximum) {
           setError(`${item.name} must contain digits only${item.name === "Monthly rent" ? " and be greater than zero" : ""}.`);
