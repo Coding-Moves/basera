@@ -108,8 +108,8 @@ export default function DocsPage() {
               <div className="rounded-2xl border border-line bg-white/75 p-5">
                 <h3 className="font-bold">Owners and dealers</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  Submit property details and photos, manage enquiries, and choose a listing plan
-                  when those tools are built.
+                  Create an owner/dealer profile, add private drafts, schedule viewing times, and
+                  manage calls and visits. Publishing still requires account review.
                 </p>
               </div>
               <div className="rounded-2xl border border-line bg-white/75 p-5">
@@ -151,7 +151,11 @@ export default function DocsPage() {
             <div className="mt-5 rounded-3xl border border-[#c8d9d0] bg-[#E6EEE9] p-5 sm:p-7">
               <p className="font-bold text-brand-dark">Implemented in this repository</p>
               <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
-                <li>A responsive branded landing page for the early product stage.</li>
+                <li>Supabase email/password sign-in and confirmation, followed by renter or owner/dealer role selection.</li>
+                <li>Public Multan home search, detail pages, renter saves, call requests, reports, and visit bookings.</li>
+                <li>Owner/dealer onboarding, private draft listings with 4–12 photos, viewing slots, and a real-time dashboard.</li>
+                <li>Admin-only owner/dealer approval tools. The first admin role must be bootstrapped by a trusted operator.</li>
+                <li>A responsive branded landing page for the rental marketplace.</li>
                 <li>An installable web app manifest, phone icons, and mobile install guidance.</li>
                 <li>A short branded opening animation with reduced-motion support.</li>
                 <li>Versioned Supabase/Postgres schema, row-level access policies, storage policies, and database workflows.</li>
@@ -159,10 +163,10 @@ export default function DocsPage() {
               </ul>
             </div>
             <p className="mt-4 leading-7 text-muted">
-              The landing page is still a product preview. Search, account screens, dealer tools,
-              booking, moderation, and payment screens are not yet implemented as working user
-              flows. The database foundation does not mean those screens or workflows are already
-              available in the website.
+              Listing plans and payments are not purchasable in the app. New owner/dealer accounts
+              need admin approval before homes can be published. The starter package currently
+              allows one active listing. The realtime and contact-visibility migrations in this PR
+              must be applied to the hosted database before those updates are active there.
             </p>
           </section>
 
@@ -182,7 +186,7 @@ export default function DocsPage() {
                 </div>
                 <div className="grid gap-1 p-4 sm:grid-cols-[180px_1fr] sm:gap-5 sm:p-5">
                   <dt className="font-bold">Identity and files</dt>
-                  <dd className="text-sm leading-6 text-muted">Supabase Auth and Storage are the chosen services; user-facing sign-in and upload screens are future work.</dd>
+                  <dd className="text-sm leading-6 text-muted">Supabase Auth uses email/password and confirmation; Supabase Storage holds listing photos.</dd>
                 </div>
                 <div className="grid gap-1 p-4 sm:grid-cols-[180px_1fr] sm:gap-5 sm:p-5">
                   <dt className="font-bold">Hosting</dt>
@@ -214,9 +218,8 @@ export default function DocsPage() {
               ))}
             </div>
             <p className="mt-4 text-sm leading-6 text-muted">
-              SQL migrations are the source of truth for the current schema. Confirm the migration
-              history of a hosted Supabase project before applying or assuming any remote database
-              change.
+              SQL migrations are the source of truth. The hosted Supabase project already contains
+              the base schema; new migrations in an open PR are not live until they are applied.
             </p>
           </section>
 
@@ -244,12 +247,12 @@ export default function DocsPage() {
             <h2 className="text-2xl font-extrabold tracking-[-0.035em] sm:text-3xl">Build sequence</h2>
             <ol className="mt-5 grid gap-3 sm:grid-cols-2">
               {[
-                "Finish the project shell and database foundation.",
-                "Build sign-in, role selection, and dealer onboarding.",
-                "Add mobile-first public search and home details.",
-                "Build saves, enquiries, and visit booking.",
-                "Add dealer listings, package management, and admin review.",
-                "Verify privacy, accessibility, performance, and real phone browsers before launch.",
+                "Finish mobile browser QA and verify a real signup and confirmation email.",
+                "Apply the realtime and contact-visibility migrations after PR review.",
+                "Bootstrap the first admin account through a controlled Supabase operation.",
+                "Add package selection, manual payment receipts, and account/billing management.",
+                "Add listing edits, richer search filters, and any requested owner communication tools.",
+                "Recheck privacy, accessibility, performance, and real phone browsers before launch.",
               ].map((step, index) => (
                 <li className="flex gap-3 rounded-2xl border border-line bg-white/75 p-4" key={step}>
                   <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-light text-xs font-extrabold text-brand-dark">
