@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export function ResendConfirmationButton({ nextPath = "/welcome" }: { nextPath?: string }) {
+export function ResendConfirmationButton({ nextPath = "/" }: { nextPath?: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");

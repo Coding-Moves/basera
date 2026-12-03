@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export function VisitSlotForm({ dealerId }: { dealerId: string }) {
+export function VisitSlotForm({ dealerId, listerName }: { dealerId: string; listerName?: string }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -20,7 +20,7 @@ export function VisitSlotForm({ dealerId }: { dealerId: string }) {
     if (error) return setMessage(error.message);
     formElement.reset(); setMessage("Visit time added."); router.refresh();
   }
-  return <form className="rounded-2xl border border-line bg-white p-5" onSubmit={submit}><h2 className="font-bold">Add viewing times</h2><div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold text-muted">Starts<input className="form-input mt-1" name="starts_at" required type="datetime-local"/></label><label className="text-xs font-semibold text-muted">Ends<input className="form-input mt-1" name="ends_at" required type="datetime-local"/></label></div>{message ? <p aria-live="polite" className="mt-3 text-sm text-muted">{message}</p> : null}<button className="mt-4 rounded-xl border border-line px-4 py-2 text-sm font-bold disabled:opacity-60" disabled={busy}>{busy ? "Saving…" : "Add time"}</button></form>;
+  return <form className="rounded-2xl border border-line bg-white p-5" onSubmit={submit}><h2 className="font-bold">Add viewing times</h2>{listerName ? <p className="mt-1 text-sm text-muted">For {listerName}</p> : null}<div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold text-muted">Starts<input className="form-input mt-1" name="starts_at" required type="datetime-local"/></label><label className="text-xs font-semibold text-muted">Ends<input className="form-input mt-1" name="ends_at" required type="datetime-local"/></label></div>{message ? <p aria-live="polite" className="mt-3 text-sm text-muted">{message}</p> : null}<button className="mt-4 rounded-xl border border-line px-4 py-2 text-sm font-bold disabled:opacity-60" disabled={busy}>{busy ? "Saving…" : "Add time"}</button></form>;
 }
 
 export function VisitResponseButton({ visitId, status }: { visitId: string; status: "confirmed" | "declined" }) {

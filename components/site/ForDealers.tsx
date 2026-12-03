@@ -12,11 +12,11 @@ export function ForDealers() {
   return <section aria-labelledby="dealers-heading" className="section-space">
     <div className="site-content grid items-center gap-11 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
       <ScrollReveal className="max-w-xl" direction="left">
-        <p className="eyebrow">For owners and dealers</p>
+        <p className="eyebrow">For owners, dealers and agencies</p>
         <h2 className="section-heading mt-3" id="dealers-heading">Your listings, working harder.</h2>
         <p className="section-copy mt-4">Bring the details renters ask about into one clear place. Draft listings stay private until your profile is approved.</p>
         <ul className="mt-7 space-y-5">{benefits.map(({ title, body, icon: Icon }) => <li className="flex gap-3" key={title}><span className="feature-icon feature-icon-light"><Icon aria-hidden="true" size={18} /></span><span><span className="block text-sm font-bold text-ink">{title}</span><span className="mt-1 block text-sm leading-6 text-muted">{body}</span></span></li>)}</ul>
-        <div className="mt-8 flex flex-wrap gap-3"><Link className="button-primary" href="/welcome">List your property <ArrowRight aria-hidden="true" size={17} /></Link><Link className="button-secondary" href="#packages">See packages</Link></div>
+        <div className="mt-8 flex flex-wrap gap-3"><Link className="button-primary" href="/dealer/onboarding">List your property <ArrowRight aria-hidden="true" size={17} /></Link><Link className="button-secondary" href="#packages">See packages</Link></div>
       </ScrollReveal>
       <ScrollReveal direction="right">
         <div aria-label="Illustration of the owner dashboard" className="dealer-dashboard">

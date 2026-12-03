@@ -22,7 +22,7 @@ export function PackagesTeaser() {
             <p className="text-sm font-bold text-brand">{plan.name}</p>
             <p className="mt-3 text-3xl font-extrabold tracking-tight text-ink">{plan.price}</p>
             <p className="mt-3 flex items-start gap-2 text-sm leading-6 text-muted"><Check aria-hidden="true" className="mt-1 shrink-0 text-brand" size={16} />{plan.detail}</p>
-            <Link className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand transition hover:gap-3" href="/welcome">Get started <ArrowRight aria-hidden="true" size={16} /></Link>
+            <Link className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand transition hover:gap-3" href="/dealer/onboarding">Get started <ArrowRight aria-hidden="true" size={16} /></Link>
           </article>
         </ScrollReveal>;
         })}

@@ -16,6 +16,7 @@ type Table<Row, Required extends keyof Row = never> = {
 type Profile = {
   id: string;
   role: Database["public"]["Enums"]["user_role"] | null;
+  is_admin: boolean;
   full_name: string | null;
   phone: string | null;
   avatar_url: string | null;
@@ -26,13 +27,20 @@ type Profile = {
 type Dealer = {
   profile_id: string;
   business_name: string;
-  kind: "dealer" | "owner";
+  kind: "dealer" | "owner" | "agency";
   cnic_verified: boolean;
   status: "pending" | "approved" | "suspended";
   about: string | null;
   response_minutes: number | null;
   created_at: string;
   updated_at: string;
+};
+
+type DealerMember = {
+  dealer_id: string;
+  profile_id: string;
+  role: "owner" | "agent";
+  created_at: string;
 };
 
 type Listing = {
@@ -65,6 +73,7 @@ export type Database = {
     Tables: {
       profiles: Table<Profile, "id">;
       dealers: Table<Dealer, "profile_id" | "business_name" | "kind">;
+      dealer_members: Table<DealerMember, "dealer_id" | "profile_id" | "role">;
       packages: Table<{
         code: "starter" | "standard" | "pro" | "agency";
         name: string;
@@ -194,10 +203,6 @@ export type Database = {
       };
     };
     Functions: {
-      set_initial_role: {
-        Args: { p_role: Database["public"]["Enums"]["user_role"] };
-        Returns: Database["public"]["Enums"]["user_role"];
-      };
       create_dealer_profile: {
         Args: { p_business_name: string; p_kind: string; p_about?: string | null };
         Returns: string;
@@ -206,7 +211,7 @@ export type Database = {
       mark_listing_rented: { Args: { p_listing_id: string }; Returns: undefined };
       boost_listing: { Args: { p_listing_id: string }; Returns: string };
       book_visit: {
-        Args: { p_slot_id: string; p_listing_id: string; p_note?: string | null };
+        Args: { p_slot_id: string; p_listing_id: string; p_note?: string };
         Returns: string;
       };
       respond_to_visit: {

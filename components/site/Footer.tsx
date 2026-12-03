@@ -5,7 +5,7 @@ import { landingAreas } from "@/lib/landing-data";
 const columns = [
   { title: "Rent", links: [{ label: "Find a home", href: "/search" }, { label: "Houses", href: "/search?category=homes" }, { label: "Rooms", href: "/search?category=rooms" }, { label: "Hostels", href: "/search?category=hostels" }] },
   { title: "Areas", links: landingAreas.map((area) => ({ label: area.name, href: `/search?area=${area.slug}` })) },
-  { title: "Dealers", links: [{ label: "List a property", href: "/welcome" }, { label: "Packages", href: "/#packages" }, { label: "Sign in", href: "/login" }, { label: "My listings", href: "/dealer" }] },
+  { title: "Listers", links: [{ label: "List a property", href: "/dealer/onboarding" }, { label: "Packages", href: "/#packages" }, { label: "Sign in", href: "/login" }, { label: "My listings", href: "/dealer" }] },
   { title: "Company", links: [{ label: "How Basera works", href: "/docs" }, { label: "Create an account", href: "/login" }] },
 ];
 
