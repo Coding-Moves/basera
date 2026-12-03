@@ -97,7 +97,8 @@ function AreaPicker({ areas, className = "", onChange, value }: { areas: Area[];
   const [activeIndex, setActiveIndex] = useState(0);
   const items = [{ name: "All Multan", slug: "" }, ...areas];
   const filtered = items.filter((item) => item.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
-  const selected = items.find((item) => item.slug === value) ?? items[0];
+  const selectedIndex = items.findIndex((item) => item.slug === value);
+  const selected = items[selectedIndex] ?? items[0];
   const labelId = `${id}-label`;
   const listId = `${id}-list`;
 
@@ -136,7 +137,13 @@ function AreaPicker({ areas, className = "", onChange, value }: { areas: Area[];
   return <div className={`relative min-w-0 ${className}`} ref={root}>
     <span className="block text-sm font-semibold" id={labelId}>Neighborhood</span>
     <input name="area" type="hidden" value={value} />
-    <button aria-controls={listId} aria-expanded={open} aria-haspopup="dialog" aria-labelledby={`${labelId} ${id}-value`} className="form-input form-select-trigger mt-2 cursor-pointer gap-3 text-left" id={`${id}-trigger`} onClick={() => setOpen((current) => !current)} ref={trigger} type="button">
+    <button aria-controls={listId} aria-expanded={open} aria-haspopup="dialog" aria-labelledby={`${labelId} ${id}-value`} className="form-input form-select-trigger mt-2 cursor-pointer gap-3 text-left" id={`${id}-trigger`} onClick={() => {
+      if (open) close();
+      else {
+        setActiveIndex(Math.max(selectedIndex, 0));
+        setOpen(true);
+      }
+    }} ref={trigger} type="button">
       <span className="flex min-w-0 items-center gap-2">
         <MapPin aria-hidden="true" className="shrink-0 text-brand" size={17} />
         <span className="truncate" id={`${id}-value`}>{selected.name}</span>
@@ -149,6 +156,11 @@ function AreaPicker({ areas, className = "", onChange, value }: { areas: Area[];
         <input aria-label="Search neighborhoods" autoComplete="off" className="form-input !mt-0 pl-10" onChange={(event) => { setSearch(event.target.value); setActiveIndex(0); }} onKeyDown={(event) => {
           if (event.key === "ArrowDown") moveOption(event, 1);
           if (event.key === "Escape") { event.preventDefault(); close(true); }
+          if (event.key === "Enter") {
+            event.preventDefault();
+            const option = filtered[activeIndex] ?? filtered[0];
+            if (option) select(option);
+          }
         }} placeholder="Search areas in Multan" ref={searchInput} role="searchbox" type="search" value={search} />
       </div>
       <div aria-label="Neighborhoods" className="mt-2 max-h-56 overflow-y-auto" id={listId} role="listbox">
