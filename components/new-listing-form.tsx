@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 import { FormSelect } from "@/components/form-select";
+import { amenityFilters, amenityOptions, furnishingOptions, type AmenityFilter } from "@/lib/listing-filters";
 
 type Area = Pick<Database["public"]["Tables"]["areas"]["Row"], "id" | "name">;
 type PropertyType = Database["public"]["Enums"]["property_type"];
@@ -31,6 +32,7 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
   const [busy, setBusy] = useState(false);
   const [propertyType, setPropertyType] = useState<PropertyType>("house");
   const [areaId, setAreaId] = useState("");
+  const [furnishing, setFurnishing] = useState<Database["public"]["Enums"]["furnishing"]>("unfurnished");
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
   const [photoPreviews, setPhotoPreviews] = useState<{ file: File; url: string }[]>([]);
   const [uploadProgress, setUploadProgress] = useState<{ complete: number; total: number } | null>(null);
@@ -98,6 +100,13 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
         return;
       }
 
+      const furnishingValue = String(form.get("furnishing") ?? "");
+      if (!furnishingOptions.some((option) => option.value === furnishingValue && option.value !== "")) {
+        setError("Choose a furnishing option from the list.");
+        return;
+      }
+      const amenities = [...new Set(form.getAll("amenity").filter((value): value is AmenityFilter => typeof value === "string" && amenityFilters.has(value as AmenityFilter)))];
+
       const numericFields = [
         { name: "Monthly rent", field: form.get("rent"), minimum: 1, maximum: 9_999_999_999, optional: false },
         { name: "Advance", field: form.get("advance"), minimum: 0, maximum: 9_999_999_999, optional: true },
@@ -130,6 +139,8 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
         advance: Number(form.get("advance") || 0),
         beds: Number(form.get("beds") || 0),
         baths: Number(form.get("baths") || 0),
+        furnishing: furnishingValue as Database["public"]["Enums"]["furnishing"],
+        amenities,
         size_text: String(form.get("size_text") ?? "").trim() || null,
         about: String(form.get("about") ?? "").trim() || null,
         status: "draft",
@@ -200,7 +211,17 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
       <label className="block text-sm font-semibold">Advance <span className="font-normal text-muted">(PKR)</span><input autoComplete="off" className="form-input mt-2" defaultValue="0" inputMode="numeric" maxLength={10} name="advance" onChange={(event) => keepDigits(event, 10)} onKeyDown={preventNonDigits} pattern="[0-9]*" type="text" /></label>
       <label className="block text-sm font-semibold">Bedrooms<input autoComplete="off" className="form-input mt-2" defaultValue="0" inputMode="numeric" maxLength={2} name="beds" onChange={(event) => keepDigits(event, 2)} onKeyDown={preventNonDigits} pattern="[0-9]*" type="text" /></label>
       <label className="block text-sm font-semibold">Bathrooms<input autoComplete="off" className="form-input mt-2" defaultValue="0" inputMode="numeric" maxLength={2} name="baths" onChange={(event) => keepDigits(event, 2)} onKeyDown={preventNonDigits} pattern="[0-9]*" type="text" /></label>
+      <FormSelect id="listing-furnishing" label="Furnishing" name="furnishing" onChange={(value) => { setFurnishing(value as Database["public"]["Enums"]["furnishing"]); setError(""); }} options={furnishingOptions.filter((option) => option.value !== "")} value={furnishing} />
       <label className="block text-sm font-semibold">Size <span className="font-normal text-muted">(optional)</span><input autoComplete="off" className="form-input mt-2" maxLength={80} name="size_text" placeholder="5 marla" /></label>
+      <fieldset className="sm:col-span-2">
+        <legend className="text-sm font-semibold">Home features <span className="font-normal text-muted">(optional)</span></legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {amenityOptions.map((option) => <label className="cursor-pointer" key={option.value}>
+            <input className="peer sr-only" name="amenity" type="checkbox" value={option.value} />
+            <span className="inline-flex min-h-10 items-center rounded-full border border-line bg-white px-3 py-2 text-sm font-semibold text-muted transition hover:border-brand/50 hover:text-brand-dark peer-checked:border-brand peer-checked:bg-brand-light peer-checked:text-brand-dark peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand">{option.label}</span>
+          </label>)}
+        </div>
+      </fieldset>
       <label className="block text-sm font-semibold sm:col-span-2">Exact street address <span className="font-normal text-muted">(private; not shown to renters)</span><input autoComplete="street-address" className="form-input mt-2" maxLength={300} minLength={4} name="address_line" required /></label>
       <label className="block text-sm font-semibold sm:col-span-2">Description <span className="font-normal text-muted">(optional)</span><textarea className="form-input mt-2" maxLength={5000} name="about" placeholder="Share what makes this home comfortable." /></label>
 

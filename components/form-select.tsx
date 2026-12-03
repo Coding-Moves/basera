@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type WheelEvent } from "react";
 
 type Option = { value: string; label: string };
 
@@ -11,6 +11,8 @@ export function FormSelect({
   name,
   onChange,
   options,
+  className = "",
+  icon,
   placeholder = "Choose an option",
   required = false,
   value,
@@ -20,6 +22,8 @@ export function FormSelect({
   name: string;
   onChange: (value: string) => void;
   options: Option[];
+  className?: string;
+  icon?: ReactNode;
   placeholder?: string;
   required?: boolean;
   value: string;
@@ -28,6 +32,8 @@ export function FormSelect({
   const trigger = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [open, setOpen] = useState(false);
+  const [dropUp, setDropUp] = useState(false);
+  const [popoverMaxHeight, setPopoverMaxHeight] = useState(256);
   const selectedIndex = options.findIndex((option) => option.value === value);
   const [activeIndex, setActiveIndex] = useState(Math.max(selectedIndex, 0));
   const selected = options[selectedIndex];
@@ -48,6 +54,14 @@ export function FormSelect({
   }, [open]);
 
   function showOptions(direction: "first" | "last" = "first") {
+    const rect = trigger.current?.getBoundingClientRect();
+    if (rect) {
+      const below = window.innerHeight - rect.bottom;
+      const above = rect.top;
+      const opensAbove = below < 270 && above > below;
+      setDropUp(opensAbove);
+      setPopoverMaxHeight(Math.max(96, Math.min(256, (opensAbove ? above : below) - 12)));
+    }
     setActiveIndex(direction === "last" ? options.length - 1 : Math.max(selectedIndex, 0));
     setOpen(true);
   }
@@ -57,7 +71,12 @@ export function FormSelect({
   }
 
   function onOptionKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    if (event.key === "ArrowDown") {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onChange(options[index].value);
+      setOpen(false);
+      trigger.current?.focus();
+    } else if (event.key === "ArrowDown") {
       event.preventDefault();
       moveActive(index + 1);
     } else if (event.key === "ArrowUp") {
@@ -78,9 +97,16 @@ export function FormSelect({
     }
   }
 
-  return <div className="relative min-w-0" ref={root}>
-    <span className="block text-sm font-semibold" id={labelId}>{label}{required ? <span aria-hidden="true" className="ml-1 text-danger">*</span> : null}</span>
-    <input name={name} type="hidden" value={value} />
+  function containWheel(event: WheelEvent<HTMLDivElement>) {
+    const list = event.currentTarget;
+    const atTop = list.scrollTop <= 0 && event.deltaY < 0;
+    const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 1 && event.deltaY > 0;
+    if (atTop || atBottom) event.preventDefault();
+  }
+
+  return <div className={`relative min-w-0 ${className}`} ref={root}>
+    <span className="flex items-center gap-2 text-sm font-semibold text-brand-dark" id={labelId}>{icon ? <span aria-hidden="true" className="text-brand">{icon}</span> : null}<span>{label}{required ? <span aria-hidden="true" className="ml-1 text-danger">*</span> : null}</span></span>
+    <input name={value ? name : undefined} type="hidden" value={value} />
     <button
       aria-controls={listboxId}
       aria-expanded={open}
@@ -106,7 +132,7 @@ export function FormSelect({
       <span className={selected ? "truncate" : "truncate text-muted"} id={`${id}-value`}>{selected?.label ?? placeholder}</span>
       <ChevronDown aria-hidden="true" className={`shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`} size={18} />
     </button>
-    {open ? <div className="absolute inset-x-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-line bg-white p-1.5 shadow-[0_16px_48px_rgba(23,43,53,0.18)]" id={listboxId} aria-labelledby={labelId} role="listbox">
+    {open ? <div className={`filter-option-list form-select-popover absolute inset-x-0 z-30 max-h-64 overflow-y-auto rounded-2xl border border-line bg-white p-1.5 shadow-[0_16px_48px_rgba(23,43,53,0.18)] ${dropUp ? "bottom-full mb-2" : "top-full mt-2"}`} id={listboxId} aria-labelledby={labelId} onWheel={containWheel} role="listbox" style={{ maxHeight: popoverMaxHeight }}>
       {options.map((option, index) => {
         const isSelected = option.value === value;
         return <button
