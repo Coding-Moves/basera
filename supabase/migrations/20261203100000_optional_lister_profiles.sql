@@ -505,6 +505,10 @@ create policy visit_slots_read_open on public.visit_slots
     (is_booked = false and exists (
       select 1 from public.dealers as d where d.profile_id = dealer_id and d.status = 'approved'
     ))
+    or exists (
+      select 1 from public.visits as v
+      where v.slot_id = visit_slots.id and v.tenant_id = (select auth.uid())
+    )
     or (select private.can_manage_dealer(dealer_id))
     or (select private.current_user_is_admin())
   );

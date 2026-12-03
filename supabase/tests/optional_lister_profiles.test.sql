@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(20);
+select extensions.plan(21);
 
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -64,6 +64,11 @@ select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000001
 select extensions.lives_ok(
   $$select public.book_visit('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', null)$$,
   'a lister account with no legacy role can book a visit on someone else’s listing'
+);
+select extensions.is(
+  (select count(*) from public.visit_slots where id = '30000000-0000-0000-0000-000000000001'),
+  1::bigint,
+  'a lister who booked the viewing can still read its time after the slot is taken'
 );
 
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000002', true);
