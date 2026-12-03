@@ -11,6 +11,7 @@ export function FormSelect({
   name,
   onChange,
   options,
+  className = "",
   placeholder = "Choose an option",
   required = false,
   value,
@@ -20,6 +21,7 @@ export function FormSelect({
   name: string;
   onChange: (value: string) => void;
   options: Option[];
+  className?: string;
   placeholder?: string;
   required?: boolean;
   value: string;
@@ -78,7 +80,7 @@ export function FormSelect({
     }
   }
 
-  return <div className="relative min-w-0" ref={root}>
+  return <div className={`relative min-w-0 ${className}`} ref={root}>
     <span className="block text-sm font-semibold" id={labelId}>{label}{required ? <span aria-hidden="true" className="ml-1 text-danger">*</span> : null}</span>
     <input name={name} type="hidden" value={value} />
     <button
@@ -106,7 +108,7 @@ export function FormSelect({
       <span className={selected ? "truncate" : "truncate text-muted"} id={`${id}-value`}>{selected?.label ?? placeholder}</span>
       <ChevronDown aria-hidden="true" className={`shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`} size={18} />
     </button>
-    {open ? <div className="absolute inset-x-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-line bg-white p-1.5 shadow-[0_16px_48px_rgba(23,43,53,0.18)]" id={listboxId} aria-labelledby={labelId} role="listbox">
+    {open ? <div className="form-select-popover absolute inset-x-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-line bg-white p-1.5 shadow-[0_16px_48px_rgba(23,43,53,0.18)]" id={listboxId} aria-labelledby={labelId} role="listbox">
       {options.map((option, index) => {
         const isSelected = option.value === value;
         return <button

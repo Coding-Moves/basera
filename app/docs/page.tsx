@@ -265,7 +265,7 @@ export default function DocsPage() {
           </section>
 
           <footer className="mt-16 flex flex-col gap-3 border-t border-line pt-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-            <span>Basera · Many homes, one lit.</span>
+            <span>Basera · A place to feel at home.</span>
             <Link className="font-bold text-brand-dark hover:underline" href="/">
               Return to Basera
             </Link>

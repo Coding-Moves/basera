@@ -9,10 +9,10 @@ export function IntroSplash() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hideTimer = window.setTimeout(() => setIsVisible(false), reducedMotion ? 550 : 2200);
+    const hideTimer = window.setTimeout(() => setIsVisible(false), reducedMotion ? 150 : 1100);
     const unmountTimer = window.setTimeout(
       () => setIsMounted(false),
-      reducedMotion ? 650 : 2550,
+      reducedMotion ? 250 : 1350,
     );
 
     return () => {
@@ -43,7 +43,7 @@ export function IntroSplash() {
         <p className="mt-5 text-2xl font-extrabold tracking-[-0.06em] text-[#0F1A17]">
           Basera
         </p>
-        <p className="mt-1 text-sm text-[#6B756F]">Many homes, one lit.</p>
+        <p className="mt-1 text-sm text-[#6B756F]">A place to feel at home.</p>
       </div>
     </div>
   );

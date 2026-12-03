@@ -102,6 +102,23 @@ a {
   justify-content: space-between;
 }
 
+.form-input.numeric-filter-input {
+  padding-left: 2.75rem;
+}
+
+.form-select-popover {
+  transform-origin: top center;
+  animation: popover-in 140ms ease-out both;
+}
+
+.site-mobile-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.site-mobile-menu > summary::marker {
+  content: "";
+}
+
 .form-input::placeholder {
   color: #718087;
   opacity: 1;
@@ -237,10 +254,26 @@ input[type="file"].form-input::file-selector-button {
   .intro-splash {
     transition-duration: 0ms;
   }
+
+  .form-select-popover {
+    animation-duration: 1ms;
+  }
 }
 
 @keyframes drift {
   to {
     transform: translate3d(0, 10px, 0);
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
