@@ -125,9 +125,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             {page < pageCount ? <Link className="rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-brand-dark transition hover:bg-brand-light" href={pageHref(page + 1)}>Next</Link> : <span aria-disabled="true" className="rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-muted opacity-50">Next</span>}
           </nav> : null}
         </> : <div className="rounded-3xl border border-dashed border-line bg-white px-6 py-10 text-center sm:py-14">
-          <p className="text-lg font-bold">{config ? "No homes match this search yet" : "Listings are being connected"}</p>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">{config ? "Try another area or widen your budget. New rentals appear here as owners list them." : "This deployment needs its public Supabase project settings to load homes."}</p>
-          {hasSearchFilters ? <Link className="mt-5 inline-flex rounded-xl border border-line px-4 py-2.5 text-sm font-bold text-brand-dark transition hover:bg-brand-light" href="/search">Clear filters</Link> : !config ? <Link className="mt-5 inline-flex rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white" href="/login">Sign in</Link> : null}
+          <p className="text-lg font-bold">{config ? "No homes match this search yet" : "Home search is temporarily unavailable"}</p>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">{config ? "Try another area or widen your budget. New rentals appear here as owners list them." : "Listings are unavailable right now. Please check back soon."}</p>
+          {hasSearchFilters ? <Link className="mt-5 inline-flex rounded-xl border border-line px-4 py-2.5 text-sm font-bold text-brand-dark transition hover:bg-brand-light" href="/search">Clear filters</Link> : null}
         </div>}
       </section>
     </div>
