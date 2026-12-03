@@ -10,6 +10,7 @@ import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import type { Database } from "@/lib/supabase/database.types";
 import { amenityFilters, amenityOptions, furnishingFilters, furnishingOptions, type AmenityFilter, type FurnishingFilter } from "@/lib/listing-filters";
 import { landingAreas } from "@/lib/landing-data";
+import { getProfile, getSessionUser } from "@/lib/auth";
 
 type SearchParams = Promise<{ area?: string; type?: string; category?: string; min?: string; max?: string; beds?: string; baths?: string; furnishing?: string; amenity?: string | string[]; page?: string }>;
 const pageSize = 24;
@@ -78,12 +79,21 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       totalResults = count ?? 0;
       const ids = (rows ?? []).map((row) => row.id);
       const photoByListing = new Map<string, string>();
+      const savedIds = new Set<string>();
       if (ids.length) {
-        const { data: photos } = await supabase.from("listing_photos").select("listing_id, path, sort").in("listing_id", ids).order("sort");
+        const user = await getSessionUser();
+        const profile = user ? await getProfile(user.id) : null;
+        const [{ data: photos }, { data: savedRows }] = await Promise.all([
+          supabase.from("listing_photos").select("listing_id, path, sort").in("listing_id", ids).order("sort"),
+          user && profile?.role === "tenant"
+            ? supabase.from("saved_listings").select("listing_id").eq("tenant_id", user.id).in("listing_id", ids)
+            : Promise.resolve({ data: [] }),
+        ]);
         for (const photo of photos ?? []) if (!photoByListing.has(photo.listing_id)) photoByListing.set(photo.listing_id, supabase.storage.from("listing-photos").getPublicUrl(photo.path).data.publicUrl);
+        for (const row of savedRows ?? []) savedIds.add(row.listing_id);
       }
       const areaById = new Map(areas.map((area) => [area.id, area.name]));
-      listings = (rows ?? []).map((row) => ({ ...row, area: areaById.get(row.area_id) ?? "Multan", photo: photoByListing.get(row.id) ?? null }));
+      listings = (rows ?? []).map((row) => ({ ...row, area: areaById.get(row.area_id) ?? "Multan", photo: photoByListing.get(row.id) ?? null, saved: savedIds.has(row.id) }));
     }
   }
 

@@ -73,7 +73,8 @@ export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean 
       <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/docs">About</Link>
     </nav>
     <div className="ml-auto hidden items-center gap-2 lg:flex">
-      {role === "tenant" ? <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/visits">My visits</Link> : null}
+      {role === "tenant" ? <><Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/saved">Saved homes</Link><Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/visits">My visits</Link></> : null}
+      {role === "dealer" ? <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/dealer">My homes</Link> : null}
       {role ? <SignOutButton /> : <Link className="navbar-signin rounded-xl border border-current/25 px-4 py-2.5 text-sm font-bold transition hover:bg-white/15" href="/login">Sign in</Link>}
       <Link className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:-translate-y-0.5 hover:brightness-95" href={role === "dealer" ? "/dealer/new" : "/welcome"}>{role === "dealer" ? "Add a home" : "List your property"}</Link>
     </div>

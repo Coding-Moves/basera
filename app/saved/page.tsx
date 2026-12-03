@@ -20,6 +20,6 @@ export default async function SavedPage() {
   const areaNames = new Map((areas ?? []).map((area) => [area.id, area.name]));
   const photoUrls = new Map<string, string>();
   for (const photo of photos ?? []) if (!photoUrls.has(photo.listing_id)) photoUrls.set(photo.listing_id, supabase.storage.from("listing-photos").getPublicUrl(photo.path).data.publicUrl);
-  const listings: ListingCardData[] = (rows ?? []).map((row) => ({ ...row, area: areaNames.get(row.area_id) ?? "Multan", photo: photoUrls.get(row.id) ?? null }));
+  const listings: ListingCardData[] = (rows ?? []).map((row) => ({ ...row, area: areaNames.get(row.area_id) ?? "Multan", photo: photoUrls.get(row.id) ?? null, saved: true }));
   return <main className="min-h-screen text-ink"><SiteHeader/><div className="site-shell py-10"><div className="mb-6 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Your renter account</p><h1 className="mt-2 text-3xl font-extrabold">Saved homes</h1></div><RealtimeRefresh tables={["listings"]}/></div>{listings.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{listings.map((listing) => <ListingCard key={listing.id} listing={listing}/>)}</div> : <div className="rounded-3xl border border-dashed border-line bg-white/70 p-10 text-center"><h2 className="text-lg font-bold">No saved homes yet</h2><p className="mt-2 text-sm text-muted">Save a home from its details page and it will show up here.</p></div>}</div></main>;
 }

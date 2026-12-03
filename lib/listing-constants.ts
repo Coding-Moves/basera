@@ -1,0 +1,1 @@
+export const MAX_LISTING_AMOUNT = 2_147_483_647;
