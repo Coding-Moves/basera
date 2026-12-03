@@ -10,6 +10,7 @@ import { FormSelect } from "@/components/form-select";
 import type { Database } from "@/lib/supabase/database.types";
 import { amenityOptions, furnishingOptions, type AmenityFilter } from "@/lib/listing-filters";
 import { compressPropertyPhoto } from "@/lib/image-compression";
+import { MAX_LISTING_AMOUNT } from "@/lib/listing-constants";
 
 type ListingType = Database["public"]["Enums"]["property_type"];
 type Furnishing = Database["public"]["Enums"]["furnishing"];
@@ -94,7 +95,6 @@ export function EditListingForm({ listing, addressLine, areas, photos }: {
     const bedsText = String(form.get("beds") ?? "");
     const bathsText = String(form.get("baths") ?? "");
     const furnishing = String(form.get("furnishing") ?? "");
-    const numericFields = [rentText, advanceText, bedsText, bathsText];
 
     if (title.length < 8 || title.length > 160) {
       setError("The listing title must be between 8 and 160 characters.");
@@ -106,8 +106,9 @@ export function EditListingForm({ listing, addressLine, areas, photos }: {
       setBusy(false);
       return;
     }
-    if (!/^[0-9]+$/.test(rentText) || Number(rentText) < 1 || numericFields.slice(1).some((value) => !/^[0-9]+$/.test(value))) {
-      setError("Enter whole numbers for rent, advance, bedrooms and bathrooms.");
+    const roomValues = [bedsText, bathsText];
+    if (!/^\d+$/.test(rentText) || Number(rentText) < 1 || Number(rentText) > MAX_LISTING_AMOUNT || !/^\d+$/.test(advanceText) || Number(advanceText) > MAX_LISTING_AMOUNT || roomValues.some((value) => !/^\d+$/.test(value) || Number(value) > 99)) {
+      setError(`Rent must be 1–${MAX_LISTING_AMOUNT.toLocaleString()} PKR, advance 0–${MAX_LISTING_AMOUNT.toLocaleString()} PKR, and room counts 0–99.`);
       setBusy(false);
       return;
     }
@@ -127,27 +128,27 @@ export function EditListingForm({ listing, addressLine, areas, photos }: {
       return;
     }
 
-    const supabase = createClient();
-    const { data: auth, error: authError } = await supabase.auth.getUser();
-    if (authError || !auth.user) {
-      setError("Your session expired. Sign in again to edit this home.");
-      setBusy(false);
-      return;
-    }
-
     const uploadedPaths: string[] = [];
-    const photoPayload: { path: string; lat: number | null; lng: number | null; captured_at: string | null }[] = [];
     const newItems = items.filter((item) => item.file);
+    let updateCommitted = false;
+    let updateRpcPending = false;
+    let cleanupClient: ReturnType<typeof createClient> | null = null;
     setProgress({ complete: 0, total: newItems.length });
 
     try {
+      const supabase = createClient();
+      cleanupClient = supabase;
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError || !auth.user) throw new Error("Your session expired. Sign in again to edit this home.");
+
+      const photoPayload: { path: string; lat: number | null; lng: number | null; captured_at: string | null }[] = [];
       for (const [index, item] of items.entries()) {
         if (item.file) {
           const compressed = await compressPropertyPhoto(item.file);
           const path = `${auth.user.id}/${listing.id}/edit-${crypto.randomUUID()}.jpg`;
+          uploadedPaths.push(path);
           const { error: uploadError } = await supabase.storage.from("listing-photos").upload(path, compressed, { contentType: "image/jpeg", upsert: false });
           if (uploadError) throw new Error(uploadError.message);
-          uploadedPaths.push(path);
           photoPayload.push({ path, lat: null, lng: null, captured_at: null });
           setProgress({ complete: uploadedPaths.length, total: newItems.length });
         } else if (item.path) {
@@ -156,6 +157,7 @@ export function EditListingForm({ listing, addressLine, areas, photos }: {
         if (index + 1 === items.length && photoPayload.length !== items.length) throw new Error("One or more photos could not be prepared. Please try again.");
       }
 
+      updateRpcPending = true;
       const { error: updateError } = await supabase.rpc("update_listing", {
         p_listing_id: listing.id,
         p_listing: {
@@ -174,16 +176,37 @@ export function EditListingForm({ listing, addressLine, areas, photos }: {
         p_address_line: address,
         p_photos: photoPayload,
       });
+      updateRpcPending = false;
       if (updateError) throw new Error(updateError.message);
+      updateCommitted = true;
 
       const retainedPaths = new Set(photoPayload.map((photo) => photo.path));
       const removedPaths = photos.map((photo) => photo.path).filter((path) => !retainedPaths.has(path));
-      if (removedPaths.length) await supabase.storage.from("listing-photos").remove(removedPaths);
+      if (removedPaths.length) {
+        const { error: cleanupError } = await supabase.storage.from("listing-photos").remove(removedPaths);
+        if (cleanupError) {
+          router.replace(`/dealer?updated=1&notice=${encodeURIComponent("Your changes were saved, but some old photo files could not be removed.")}`);
+          router.refresh();
+          return;
+        }
+      }
       router.replace("/dealer?updated=1");
       router.refresh();
     } catch (caught) {
-      if (uploadedPaths.length) await supabase.storage.from("listing-photos").remove(uploadedPaths);
-      setError(caught instanceof Error ? caught.message : "We could not update this home. Check your connection and try again.");
+      if (updateCommitted) {
+        router.replace(`/dealer?updated=1&notice=${encodeURIComponent("Your changes were saved, but some old photo files may remain in storage.")}`);
+        router.refresh();
+      } else if (updateRpcPending) {
+        router.replace(`/dealer?notice=${encodeURIComponent("We could not confirm whether the changes were saved. Open the listing and check before trying again.")}`);
+        router.refresh();
+      } else {
+        try {
+          if (uploadedPaths.length) await cleanupClient?.storage.from("listing-photos").remove(uploadedPaths);
+        } catch {
+          // Keep the original update error visible; cleanup is best effort.
+        }
+        setError(caught instanceof Error ? caught.message : "We could not update this home. Check your connection and try again.");
+      }
     } finally {
       setBusy(false);
       setProgress(null);

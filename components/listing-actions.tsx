@@ -16,43 +16,44 @@ export function ListingActions({ listingId, listingTitle, initialPhone, initialS
     if (busy) return;
     setBusy(true);
     setMessage("");
-    const supabase = createClient();
-    const { data: auth, error: authError } = await supabase.auth.getUser();
-    if (authError || !auth.user) {
-      setBusy(false);
-      router.push(`/login?next=${encodeURIComponent(nextPath)}`);
-      return;
-    }
-    const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", auth.user.id).maybeSingle();
-    if (profileError || profile?.role !== "tenant") {
-      setBusy(false);
-      setMessage("Sign in with a renter account to contact this owner.");
-      return;
-    }
+    try {
+      const supabase = createClient();
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError || !auth.user) {
+        router.push(`/login?next=${encodeURIComponent(nextPath)}`);
+        return;
+      }
+      const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", auth.user.id).maybeSingle();
+      if (profileError || profile?.role !== "tenant") {
+        setMessage("Sign in with a renter account to contact this owner.");
+        return;
+      }
 
-    const sharedPhone = phone.trim();
-    if (!/^[+0-9() -]{7,32}$/.test(sharedPhone)) {
+      const sharedPhone = phone.trim();
+      if (!/^[+0-9() -]{7,32}$/.test(sharedPhone)) {
+        setMessage("Enter a valid phone number so the owner knows who is contacting them.");
+        return;
+      }
+
+      const result = await requestListingContact(listingId, kind, sharedPhone);
+      if (result.error || !result.phone) {
+        setMessage(result.error ?? "This owner has not added a contact number yet.");
+        return;
+      }
+
+      const digits = result.phone.replace(/[^0-9]/g, "");
+      if (kind === "call") {
+        window.location.href = `tel:${digits}`;
+        return;
+      }
+      const whatsappNumber = digits.startsWith("0") ? `92${digits.slice(1)}` : digits;
+      const text = `Assalamu alaikum, I’m interested in ${listingTitle}. Is it still available?`;
+      window.location.assign(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`);
+    } catch {
+      setMessage("We could not contact this owner. Check your connection and try again.");
+    } finally {
       setBusy(false);
-      setMessage("Enter a valid phone number so the owner knows who is contacting them.");
-      return;
     }
-
-    const result = await requestListingContact(listingId, kind, sharedPhone);
-    setBusy(false);
-    if (result.error || !result.phone) {
-      setMessage(result.error ?? "This owner has not added a contact number yet.");
-      return;
-    }
-
-    const digits = result.phone.replace(/[^0-9]/g, "");
-    if (kind === "call") {
-      window.location.href = `tel:${digits}`;
-      return;
-    }
-    const whatsappNumber = digits.startsWith("0") ? `92${digits.slice(1)}` : digits;
-    const text = `Assalamu alaikum, I’m interested in ${listingTitle}. Is it still available?`;
-    window.location.assign(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`);
-    setMessage("Your WhatsApp message is ready. Your request was logged for this home.");
   }
 
   return <div className="space-y-4">
@@ -81,16 +82,21 @@ export function ReportListingForm({ listingId }: { listingId: string }) {
     setMessage("");
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
-    const result = await reportListingProblem(listingId, String(form.get("reason")) as "already_rented" | "photos_mismatch" | "wrong_price" | "fake_dealer" | "other", String(form.get("note") ?? ""));
-    setBusy(false);
-    if (result.loginRequired) {
-      router.push(`/login?next=${encodeURIComponent(`/p/${listingId}#report`)}`);
-      return;
+    try {
+      const result = await reportListingProblem(listingId, String(form.get("reason")) as "already_rented" | "photos_mismatch" | "wrong_price" | "fake_dealer" | "other", String(form.get("note") ?? ""));
+      if (result.loginRequired) {
+        router.push(`/login?next=${encodeURIComponent(`/p/${listingId}#report`)}`);
+        return;
+      }
+      if (result.error) return setMessage(result.error);
+      formElement.reset();
+      dialogRef.current?.close();
+      setMessage("Thanks. Your report was sent for review.");
+    } catch {
+      setMessage("We could not send your report. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    if (result.error) return setMessage(result.error);
-    formElement.reset();
-    dialogRef.current?.close();
-    setMessage("Thanks. Your report was sent for review.");
   }
 
   return <div className="mt-5">

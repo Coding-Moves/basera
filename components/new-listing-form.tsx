@@ -9,6 +9,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { FormSelect } from "@/components/form-select";
 import { amenityFilters, amenityOptions, furnishingOptions, type AmenityFilter } from "@/lib/listing-filters";
 import { compressPropertyPhoto } from "@/lib/image-compression";
+import { MAX_LISTING_AMOUNT } from "@/lib/listing-constants";
 
 type Area = Pick<Database["public"]["Tables"]["areas"]["Row"], "id" | "name">;
 type PropertyType = Database["public"]["Enums"]["property_type"];
@@ -117,6 +118,8 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
     event.preventDefault();
     setBusy(true);
     setError("");
+    let supabase: ReturnType<typeof createClient> | null = null;
+    let cleanupDraft: (() => Promise<void>) | null = null;
 
     try {
       const form = new FormData(event.currentTarget);
@@ -149,8 +152,8 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
       const amenities = [...new Set(form.getAll("amenity").filter((value): value is AmenityFilter => typeof value === "string" && amenityFilters.has(value as AmenityFilter)))];
 
       const numericFields = [
-        { name: "Monthly rent", field: form.get("rent"), minimum: 1, maximum: 9_999_999_999, optional: false },
-        { name: "Advance", field: form.get("advance"), minimum: 0, maximum: 9_999_999_999, optional: true },
+        { name: "Monthly rent", field: form.get("rent"), minimum: 1, maximum: MAX_LISTING_AMOUNT, optional: false },
+        { name: "Advance", field: form.get("advance"), minimum: 0, maximum: MAX_LISTING_AMOUNT, optional: true },
         { name: "Bedrooms", field: form.get("beds"), minimum: 0, maximum: 99, optional: true },
         { name: "Bathrooms", field: form.get("baths"), minimum: 0, maximum: 99, optional: true },
       ];
@@ -159,12 +162,13 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
         if (item.optional && value === "") continue;
         const number = Number(value);
         if (!/^\d+$/.test(value) || !Number.isSafeInteger(number) || number < item.minimum || number > item.maximum) {
-          setError(`${item.name} must contain digits only${item.name === "Monthly rent" ? " and be greater than zero" : ""}.`);
+          const range = item.name === "Monthly rent" ? `between 1 and ${MAX_LISTING_AMOUNT.toLocaleString()}` : item.name === "Advance" ? `between 0 and ${MAX_LISTING_AMOUNT.toLocaleString()}` : "a whole number from 0 to 99";
+          setError(`${item.name} must be ${range}.`);
           return;
         }
       }
 
-      const supabase = createClient();
+      supabase = createClient();
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (authError || !auth.user) {
         setError("Your session expired. Sign in again to save this listing.");
@@ -190,40 +194,33 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
         setError(listingError?.message ?? "We could not create this draft. Try again.");
         return;
       }
+      const uploadedPaths: string[] = [];
+      cleanupDraft = async () => {
+        if (uploadedPaths.length) await supabase?.storage.from("listing-photos").remove(uploadedPaths);
+        await supabase?.from("listings").delete().eq("id", listing.id);
+      };
 
       const { error: addressError } = await supabase.from("listing_private_details").insert({
         listing_id: listing.id,
         address_line: String(form.get("address_line") ?? "").trim(),
       });
       if (addressError) {
-        await supabase.from("listings").delete().eq("id", listing.id);
-        setError(addressError.message);
-        return;
+        throw new Error(addressError.message);
       }
 
-      const paths: string[] = [];
       setUploadProgress({ complete: 0, total: files.length });
       for (const [index, file] of files.entries()) {
         const compressed = await compressPropertyPhoto(file);
         const path = `${auth.user.id}/${listing.id}/${String(index).padStart(2, "0")}-${crypto.randomUUID()}.jpg`;
+        uploadedPaths.push(path);
         const { error: uploadError } = await supabase.storage.from("listing-photos").upload(path, compressed, { contentType: "image/jpeg", upsert: false });
-        if (uploadError) {
-          if (paths.length) await supabase.storage.from("listing-photos").remove(paths);
-          await supabase.from("listings").delete().eq("id", listing.id);
-          setError(uploadError.message);
-          return;
-        }
-        paths.push(path);
+        if (uploadError) throw new Error(uploadError.message);
         setUploadProgress({ complete: index + 1, total: files.length });
       }
 
-      const { error: photoError } = await supabase.from("listing_photos").insert(paths.map((path, sort) => ({ listing_id: listing.id, path, sort })));
-      if (photoError) {
-        await supabase.storage.from("listing-photos").remove(paths);
-        await supabase.from("listings").delete().eq("id", listing.id);
-        setError(photoError.message);
-        return;
-      }
+      const { error: photoError } = await supabase.from("listing_photos").insert(uploadedPaths.map((path, sort) => ({ listing_id: listing.id, path, sort })));
+      if (photoError) throw new Error(photoError.message);
+      cleanupDraft = null;
 
       if (approved) {
         const { error: publishError } = await supabase.rpc("publish_listing", { p_listing_id: listing.id });
@@ -235,8 +232,15 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
       }
       router.replace("/dealer?created=1");
       router.refresh();
-    } catch {
-      setError("We could not save this home. Check your connection and try again.");
+    } catch (caught) {
+      if (cleanupDraft) {
+        try {
+          await cleanupDraft();
+        } catch {
+          // Keep the original upload error visible; cleanup is best effort.
+        }
+      }
+      setError(caught instanceof Error ? caught.message : "We could not save this home. Check your connection and try again.");
     } finally {
       setBusy(false);
       setUploadProgress(null);
