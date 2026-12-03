@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import type { Database } from "@/lib/supabase/database.types";
 
-type SearchParams = Promise<{ area?: string; type?: string; min?: string; max?: string; beds?: string; page?: string }>;
+type SearchParams = Promise<{ area?: string; type?: string; min?: string; max?: string; beds?: string; baths?: string; page?: string }>;
 const pageSize = 24;
 
 const propertyTypes = new Set<Database["public"]["Enums"]["property_type"]>(["house", "portion", "flat", "room", "hostel"]);
@@ -28,12 +28,15 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const rawMin = typeof params.min === "string" ? params.min : "";
   const rawMax = typeof params.max === "string" ? params.max : "";
   const rawBeds = typeof params.beds === "string" ? params.beds : "";
+  const rawBaths = typeof params.baths === "string" ? params.baths : "";
   const requestedPage = wholeNumber(params.page);
   const page = requestedPage !== null && requestedPage <= 1000 ? requestedPage : 1;
   const min = wholeNumber(rawMin);
   const max = wholeNumber(rawMax);
   const requestedBeds = wholeNumber(rawBeds);
   const beds = requestedBeds !== null && requestedBeds <= 20 ? requestedBeds : null;
+  const requestedBaths = wholeNumber(rawBaths);
+  const baths = requestedBaths !== null && requestedBaths <= 20 ? requestedBaths : null;
   const invalidRange = min !== null && max !== null && min > max;
   const isValidType = propertyTypes.has(rawType as Database["public"]["Enums"]["property_type"]);
   let areas: { id: string; name: string; slug: string }[] = [];
@@ -57,6 +60,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       if (min !== null) query = query.gte("rent", min);
       if (max !== null) query = query.lte("rent", max);
       if (beds !== null) query = query.gte("beds", beds);
+      if (baths !== null) query = query.gte("baths", baths);
       const { data: rows, count, error } = await query.range((page - 1) * pageSize, page * pageSize - 1);
       loadError = loadError || Boolean(error);
       totalResults = count ?? 0;
@@ -72,7 +76,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   }
 
   const typeLabel: Record<string, string> = { house: "Houses", portion: "Portions", flat: "Flats", room: "Rooms", hostel: "Hostels" };
-  const activeFilters = [rawArea ? areas.find((area) => area.slug === rawArea)?.name : null, isValidType ? typeLabel[rawType] : null, min !== null || max !== null ? "rent range" : null, beds !== null ? `${beds}+ bedrooms` : null].filter(Boolean);
+  const activeFilters = [rawArea ? areas.find((area) => area.slug === rawArea)?.name : null, isValidType ? typeLabel[rawType] : null, min !== null || max !== null ? "rent range" : null, beds !== null ? `${beds}+ bedrooms` : null, baths !== null ? `${baths}+ bathrooms` : null].filter(Boolean);
   const hasSearchFilters = activeFilters.length > 0;
   const pageCount = Math.ceil(totalResults / pageSize);
   const rangeStart = totalResults ? (page - 1) * pageSize + 1 : 0;
@@ -84,6 +88,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     if (min !== null) query.set("min", String(min));
     if (max !== null) query.set("max", String(max));
     if (beds !== null) query.set("beds", String(beds));
+    if (baths !== null) query.set("baths", String(baths));
     query.set("page", String(targetPage));
     return `/search?${query.toString()}`;
   };
@@ -99,7 +104,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         <p className="text-xs font-bold uppercase tracking-[0.17em] text-brand">Rental homes · Multan</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Find your next home</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base">Set your preferred area and budget. You can update the filters at any time.</p>
-        <div className="mt-6"><HomeSearchForm areas={areas} initialValues={{ area: rawArea, type: isValidType ? rawType : "", min: min?.toString() ?? "", max: max?.toString() ?? "", beds: beds?.toString() ?? "" }} /></div>
+        <div className="mt-6"><HomeSearchForm areas={areas} initialValues={{ area: rawArea, type: isValidType ? rawType : "", min: min?.toString() ?? "", max: max?.toString() ?? "", beds: beds?.toString() ?? "", baths: baths?.toString() ?? "" }} /></div>
       </div>
 
       <section aria-labelledby="results-title" aria-live="polite" className="mt-9">

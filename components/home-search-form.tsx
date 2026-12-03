@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowRight, Check, ChevronDown, MapPin, Search } from "lucide-react";
+import { ArrowRight, Bath, BedDouble, Check, ChevronDown, MapPin, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { FormSelect } from "@/components/form-select";
 
 type Area = { name: string; slug: string };
-type SearchValues = { area?: string; type?: string; min?: string; max?: string; beds?: string };
+type SearchValues = { area?: string; type?: string; min?: string; max?: string; beds?: string; baths?: string };
 
 const propertyOptions = [
   { value: "", label: "Any type" },
@@ -24,10 +24,19 @@ const bedroomOptions = [
   { value: "4", label: "4+ bedrooms" },
 ];
 
+const bathroomOptions = [
+  { value: "", label: "Any baths" },
+  { value: "1", label: "1+ bathroom" },
+  { value: "2", label: "2+ bathrooms" },
+  { value: "3", label: "3+ bathrooms" },
+  { value: "4", label: "4+ bathrooms" },
+];
+
 export function HomeSearchForm({ areas, initialValues = {} }: { areas: Area[]; initialValues?: SearchValues }) {
   const [area, setArea] = useState(initialValues.area ?? "");
   const [propertyType, setPropertyType] = useState(initialValues.type ?? "");
   const [bedrooms, setBedrooms] = useState(initialValues.beds ?? "");
+  const [bathrooms, setBathrooms] = useState(initialValues.baths ?? "");
   const [minRent, setMinRent] = useState(initialValues.min ?? "");
   const [maxRent, setMaxRent] = useState(initialValues.max ?? "");
   const [error, setError] = useState("");
@@ -42,22 +51,23 @@ export function HomeSearchForm({ areas, initialValues = {} }: { areas: Area[]; i
     }
   }
 
-  return <form action="/search" className="rounded-2xl border border-line bg-white p-4 text-ink shadow-[0_14px_42px_rgba(23,43,53,0.18)] sm:rounded-3xl sm:p-6" method="get" onSubmit={submit}>
+  return <form action="/search" className="rounded-2xl border border-white/80 bg-white/[0.97] p-4 text-ink shadow-[0_18px_54px_rgba(10,31,39,0.28)] backdrop-blur-xl sm:rounded-3xl sm:p-6 lg:p-7" method="get" onSubmit={submit}>
     <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
       <div>
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Rental search</p>
-        <p className="mt-1 text-sm text-muted">Choose a neighborhood and set your budget.</p>
+        <p className="mt-1 text-sm text-muted">Choose an area, home type and budget.</p>
       </div>
       <span className="hidden shrink-0 rounded-full bg-brand-light px-3 py-1.5 text-xs font-bold text-brand-dark sm:inline-flex">Multan, Pakistan</span>
     </div>
     <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-12">
-      <AreaPicker areas={areas} className="col-span-full lg:col-span-5" onChange={setArea} value={area} />
-      <FormSelect className="lg:col-span-3" id="home-property-type" label="Property type" name="type" onChange={setPropertyType} options={propertyOptions} placeholder="Any type" value={propertyType} />
-      <FormSelect className="lg:col-span-4" id="home-bedrooms" label="Bedrooms" name="beds" onChange={setBedrooms} options={bedroomOptions} placeholder="Any beds" value={bedrooms} />
+      <AreaPicker areas={areas} className="col-span-full lg:col-span-6 xl:col-span-5" onChange={setArea} value={area} />
+      <FormSelect className="lg:col-span-6 xl:col-span-3" id="home-property-type" label="Property type" name="type" onChange={setPropertyType} options={propertyOptions} placeholder="Any type" value={propertyType} />
+      <FormSelect className="lg:col-span-3 xl:col-span-2" icon={<BedDouble size={17} />} id="home-bedrooms" label="Bedrooms" name="beds" onChange={setBedrooms} options={bedroomOptions} placeholder="Any beds" value={bedrooms} />
+      <FormSelect className="lg:col-span-3 xl:col-span-2" icon={<Bath size={17} />} id="home-bathrooms" label="Bathrooms" name="baths" onChange={setBathrooms} options={bathroomOptions} placeholder="Any baths" value={bathrooms} />
       <NumericFilter errorId={error ? errorId : undefined} id="home-rent-min" invalid={Boolean(error)} label="Min rent" name="min" onChange={(value) => { setMinRent(value); setError(""); }} placeholder="No min" value={minRent} />
       <NumericFilter errorId={error ? errorId : undefined} id="home-rent-max" invalid={Boolean(error)} label="Max rent" name="max" onChange={(value) => { setMaxRent(value); setError(""); }} placeholder="No max" value={maxRent} />
-      <div className="col-span-full flex items-end lg:col-span-4">
-        <button className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-white transition hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" type="submit">
+      <div className="col-span-full flex items-end lg:col-span-12 xl:col-span-4">
+        <button className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-0" type="submit">
           Search homes <ArrowRight aria-hidden="true" size={17} />
         </button>
       </div>
@@ -67,7 +77,7 @@ export function HomeSearchForm({ areas, initialValues = {} }: { areas: Area[]; i
 }
 
 function NumericFilter({ errorId, invalid, id, label, name, onChange, placeholder, value }: { errorId?: string; invalid?: boolean; id: string; label: string; name: string; onChange: (value: string) => void; placeholder: string; value: string }) {
-  return <label className="block min-w-0 lg:col-span-4" htmlFor={id}>
+  return <label className="block min-w-0 lg:col-span-3 xl:col-span-4" htmlFor={id}>
     <span className="block text-sm font-semibold">{label} <span className="font-normal text-muted">(Rs)</span></span>
     <span className="relative mt-2 block">
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted">Rs</span>

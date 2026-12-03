@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 type Option = { value: string; label: string };
 
@@ -12,6 +12,7 @@ export function FormSelect({
   onChange,
   options,
   className = "",
+  icon,
   placeholder = "Choose an option",
   required = false,
   value,
@@ -22,6 +23,7 @@ export function FormSelect({
   onChange: (value: string) => void;
   options: Option[];
   className?: string;
+  icon?: ReactNode;
   placeholder?: string;
   required?: boolean;
   value: string;
@@ -81,7 +83,7 @@ export function FormSelect({
   }
 
   return <div className={`relative min-w-0 ${className}`} ref={root}>
-    <span className="block text-sm font-semibold" id={labelId}>{label}{required ? <span aria-hidden="true" className="ml-1 text-danger">*</span> : null}</span>
+    <span className="flex items-center gap-2 text-sm font-semibold text-brand-dark" id={labelId}>{icon ? <span aria-hidden="true" className="text-brand">{icon}</span> : null}<span>{label}{required ? <span aria-hidden="true" className="ml-1 text-danger">*</span> : null}</span></span>
     <input name={name} type="hidden" value={value} />
     <button
       aria-controls={listboxId}
