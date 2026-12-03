@@ -8,11 +8,14 @@ import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 import { FormSelect } from "@/components/form-select";
 import { amenityFilters, amenityOptions, furnishingOptions, type AmenityFilter } from "@/lib/listing-filters";
+import { compressPropertyPhoto } from "@/lib/image-compression";
 
 type Area = Pick<Database["public"]["Tables"]["areas"]["Row"], "id" | "name">;
 type PropertyType = Database["public"]["Enums"]["property_type"];
 const propertyTypes: PropertyType[] = ["house", "portion", "flat", "room", "hostel"];
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+type ListingPreview = { title: string; type: string; area: string; rent: string; advance: string; beds: string; baths: string; size: string; amenities: string[] };
 
 function keepDigits(event: ChangeEvent<HTMLInputElement>, limit: number) {
   event.currentTarget.value = event.currentTarget.value.replace(/\D/g, "").slice(0, limit);
@@ -26,6 +29,7 @@ function preventNonDigits(event: KeyboardEvent<HTMLInputElement>) {
 
 export function NewListingForm({ areas, approved }: { areas: Area[]; approved: boolean }) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
   const photoUrls = useRef<string[]>([]);
   const [error, setError] = useState("");
@@ -36,6 +40,8 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
   const [photoPreviews, setPhotoPreviews] = useState<{ file: File; url: string }[]>([]);
   const [uploadProgress, setUploadProgress] = useState<{ complete: number; total: number } | null>(null);
+  const [step, setStep] = useState(0);
+  const [preview, setPreview] = useState<ListingPreview | null>(null);
 
   useEffect(() => () => photoUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
@@ -72,7 +78,42 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
     if (photoInput.current) photoInput.current.value = "";
   }
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  function validateCurrentStep() {
+    const form = formRef.current;
+    const section = form?.querySelector<HTMLElement>(`[data-listing-step="${step}"]`);
+    if (!form || !section) return false;
+    if (step === 0 && !areas.some((area) => area.id === areaId)) {
+      setError("Choose the neighborhood where this home is located.");
+      return false;
+    }
+    const fields = Array.from(section.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea"));
+    for (const field of fields) {
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        return false;
+      }
+    }
+    if (step === 1 && (selectedPhotos.length < 4 || selectedPhotos.length > 12)) {
+      setError("Add between 4 and 12 photos before reviewing your home.");
+      return false;
+    }
+    return true;
+  }
+
+  function advanceStep() {
+    setError("");
+    if (!validateCurrentStep()) return;
+    if (step === 1 && formRef.current) {
+      const data = new FormData(formRef.current);
+      const title = String(data.get("title") ?? "").trim();
+      const area = areas.find((item) => item.id === String(data.get("area_id") ?? ""));
+      const selectedAmenities = [...new Set(data.getAll("amenity").filter((value): value is string => typeof value === "string" && amenityFilters.has(value as AmenityFilter)))].map((key) => amenityOptions.find((option) => option.value === key)?.label ?? key);
+      setPreview({ title, type: String(data.get("type") ?? ""), area: area?.name ?? "Multan", rent: String(data.get("rent") ?? "0"), advance: String(data.get("advance") || "0"), beds: String(data.get("beds") || "0"), baths: String(data.get("baths") || "0"), size: String(data.get("size_text") ?? "").trim(), amenities: selectedAmenities });
+    }
+    setStep((current) => Math.min(current + 1, 2));
+  }
+
+  async function saveListing(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
@@ -163,9 +204,9 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
       const paths: string[] = [];
       setUploadProgress({ complete: 0, total: files.length });
       for (const [index, file] of files.entries()) {
-        const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
-        const path = `${auth.user.id}/${listing.id}/${String(index).padStart(2, "0")}-${crypto.randomUUID()}.${extension}`;
-        const { error: uploadError } = await supabase.storage.from("listing-photos").upload(path, file, { contentType: file.type, upsert: false });
+        const compressed = await compressPropertyPhoto(file);
+        const path = `${auth.user.id}/${listing.id}/${String(index).padStart(2, "0")}-${crypto.randomUUID()}.jpg`;
+        const { error: uploadError } = await supabase.storage.from("listing-photos").upload(path, compressed, { contentType: "image/jpeg", upsert: false });
         if (uploadError) {
           if (paths.length) await supabase.storage.from("listing-photos").remove(paths);
           await supabase.from("listings").delete().eq("id", listing.id);
@@ -202,11 +243,26 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
     }
   }
 
-  return <form className="mt-7 space-y-6 rounded-3xl border border-line bg-white p-5 shadow-[0_20px_60px_rgba(23,43,53,0.07)] sm:p-8" onSubmit={submit}>
-    <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step < 2) {
+      advanceStep();
+      return;
+    }
+    await saveListing(event);
+  }
+
+  return <form className="mt-7 space-y-6 rounded-3xl border border-line bg-white p-5 shadow-[0_20px_60px_rgba(23,43,53,0.07)] sm:p-8" noValidate onSubmit={handleSubmit} ref={formRef}>
+    <div aria-label="Listing steps" className="grid grid-cols-3 gap-2">
+      {["Home & location", "Details & photos", "Preview"].map((label, index) => <div aria-current={step === index ? "step" : undefined} className={`min-w-0 border-b-2 pb-2 text-xs font-bold sm:text-sm ${step === index ? "border-brand text-brand-dark" : step > index ? "border-brand/40 text-brand" : "border-line text-muted"}`} key={label}><span className="mr-1.5 inline-grid size-6 place-items-center rounded-full bg-brand-light text-[11px]">{index + 1}</span>{label}</div>)}
+    </div>
+    <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2" data-listing-step="0" hidden={step !== 0}>
       <label className="block text-sm font-semibold sm:col-span-2">Listing title<input autoComplete="off" className="form-input mt-2" maxLength={160} minLength={8} name="title" placeholder="A bright two-bedroom home near Bosan Road" required /></label>
       <FormSelect id="listing-type" label="Property type" name="type" onChange={(value) => { setPropertyType(value as PropertyType); setError(""); }} options={propertyTypes.map((type) => ({ value: type, label: type.charAt(0).toUpperCase() + type.slice(1) }))} value={propertyType} />
       <FormSelect id="listing-area" label="Neighborhood" name="area_id" onChange={(value) => { setAreaId(value); setError(""); }} options={areas.map((area) => ({ value: area.id, label: area.name }))} placeholder="Choose a neighborhood" required value={areaId} />
+      <p className="sm:col-span-2 text-sm leading-6 text-muted">Start with the home type and neighborhood. The exact street address will stay private from renters.</p>
+    </div>
+    <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2" data-listing-step="1" hidden={step !== 1}>
       <label className="block text-sm font-semibold">Monthly rent <span className="font-normal text-muted">(PKR)</span><input autoComplete="off" className="form-input mt-2" inputMode="numeric" maxLength={10} name="rent" onChange={(event) => keepDigits(event, 10)} onKeyDown={preventNonDigits} pattern="[0-9]*" placeholder="e.g. 45000" required type="text" /><span className="mt-1 block text-xs font-normal text-muted">Enter digits only, without commas or currency symbols.</span></label>
       <label className="block text-sm font-semibold">Advance <span className="font-normal text-muted">(PKR)</span><input autoComplete="off" className="form-input mt-2" defaultValue="0" inputMode="numeric" maxLength={10} name="advance" onChange={(event) => keepDigits(event, 10)} onKeyDown={preventNonDigits} pattern="[0-9]*" type="text" /></label>
       <label className="block text-sm font-semibold">Bedrooms<input autoComplete="off" className="form-input mt-2" defaultValue="0" inputMode="numeric" maxLength={2} name="beds" onChange={(event) => keepDigits(event, 2)} onKeyDown={preventNonDigits} pattern="[0-9]*" type="text" /></label>
@@ -250,9 +306,31 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
       </div>
     </div>
 
+    <section aria-labelledby="listing-preview-heading" className="space-y-5" data-listing-step="2" hidden={step !== 2}>
+      <div>
+        <p className="text-sm font-semibold text-brand">Review your home</p>
+        <h2 className="mt-1 text-xl font-bold text-ink" id="listing-preview-heading">Check the details before it goes live</h2>
+        <p className="mt-1 text-sm leading-6 text-muted">You can go back to change any information or photos.</p>
+      </div>
+      {preview ? <div className="overflow-hidden rounded-2xl border border-line bg-[#F8FAFA]">
+        {photoPreviews.length ? <div className="grid grid-cols-4 gap-1 sm:h-56">
+          {photoPreviews.slice(0, 4).map((photo, index) => <div className={`relative min-h-20 bg-brand-light ${index === 0 ? "col-span-2 row-span-2 h-full" : "h-24 sm:h-full"}`} key={`${photo.file.name}-${photo.file.lastModified}-${index}`}><Image alt={`Listing preview ${index + 1}`} className="object-cover" fill sizes="(max-width: 640px) 50vw, 240px" src={photo.url} unoptimized />{index === 3 && photoPreviews.length > 4 ? <span className="absolute inset-0 grid place-items-center bg-black/55 text-sm font-bold text-white">+{photoPreviews.length - 4} more</span> : null}</div>)}
+        </div> : null}
+        <div className="space-y-3 p-4 sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-muted">{preview.type} · {preview.area}</p><h3 className="mt-1 text-lg font-bold text-ink">{preview.title || "Your home listing"}</h3></div><p className="text-lg font-extrabold text-brand-dark">PKR {Number(preview.rent || 0).toLocaleString("en-PK")}<span className="text-sm font-semibold text-muted"> / month</span></p></div>
+          <div className="flex flex-wrap gap-2 text-sm text-muted"><span className="rounded-lg bg-white px-3 py-2">Advance PKR {Number(preview.advance || 0).toLocaleString("en-PK")}</span><span className="rounded-lg bg-white px-3 py-2">{preview.beds} bedrooms</span><span className="rounded-lg bg-white px-3 py-2">{preview.baths} bathrooms</span>{preview.size ? <span className="rounded-lg bg-white px-3 py-2">{preview.size}</span> : null}</div>
+          {preview.amenities.length ? <div className="flex flex-wrap gap-2">{preview.amenities.map((amenity) => <span className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted" key={amenity}>{amenity}</span>)}</div> : null}
+          <p className="text-sm leading-6 text-muted">Your exact street address stays private. {approved ? "This listing will be published when you save." : "This listing will stay a private draft while your profile is reviewed."}</p>
+        </div>
+      </div> : null}
+    </section>
+
     {!approved ? <p className="flex items-start gap-3 rounded-2xl border border-brand/10 bg-brand-light p-4 text-sm leading-6 text-brand-dark"><MapPin aria-hidden="true" className="mt-0.5 shrink-0" size={17} />Your owner/dealer profile is awaiting review. Photos and details will be saved as a private draft until approval.</p> : null}
     {uploadProgress ? <div aria-live="polite" className="rounded-xl bg-brand-light p-3 text-sm font-semibold text-brand-dark" role="status">Uploading photo {Math.min(uploadProgress.complete + 1, uploadProgress.total)} of {uploadProgress.total} to Basera storage…</div> : null}
     {error ? <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm leading-6 text-danger" role="alert">{error}</p> : null}
-    <button className="w-full rounded-xl bg-brand px-5 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-60 sm:w-auto" disabled={busy}>{busy ? "Saving your home…" : approved ? "Save and publish home" : "Save private draft"}</button>
+    <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+      {step > 0 ? <button className="min-h-12 rounded-xl border border-line px-5 font-bold text-ink transition hover:bg-[#F8FAFA]" disabled={busy} onClick={() => { setError(""); setStep((current) => Math.max(current - 1, 0)); }} type="button">Back</button> : <span />}
+      <button className="min-h-12 w-full rounded-xl bg-brand px-5 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-60 sm:w-auto" disabled={busy} type="submit">{busy ? "Saving your home…" : step < 2 ? step === 1 ? "Review listing" : "Continue" : approved ? "Save and publish home" : "Save private draft"}</button>
+    </div>
   </form>;
 }
