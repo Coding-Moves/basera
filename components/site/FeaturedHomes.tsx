@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight, Bath, BedDouble, MapPin } from "lucide-react";
 import { useRef } from "react";
 import { demoHomes, landingAreas } from "@/lib/landing-data";
@@ -31,13 +32,12 @@ export function FeaturedHomes() {
         </div>
       </div>
       <div aria-label="Sample home listings" className="demo-home-rail mt-9" ref={rail}>
-        {demoHomes.map((home, index) => {
+        {demoHomes.map((home) => {
           const area = landingAreas.find((entry) => entry.name === home.area) ?? landingAreas[0];
           return <article className="demo-home-card" key={home.id}>
-            <div className="demo-home-art" style={{ backgroundImage: `linear-gradient(150deg, rgba(11,77,62,.08), rgba(11,77,62,.28)), url(${area.photo})` }}>
+            <div className="demo-home-art">
+              <Image alt={area.photoAlt} className="object-cover" fill sizes="(min-width: 1024px) 33vw, 82vw" src={area.photo} unoptimized />
               <span className="demo-badge">Sample preview</span>
-              <span aria-hidden="true" className={`demo-home-sun demo-home-sun-${index + 1}`} />
-              <span aria-hidden="true" className="demo-home-shape" />
             </div>
             <div className="p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.12em] text-brand">{home.kind} · for rent</p><h3 className="mt-2 text-lg font-bold leading-snug text-ink">{home.title}</h3></div><span className="shrink-0 rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-dark">Demo</span></div>
