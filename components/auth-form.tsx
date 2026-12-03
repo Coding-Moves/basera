@@ -66,20 +66,19 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
           setMessage("Your account is ready for email confirmation. Check your inbox and spam folder for the link.");
           return;
         }
-        router.replace("/welcome");
+        router.replace(nextPath);
         router.refresh();
         return;
       }
 
-      const { data: signedIn, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (authError) {
         const needsEmail = /email not confirmed|email_not_confirmed/i.test(authError.message);
         setCanResend(needsEmail);
         setError(friendlyAuthError(authError.message));
         return;
       }
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", signedIn.user.id).maybeSingle();
-      router.replace(profile?.role ? (nextPath === "/" ? "/welcome" : nextPath) : "/welcome");
+      router.replace(nextPath);
       router.refresh();
     } catch {
       setError("We could not reach Basera right now. Check your connection and try again.");

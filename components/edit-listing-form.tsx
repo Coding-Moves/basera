@@ -30,11 +30,12 @@ function preventNonDigits(event: KeyboardEvent<HTMLInputElement>) {
   event.preventDefault();
 }
 
-export function EditListingForm({ listing, addressLine, areas, photos }: {
+export function EditListingForm({ listing, addressLine, areas, photos, dealerId }: {
   listing: Pick<Database["public"]["Tables"]["listings"]["Row"], "id" | "title" | "type" | "area_id" | "rent" | "advance" | "beds" | "baths" | "size_text" | "furnishing" | "amenities" | "about">;
   addressLine: string;
   areas: Area[];
   photos: ExistingPhoto[];
+  dealerId: string;
 }) {
   const router = useRouter();
   const photoInput = useRef<HTMLInputElement>(null);
@@ -145,7 +146,7 @@ export function EditListingForm({ listing, addressLine, areas, photos }: {
       for (const [index, item] of items.entries()) {
         if (item.file) {
           const compressed = await compressPropertyPhoto(item.file);
-          const path = `${auth.user.id}/${listing.id}/edit-${crypto.randomUUID()}.jpg`;
+          const path = `${dealerId}/${listing.id}/edit-${crypto.randomUUID()}.jpg`;
           uploadedPaths.push(path);
           const { error: uploadError } = await supabase.storage.from("listing-photos").upload(path, compressed, { contentType: "image/jpeg", upsert: false });
           if (uploadError) throw new Error(uploadError.message);

@@ -10,7 +10,7 @@ import type { MegaMenuGroup } from "@/components/site/MegaMenu";
 
 export type MobileMenuSection = { label: string; groups: MegaMenuGroup[] };
 
-export function MobileMenu({ role, sections }: { role: string | null; sections: MobileMenuSection[] }) {
+export function MobileMenu({ isSignedIn, hasLister, isAdmin, sections }: { isSignedIn: boolean; hasLister: boolean; isAdmin: boolean; sections: MobileMenuSection[] }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -77,13 +77,13 @@ export function MobileMenu({ role, sections }: { role: string | null; sections: 
           </div>
         </details>)}
         <Link className="mobile-menu-row" href="/docs" onClick={closeMenu}>About Basera</Link>
-        {role === "tenant" ? <><Link className="mobile-menu-row" href="/saved" onClick={closeMenu}>Saved homes</Link><Link className="mobile-menu-row" href="/visits" onClick={closeMenu}>My visits</Link></> : null}
-        {role === "dealer" ? <Link className="mobile-menu-row" href="/dealer" onClick={closeMenu}>My listings</Link> : null}
-        {role === "admin" ? <Link className="mobile-menu-row" href="/admin" onClick={closeMenu}>Admin</Link> : null}
+        {isSignedIn ? <><Link className="mobile-menu-row" href="/saved" onClick={closeMenu}>Saved homes</Link><Link className="mobile-menu-row" href="/visits" onClick={closeMenu}>My visits</Link></> : null}
+        {hasLister ? <Link className="mobile-menu-row" href="/dealer" onClick={closeMenu}>My listings</Link> : null}
+        {isAdmin ? <Link className="mobile-menu-row" href="/admin" onClick={closeMenu}>Admin</Link> : null}
       </nav>
       <div className="sticky bottom-0 grid gap-3 border-t border-line bg-page p-5 sm:grid-cols-2">
-        {role ? <div className="flex items-center justify-center"><SignOutButton /></div> : <Link className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-white px-5 text-sm font-bold text-brand-dark" href="/login" onClick={closeMenu}>Sign in</Link>}
-        <Link className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 text-sm font-bold text-ink transition hover:brightness-95" href={role === "dealer" ? "/dealer/new" : "/welcome"} onClick={closeMenu}>{role === "dealer" ? "Add a home" : "List your property"}</Link>
+        {isSignedIn ? <div className="flex items-center justify-center"><SignOutButton /></div> : <Link className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-white px-5 text-sm font-bold text-brand-dark" href="/login" onClick={closeMenu}>Sign in</Link>}
+        <Link className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 text-sm font-bold text-ink transition hover:brightness-95" href="/dealer/onboarding" onClick={closeMenu}>List my property</Link>
       </div>
     </div>, document.body) : null}
   </>;

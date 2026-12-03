@@ -21,10 +21,7 @@ export async function requestListingContact(listingId: string, kind: "call" | "w
 export async function reportListingProblem(listingId: string, reason: Database["public"]["Tables"]["reports"]["Row"]["reason"], note: string) {
   const supabase = await createClient();
   const { data: auth, error: authError } = await supabase.auth.getUser();
-  if (authError || !auth.user) return { error: "Sign in with a renter account to send a report.", loginRequired: true };
-
-  const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", auth.user.id).maybeSingle();
-  if (profileError || profile?.role !== "tenant") return { error: "Sign in with a renter account to send a report.", loginRequired: false };
+  if (authError || !auth.user) return { error: "Sign in to send a report.", loginRequired: true };
 
   const { error } = await supabase.from("reports").insert({ listing_id: listingId, reporter_id: auth.user.id, reason, note: note.trim() || null });
   if (error) return { error: databaseErrorMessage(error.code, error.message), loginRequired: false };

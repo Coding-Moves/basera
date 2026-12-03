@@ -12,6 +12,7 @@ import { compressPropertyPhoto } from "@/lib/image-compression";
 import { MAX_LISTING_AMOUNT } from "@/lib/listing-constants";
 
 type Area = Pick<Database["public"]["Tables"]["areas"]["Row"], "id" | "name">;
+type Lister = { profile_id: string; business_name: string; kind: string; status: string };
 type PropertyType = Database["public"]["Enums"]["property_type"];
 const propertyTypes: PropertyType[] = ["house", "portion", "flat", "room", "hostel"];
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -28,7 +29,7 @@ function preventNonDigits(event: KeyboardEvent<HTMLInputElement>) {
   event.preventDefault();
 }
 
-export function NewListingForm({ areas, approved }: { areas: Area[]; approved: boolean }) {
+export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lister[] }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
@@ -37,6 +38,7 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
   const [busy, setBusy] = useState(false);
   const [propertyType, setPropertyType] = useState<PropertyType>("house");
   const [areaId, setAreaId] = useState("");
+  const [listerId, setListerId] = useState(listers[0]?.profile_id ?? "");
   const [furnishing, setFurnishing] = useState<Database["public"]["Enums"]["furnishing"]>("unfurnished");
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
   const [photoPreviews, setPhotoPreviews] = useState<{ file: File; url: string }[]>([]);
@@ -143,6 +145,11 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
         setError("Choose a neighborhood from the list.");
         return;
       }
+      const selectedLister = listers.find((lister) => lister.profile_id === String(form.get("lister_id") ?? ""));
+      if (!selectedLister) {
+        setError("Choose a lister profile that you can manage.");
+        return;
+      }
 
       const furnishingValue = String(form.get("furnishing") ?? "");
       if (!furnishingOptions.some((option) => option.value === furnishingValue && option.value !== "")) {
@@ -176,7 +183,7 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
       }
 
       const { data: listing, error: listingError } = await supabase.from("listings").insert({
-        dealer_id: auth.user.id,
+        dealer_id: selectedLister.profile_id,
         title: String(form.get("title") ?? "").trim(),
         type: typeValue as PropertyType,
         area_id: areaValue,
@@ -211,7 +218,7 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
       setUploadProgress({ complete: 0, total: files.length });
       for (const [index, file] of files.entries()) {
         const compressed = await compressPropertyPhoto(file);
-        const path = `${auth.user.id}/${listing.id}/${String(index).padStart(2, "0")}-${crypto.randomUUID()}.jpg`;
+        const path = `${selectedLister.profile_id}/${listing.id}/${String(index).padStart(2, "0")}-${crypto.randomUUID()}.jpg`;
         uploadedPaths.push(path);
         const { error: uploadError } = await supabase.storage.from("listing-photos").upload(path, compressed, { contentType: "image/jpeg", upsert: false });
         if (uploadError) throw new Error(uploadError.message);
@@ -222,7 +229,7 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
       if (photoError) throw new Error(photoError.message);
       cleanupDraft = null;
 
-      if (approved) {
+      if (selectedLister.status === "approved") {
         const { error: publishError } = await supabase.rpc("publish_listing", { p_listing_id: listing.id });
         if (publishError) {
           router.replace(`/dealer?notice=${encodeURIComponent("Your listing is saved as a draft: " + publishError.message)}`);
@@ -261,6 +268,7 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
       {["Home & location", "Details & photos", "Preview"].map((label, index) => <div aria-current={step === index ? "step" : undefined} className={`min-w-0 border-b-2 pb-2 text-xs font-bold sm:text-sm ${step === index ? "border-brand text-brand-dark" : step > index ? "border-brand/40 text-brand" : "border-line text-muted"}`} key={label}><span className="mr-1.5 inline-grid size-6 place-items-center rounded-full bg-brand-light text-[11px]">{index + 1}</span>{label}</div>)}
     </div>
     <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2" data-listing-step="0" hidden={step !== 0}>
+      {listers.length > 1 ? <FormSelect id="listing-lister" label="List under profile" name="lister_id" onChange={(value) => { setListerId(value); setError(""); }} options={listers.map((lister) => ({ value: lister.profile_id, label: `${lister.business_name} · ${lister.kind}` }))} required value={listerId} /> : <input name="lister_id" type="hidden" value={listerId} />}
       <label className="block text-sm font-semibold sm:col-span-2">Listing title<input autoComplete="off" className="form-input mt-2" maxLength={160} minLength={8} name="title" placeholder="A bright two-bedroom home near Bosan Road" required /></label>
       <FormSelect id="listing-type" label="Property type" name="type" onChange={(value) => { setPropertyType(value as PropertyType); setError(""); }} options={propertyTypes.map((type) => ({ value: type, label: type.charAt(0).toUpperCase() + type.slice(1) }))} value={propertyType} />
       <FormSelect id="listing-area" label="Neighborhood" name="area_id" onChange={(value) => { setAreaId(value); setError(""); }} options={areas.map((area) => ({ value: area.id, label: area.name }))} placeholder="Choose a neighborhood" required value={areaId} />
@@ -324,17 +332,17 @@ export function NewListingForm({ areas, approved }: { areas: Area[]; approved: b
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-muted">{preview.type} · {preview.area}</p><h3 className="mt-1 text-lg font-bold text-ink">{preview.title || "Your home listing"}</h3></div><p className="text-lg font-extrabold text-brand-dark">PKR {Number(preview.rent || 0).toLocaleString("en-PK")}<span className="text-sm font-semibold text-muted"> / month</span></p></div>
           <div className="flex flex-wrap gap-2 text-sm text-muted"><span className="rounded-lg bg-white px-3 py-2">Advance PKR {Number(preview.advance || 0).toLocaleString("en-PK")}</span><span className="rounded-lg bg-white px-3 py-2">{preview.beds} bedrooms</span><span className="rounded-lg bg-white px-3 py-2">{preview.baths} bathrooms</span>{preview.size ? <span className="rounded-lg bg-white px-3 py-2">{preview.size}</span> : null}</div>
           {preview.amenities.length ? <div className="flex flex-wrap gap-2">{preview.amenities.map((amenity) => <span className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted" key={amenity}>{amenity}</span>)}</div> : null}
-          <p className="text-sm leading-6 text-muted">Your exact street address stays private. {approved ? "This listing will be published when you save." : "This listing will stay a private draft while your profile is reviewed."}</p>
+          <p className="text-sm leading-6 text-muted">Your exact street address stays private. {listers.find((lister) => lister.profile_id === listerId)?.status === "approved" ? "This listing will be published when you save." : "This listing will stay a private draft while your profile is reviewed."}</p>
         </div>
       </div> : null}
     </section>
 
-    {!approved ? <p className="flex items-start gap-3 rounded-2xl border border-brand/10 bg-brand-light p-4 text-sm leading-6 text-brand-dark"><MapPin aria-hidden="true" className="mt-0.5 shrink-0" size={17} />Your owner/dealer profile is awaiting review. Photos and details will be saved as a private draft until approval.</p> : null}
+    {listers.find((lister) => lister.profile_id === listerId)?.status !== "approved" ? <p className="flex items-start gap-3 rounded-2xl border border-brand/10 bg-brand-light p-4 text-sm leading-6 text-brand-dark"><MapPin aria-hidden="true" className="mt-0.5 shrink-0" size={17} />This lister profile is awaiting review. Photos and details will be saved as a private draft until approval.</p> : null}
     {uploadProgress ? <div aria-live="polite" className="rounded-xl bg-brand-light p-3 text-sm font-semibold text-brand-dark" role="status">Uploading photo {Math.min(uploadProgress.complete + 1, uploadProgress.total)} of {uploadProgress.total} to Basera storage…</div> : null}
     {error ? <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm leading-6 text-danger" role="alert">{error}</p> : null}
     <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
       {step > 0 ? <button className="min-h-12 rounded-xl border border-line px-5 font-bold text-ink transition hover:bg-[#F8FAFA]" disabled={busy} onClick={() => { setError(""); setStep((current) => Math.max(current - 1, 0)); }} type="button">Back</button> : <span />}
-      <button className="min-h-12 w-full rounded-xl bg-brand px-5 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-60 sm:w-auto" disabled={busy} type="submit">{busy ? "Saving your home…" : step < 2 ? step === 1 ? "Review listing" : "Continue" : approved ? "Save and publish home" : "Save private draft"}</button>
+      <button className="min-h-12 w-full rounded-xl bg-brand px-5 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-60 sm:w-auto" disabled={busy} type="submit">{busy ? "Saving your home…" : step < 2 ? step === 1 ? "Review listing" : "Continue" : listers.find((lister) => lister.profile_id === listerId)?.status === "approved" ? "Save and publish home" : "Save private draft"}</button>
     </div>
   </form>;
 }

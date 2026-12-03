@@ -6,7 +6,7 @@ import { reportListingProblem, requestListingContact } from "@/app/actions/listi
 import { SaveListingButton } from "@/components/save-listing-button";
 import { createClient } from "@/lib/supabase/client";
 
-export function ListingActions({ listingId, listingTitle, initialPhone, initialSaved, nextPath, canUseRenterActions }: { listingId: string; listingTitle: string; initialPhone: string; initialSaved: boolean; nextPath: string; canUseRenterActions: boolean }) {
+export function ListingActions({ listingId, listingTitle, initialPhone, initialSaved, nextPath, isOwnListing }: { listingId: string; listingTitle: string; initialPhone: string; initialSaved: boolean; nextPath: string; isOwnListing: boolean }) {
   const router = useRouter();
   const [phone, setPhone] = useState(initialPhone);
   const [busy, setBusy] = useState(false);
@@ -23,9 +23,8 @@ export function ListingActions({ listingId, listingTitle, initialPhone, initialS
         router.push(`/login?next=${encodeURIComponent(nextPath)}`);
         return;
       }
-      const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", auth.user.id).maybeSingle();
-      if (profileError || profile?.role !== "tenant") {
-        setMessage("Sign in with a renter account to contact this owner.");
+      if (isOwnListing) {
+        setMessage("You cannot contact yourself about a listing you manage.");
         return;
       }
 
@@ -57,19 +56,19 @@ export function ListingActions({ listingId, listingTitle, initialPhone, initialS
   }
 
   return <div className="space-y-4">
-    {canUseRenterActions ? <>
-      <SaveListingButton initialSaved={initialSaved} listingId={listingId} nextPath={nextPath} placement="inline" />
+    <SaveListingButton initialSaved={initialSaved} listingId={listingId} nextPath={nextPath} placement="inline" />
+    {isOwnListing ? <p className="rounded-2xl bg-brand-light p-4 text-sm leading-6 text-brand-dark">You can save this home, but cannot contact or report a listing you manage.</p> : <>
       <div className="max-w-xl rounded-2xl border border-line bg-white p-5">
         <label className="block text-sm font-semibold">Your phone number <span className="font-normal text-muted">(shared with this owner for this request)</span><input autoComplete="tel" className="form-input mt-2" maxLength={32} minLength={7} onChange={(event) => setPhone(event.target.value)} pattern="[+0-9() -]{7,32}" placeholder="+92 300 1234567" required type="tel" value={phone} /></label>
         <div className="mt-4 grid gap-2 sm:grid-cols-2"><button className="min-h-12 rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white disabled:opacity-60" disabled={busy} onClick={() => void requestContact("call")} type="button">{busy ? "Connecting…" : "Call owner"}</button><button className="min-h-12 rounded-xl border border-brand px-4 py-3 text-sm font-bold text-brand-dark hover:bg-brand-light disabled:opacity-60" disabled={busy} onClick={() => void requestContact("whatsapp")} type="button">{busy ? "Preparing…" : "WhatsApp owner"}</button></div>
         <p className="mt-3 text-xs leading-5 text-muted">Basera logs the request so the owner can see which home you contacted them about.</p>
         {message ? <p aria-live="polite" className="mt-3 text-sm leading-6 text-muted" role="status">{message}</p> : null}
       </div>
-    </> : <p className="rounded-2xl bg-white p-4 text-sm leading-6 text-muted">Renter accounts can save homes and contact the owner.</p>}
+    </>}
   </div>;
 }
 
-export function ReportListingForm({ listingId }: { listingId: string }) {
+export function ReportListingForm({ listingId, isOwnListing = false }: { listingId: string; isOwnListing?: boolean }) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState("");
@@ -98,6 +97,8 @@ export function ReportListingForm({ listingId }: { listingId: string }) {
       setBusy(false);
     }
   }
+
+  if (isOwnListing) return null;
 
   return <div className="mt-5">
     <button className="inline-flex min-h-11 items-center text-sm font-semibold text-muted underline underline-offset-4 hover:text-brand-dark" onClick={() => dialogRef.current?.showModal()} type="button">Report a problem</button>

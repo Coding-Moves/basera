@@ -18,9 +18,7 @@ export function VisitBooker({ listingId, slots }: { listingId: string; slots: Sl
     const supabase = createClient();
     const { data } = await supabase.auth.getUser();
     if (!data.user) { router.push(`/login?next=${encodeURIComponent(`/p/${listingId}`)}`); setBusy(false); return; }
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-    if (profile?.role !== "tenant") { setBusy(false); return setMessage("Choose the renter account type to book a viewing."); }
-    const { error } = await supabase.rpc("book_visit", { p_slot_id: slotId, p_listing_id: listingId, p_note: note.trim() || null });
+    const { error } = await supabase.rpc("book_visit", { p_slot_id: slotId, p_listing_id: listingId, p_note: note.trim() || undefined });
     setBusy(false);
     if (error) return setMessage(error.message);
     setMessage("Visit requested. You can track the response from your dashboard."); router.refresh();

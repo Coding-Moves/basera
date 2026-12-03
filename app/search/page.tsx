@@ -10,7 +10,7 @@ import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import type { Database } from "@/lib/supabase/database.types";
 import { amenityFilters, amenityOptions, furnishingFilters, furnishingOptions, type AmenityFilter, type FurnishingFilter } from "@/lib/listing-filters";
 import { landingAreas } from "@/lib/landing-data";
-import { getProfile, getSessionUser } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 
 type SearchParams = Promise<{ area?: string; type?: string; category?: string; min?: string; max?: string; beds?: string; baths?: string; furnishing?: string; amenity?: string | string[]; page?: string }>;
 const pageSize = 24;
@@ -82,10 +82,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       const savedIds = new Set<string>();
       if (ids.length) {
         const user = await getSessionUser();
-        const profile = user ? await getProfile(user.id) : null;
         const [{ data: photos }, { data: savedRows }] = await Promise.all([
           supabase.from("listing_photos").select("listing_id, path, sort").in("listing_id", ids).order("sort"),
-          user && profile?.role === "tenant"
+          user
             ? supabase.from("saved_listings").select("listing_id").eq("tenant_id", user.id).in("listing_id", ids)
             : Promise.resolve({ data: [] }),
         ]);

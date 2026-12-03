@@ -28,13 +28,6 @@ export function SaveListingButton({ listingId, initialSaved = false, nextPath, p
         return;
       }
 
-      const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", auth.user.id).maybeSingle();
-      if (profileError || profile?.role !== "tenant") {
-        setSaved(previous);
-        setMessage("Sign in with a renter account to save homes.");
-        return;
-      }
-
       const { error } = next
         ? await supabase.from("saved_listings").insert({ listing_id: listingId, tenant_id: auth.user.id })
         : await supabase.from("saved_listings").delete().eq("listing_id", listingId).eq("tenant_id", auth.user.id);

@@ -13,7 +13,7 @@ export function VerifiedPhotos() {
         <div className="mt-7 h-1 w-16 rounded-full bg-accent" />
         <ul className="mt-7 space-y-4 text-sm leading-6 text-white/90">
           <li className="flex items-start gap-3"><span className="feature-icon"><Camera aria-hidden="true" size={18} /></span><span>Each listing can include 4–12 photos uploaded by its lister.</span></li>
-          <li className="flex items-start gap-3"><span className="feature-icon"><ClipboardCheck aria-hidden="true" size={18} /></span><span>Owner and dealer profiles are reviewed before listings can go public.</span></li>
+          <li className="flex items-start gap-3"><span className="feature-icon"><ClipboardCheck aria-hidden="true" size={18} /></span><span>Owner, dealer, and agency profiles are reviewed before listings can go public.</span></li>
           <li className="flex items-start gap-3"><span className="feature-icon"><Eye aria-hidden="true" size={18} /></span><span>Request a visit when you want to see a home in person.</span></li>
         </ul>
       </ScrollReveal>

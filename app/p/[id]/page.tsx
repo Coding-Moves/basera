@@ -9,7 +9,7 @@ import { ListingCard, type ListingCardData } from "@/components/listing-card";
 import { VisitBooker } from "@/components/visit-booker";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { createClient } from "@/lib/supabase/server";
-import { getProfile, getSessionUser } from "@/lib/auth";
+import { getListerContexts, getProfile, getSessionUser } from "@/lib/auth";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { amenityOptions, furnishingOptions } from "@/lib/listing-filters";
 
@@ -63,8 +63,10 @@ export default async function ListingPage({ params }: ListingPageProps) {
   ]);
   const user = await getSessionUser();
   const profile = user ? await getProfile(user.id) : null;
+  const listers = user ? await getListerContexts(user.id) : [];
+  const isOwnListing = listers.some((lister) => lister.profile_id === listing.dealer_id);
   let saved = false;
-  if (user && profile?.role === "tenant") {
+  if (user) {
     const { data } = await supabase.from("saved_listings").select("listing_id").eq("tenant_id", user.id).eq("listing_id", listing.id).maybeSingle();
     saved = Boolean(data);
   }
@@ -76,7 +78,7 @@ export default async function ListingPage({ params }: ListingPageProps) {
     <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]"><div className="order-2 min-w-0 lg:order-1"><section><h2 className="text-xl font-bold">Home details</h2><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4"><div className="rounded-2xl bg-white p-4"><p className="text-xs text-muted">Advance</p><p className="mt-1 font-bold">Rs {listing.advance.toLocaleString()}</p></div><div className="rounded-2xl bg-white p-4"><p className="text-xs text-muted">Bedrooms</p><p className="mt-1 inline-flex items-center gap-1 font-bold"><BedDouble aria-hidden="true" size={16} />{listing.beds}</p></div><div className="rounded-2xl bg-white p-4"><p className="text-xs text-muted">Bathrooms</p><p className="mt-1 font-bold">{listing.baths}</p></div><div className="rounded-2xl bg-white p-4"><p className="text-xs text-muted">Furnishing</p><p className="mt-1 font-bold">{furnishing}</p></div>{listing.size_text ? <div className="rounded-2xl bg-white p-4"><p className="text-xs text-muted">Approximate area</p><p className="mt-1 font-bold">{listing.size_text}</p></div> : null}</div></section>
       {amenities.length ? <section className="mt-8"><h2 className="text-lg font-bold">Home features</h2><ul className="mt-3 flex flex-wrap gap-2">{amenities.map((item) => <li className="rounded-full bg-brand-light px-3 py-2 text-sm font-semibold text-brand-dark" key={item}>{item}</li>)}</ul></section> : null}
       <section className="mt-8"><h2 className="text-lg font-bold">About this home</h2><p className="mt-3 whitespace-pre-wrap leading-7 text-muted">{listing.about || "The owner has not added a description yet."}</p></section>
-      <section className="mt-8 rounded-2xl border border-line bg-white p-5"><h2 className="text-lg font-bold">About the {dealer?.kind === "owner" ? "owner" : "dealer"}</h2><p className="mt-2 font-semibold">{dealer?.business_name ?? "Verified Basera member"}</p>{dealer?.about ? <p className="mt-1 text-sm leading-6 text-muted">{dealer.about}</p> : null}<p className="mt-3 text-xs text-muted">Posted {new Date(listing.published_at ?? listing.created_at).toLocaleDateString("en-PK", { dateStyle: "medium" })}</p></section>
-      <ReportListingForm listingId={listing.id} /></div>
-      <aside className="order-1 space-y-4 self-start lg:sticky lg:top-24 lg:order-2"><div className="rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6"><p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Interested in this home?</p><ListingActions canUseRenterActions={!user || profile?.role === "tenant"} initialPhone={profile?.phone ?? ""} initialSaved={saved} listingId={listing.id} listingTitle={listing.title} nextPath={`/p/${listing.id}`} /></div>{!user || profile?.role === "tenant" ? <VisitBooker listingId={listing.id} slots={slots ?? []} /> : <p className="rounded-2xl bg-white p-4 text-sm leading-6 text-muted">Viewings are available to renter accounts.</p>}</aside></div></div></main>;
+      <section className="mt-8 rounded-2xl border border-line bg-white p-5"><h2 className="text-lg font-bold">About the {dealer?.kind === "agency" ? "agency" : dealer?.kind === "owner" ? "owner" : "lister"}</h2><p className="mt-2 font-semibold">{dealer?.business_name ?? "Basera member"}</p>{dealer?.about ? <p className="mt-1 text-sm leading-6 text-muted">{dealer.about}</p> : null}<p className="mt-3 text-xs text-muted">Posted {new Date(listing.published_at ?? listing.created_at).toLocaleDateString("en-PK", { dateStyle: "medium" })}</p></section>
+      <ReportListingForm isOwnListing={isOwnListing} listingId={listing.id} /></div>
+      <aside className="order-1 space-y-4 self-start lg:sticky lg:top-24 lg:order-2"><div className="rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6"><p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Interested in this home?</p><ListingActions initialPhone={profile?.phone ?? ""} initialSaved={saved} isOwnListing={isOwnListing} listingId={listing.id} listingTitle={listing.title} nextPath={`/p/${listing.id}`} /></div>{!isOwnListing ? <VisitBooker listingId={listing.id} slots={slots ?? []} /> : <p className="rounded-2xl bg-white p-4 text-sm leading-6 text-muted">Viewing requests are available for other homes.</p>}</aside></div></div></main>;
 }
