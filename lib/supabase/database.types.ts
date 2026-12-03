@@ -209,6 +209,8 @@ export type Database = {
       };
       publish_listing: { Args: { p_listing_id: string }; Returns: undefined };
       mark_listing_rented: { Args: { p_listing_id: string }; Returns: undefined };
+      update_listing: { Args: { p_listing_id: string; p_listing: Json; p_address_line: string; p_photos: Json }; Returns: undefined };
+      request_listing_contact: { Args: { p_listing_id: string; p_kind: Database["public"]["Enums"]["enquiry_kind"]; p_phone: string }; Returns: string };
       boost_listing: { Args: { p_listing_id: string }; Returns: string };
       book_visit: {
         Args: { p_slot_id: string; p_listing_id: string; p_note?: string };

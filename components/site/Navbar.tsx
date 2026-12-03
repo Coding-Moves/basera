@@ -42,8 +42,8 @@ const listerGroups: MegaMenuGroup[] = [
     { title: "How profile review works", description: "Listings go public after account review", href: "/docs", icon: "verified" },
   ] },
   { title: "Manage your homes", entries: [
-    { title: "My listings", description: "Manage drafts, homes, visits and requests", href: "/dealer", icon: "owner" },
-    { title: "Sign in to Basera", description: "Use one account to browse or list homes", href: "/login", icon: "shield" },
+    { title: "My listings", description: "Manage drafts, listings, visits and requests", href: "/dealer", icon: "owner" },
+    { title: "Sign in to Basera", description: "Use one account to find or list homes", href: "/login", icon: "shield" },
   ] },
   { title: "Need a hand?", entries: [
     { title: "Basera guide", description: "Learn how listing and review work", href: "/docs", icon: "visit" },
@@ -62,7 +62,6 @@ export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean 
   const listers = user ? await getListerContexts(user.id) : [];
   const hasLister = listers.length > 0;
   const isAdmin = Boolean(profile?.is_admin);
-  const listPropertyHref = "/dealer/onboarding";
 
   return <ScrollAwareHeader overlayOnTop={overlayOnTop}>
     <Link aria-label="Basera home" className="navbar-brand flex shrink-0 items-center" href="/">
@@ -77,11 +76,13 @@ export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean 
     </nav>
     <div className="ml-auto hidden items-center gap-2 lg:flex">
       {user ? <>
+        <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/saved">Saved homes</Link>
+        <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/visits">My visits</Link>
         {hasLister ? <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/dealer">My listings</Link> : null}
         {isAdmin ? <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/admin">Admin</Link> : null}
         <SignOutButton />
       </> : <Link className="navbar-signin rounded-xl border border-current/25 px-4 py-2.5 text-sm font-bold transition hover:bg-white/15" href="/login">Sign in</Link>}
-      <Link className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:-translate-y-0.5 hover:brightness-95" href={listPropertyHref}>List my property</Link>
+      <Link className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:-translate-y-0.5 hover:brightness-95" href="/dealer/onboarding">List my property</Link>
     </div>
     <MobileMenu isAdmin={isAdmin} isSignedIn={Boolean(user)} hasLister={hasLister} sections={mobileSections} />
   </ScrollAwareHeader>;
