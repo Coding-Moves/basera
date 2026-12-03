@@ -1,4 +1,5 @@
-import { BadgeCheck, Camera, ClipboardCheck, Eye, Image as ImageIcon } from "lucide-react";
+import { Camera, ClipboardCheck, Eye, Image as ImageIcon } from "lucide-react";
+import Image from "next/image";
 import { ScrollReveal } from "@/components/scroll-reveal";
 
 export function VerifiedPhotos() {
@@ -18,9 +19,13 @@ export function VerifiedPhotos() {
       </ScrollReveal>
       <ScrollReveal className="mx-auto w-full max-w-[510px]" direction="right">
         <div className="photo-feature-card">
-          <div className="photo-feature-top"><span className="flex size-10 items-center justify-center rounded-xl bg-brand-light text-brand"><ImageIcon aria-hidden="true" size={20} /></span><div><p className="text-sm font-bold text-ink">Listing photos</p><p className="text-xs text-muted">Added by the owner or dealer</p></div><BadgeCheck aria-hidden="true" className="ml-auto text-brand" size={21} /></div>
-          <div className="photo-feature-grid"><div className="photo-feature-art photo-feature-art-main"><span aria-hidden="true" className="feature-house" /><span className="photo-label">Sample photo area</span></div><div className="photo-feature-art photo-feature-art-side"><span aria-hidden="true" className="feature-window" /></div><div className="photo-feature-art photo-feature-art-side photo-feature-art-third"><span aria-hidden="true" className="feature-window" /></div></div>
-          <div className="mt-4 rounded-xl bg-page px-4 py-3 text-xs leading-5 text-muted">Illustrative preview. Basera checks owner and dealer profiles; it does not currently verify where a photo was taken.</div>
+          <div className="photo-feature-top"><span className="flex size-10 items-center justify-center rounded-xl bg-brand-light text-brand"><ImageIcon aria-hidden="true" size={20} /></span><div><p className="text-sm font-bold text-ink">Example photo gallery</p><p className="text-xs text-muted">Sample home imagery</p></div></div>
+          <div className="photo-feature-grid">
+            <div className="photo-feature-art photo-feature-art-main"><Image alt="Sample living room in a South Asian home" className="object-cover" fill sizes="(min-width: 1024px) 250px, 55vw" src="/images/landing/sample-south-asian-living-room.webp" unoptimized /><span className="photo-label">Sample photo</span></div>
+            <div className="photo-feature-art"><Image alt="Sample bedroom interior" className="object-cover" fill sizes="(min-width: 1024px) 200px, 35vw" src="/images/landing/sample-bedroom.webp" unoptimized /></div>
+            <div className="photo-feature-art"><Image alt="Sample apartment kitchen and dining area" className="object-cover" fill sizes="(min-width: 1024px) 200px, 35vw" src="/images/landing/sample-kitchen.webp" unoptimized /></div>
+          </div>
+          <div className="mt-4 rounded-xl bg-page px-4 py-3 text-xs leading-5 text-muted">Sample photos only; these are not Basera listings and their locations have not been verified.</div>
         </div>
       </ScrollReveal>
     </div>

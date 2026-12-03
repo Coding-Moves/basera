@@ -70,7 +70,7 @@ export function HowItWorks() {
           })}
         </div>
         <div className="hidden lg:block">
-          <div aria-label="Example Basera mobile app screens" className="how-phone sticky top-24 mx-auto rounded-[46px] border-[9px] border-[#112B25] bg-[#112B25] p-2 shadow-[0_28px_75px_rgba(15,26,23,0.18)]">
+          <div aria-label="Example Basera mobile app screens" className="how-phone sticky top-24 mx-auto rounded-[42px] border-[4px] border-[#27483E] bg-[#27483E] p-1 shadow-[0_24px_64px_rgba(15,26,23,0.17)] ring-1 ring-white/70">
             <div className="phone-screen relative flex h-full min-h-0 flex-col overflow-hidden rounded-[36px] bg-page">
               <div className="phone-status relative flex h-12 shrink-0 items-center justify-between px-5 pt-1 text-[11px] font-bold text-ink">
                 <span>9:41</span>

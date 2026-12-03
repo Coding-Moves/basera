@@ -104,13 +104,13 @@ export function HomeSearchForm({ areas, initialValues = {} }: { areas: Area[]; i
         <span>More filters</span>
         <span className="flex items-center gap-2 text-xs font-semibold text-muted">{furnishing || selectedAmenities.length ? `${selectedAmenities.length + Number(Boolean(furnishing))} selected` : "Furnishing and home features"}<ChevronDown aria-hidden="true" className={`transition-transform ${advancedOpen ? "rotate-180" : ""}`} size={17} /></span>
       </summary>
-      <div className="grid gap-5 pt-4 sm:grid-cols-2">
-        {category === "homes" ? <FormSelect id="home-property-type" label="Home type" name="type" onChange={(value) => setPropertyType(value)} options={propertyOptions} value={propertyType} /> : <input name="type" type="hidden" value={category === "rooms" ? "room" : "hostel"} />}
-        <FormSelect icon={<Bath size={17} />} id="home-bathrooms" label="Bathrooms" name="baths" onChange={setBathrooms} options={bathroomOptions} placeholder="Any baths" value={bathrooms} />
-        <FormSelect id="home-furnishing" label="Furnishing" name="furnishing" onChange={(value) => setFurnishing(value as FurnishingFilter | "")} options={furnishingOptions.map((option) => ({ ...option }))} value={furnishing} />
-        <NumericFilter errorId={error ? errorId : undefined} id="home-rent-min" invalid={Boolean(error)} label="Minimum rent" name="min" onChange={(value) => { setMinRent(value); setBudgetPreset(""); setError(""); }} placeholder="No minimum" value={minRent} />
-        <NumericFilter errorId={error ? errorId : undefined} id="home-rent-max" invalid={Boolean(error)} label="Maximum rent" name="max" onChange={(value) => { setMaxRent(value); setBudgetPreset(""); setError(""); }} placeholder="No maximum" value={maxRent} />
-        <fieldset>
+      <div className="grid grid-cols-1 gap-5 pt-4 sm:grid-cols-2 lg:grid-cols-12">
+        {category === "homes" ? <FormSelect className="lg:col-span-4" id="home-property-type" label="Home type" name="type" onChange={(value) => setPropertyType(value)} options={propertyOptions} value={propertyType} /> : <input name="type" type="hidden" value={category === "rooms" ? "room" : "hostel"} />}
+        <FormSelect className="lg:col-span-4" icon={<Bath size={17} />} id="home-bathrooms" label="Bathrooms" name="baths" onChange={setBathrooms} options={bathroomOptions} placeholder="Any baths" value={bathrooms} />
+        <FormSelect className="lg:col-span-4" id="home-furnishing" label="Furnishing" name="furnishing" onChange={(value) => setFurnishing(value as FurnishingFilter | "")} options={furnishingOptions.map((option) => ({ ...option }))} value={furnishing} />
+        <NumericFilter className="lg:col-span-6" errorId={error ? errorId : undefined} id="home-rent-min" invalid={Boolean(error)} label="Minimum rent" name="min" onChange={(value) => { setMinRent(value); setBudgetPreset(""); setError(""); }} placeholder="No minimum" value={minRent} />
+        <NumericFilter className="lg:col-span-6" errorId={error ? errorId : undefined} id="home-rent-max" invalid={Boolean(error)} label="Maximum rent" name="max" onChange={(value) => { setMaxRent(value); setBudgetPreset(""); setError(""); }} placeholder="No maximum" value={maxRent} />
+        <fieldset className="lg:col-span-12">
           <legend className="text-sm font-semibold text-brand-dark">Home features</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {amenityOptions.map((option) => {
@@ -128,8 +128,8 @@ export function HomeSearchForm({ areas, initialValues = {} }: { areas: Area[]; i
   </form>;
 }
 
-function NumericFilter({ errorId, invalid, id, label, name, onChange, placeholder, value }: { errorId?: string; invalid?: boolean; id: string; label: string; name: string; onChange: (value: string) => void; placeholder: string; value: string }) {
-  return <label className="block min-w-0 lg:col-span-3 xl:col-span-4" htmlFor={id}>
+function NumericFilter({ className = "", errorId, invalid, id, label, name, onChange, placeholder, value }: { className?: string; errorId?: string; invalid?: boolean; id: string; label: string; name: string; onChange: (value: string) => void; placeholder: string; value: string }) {
+  return <label className={`block min-w-0 ${className}`} htmlFor={id}>
     <span className="block text-sm font-semibold">{label} <span className="font-normal text-muted">(Rs)</span></span>
     <span className="relative mt-2 block">
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted">Rs</span>
