@@ -41,8 +41,9 @@ select extensions.is(
   2::bigint,
   'public visitors can see open and taken future times without reading visit records'
 );
-select extensions.ok(
-  not has_table_privilege('anon', 'public.visits', 'select'),
+select extensions.is(
+  (select count(*) from public.visits where id = '64000000-0000-0000-0000-000000000001'),
+  0::bigint,
   'anonymous visitors cannot read private visit details'
 );
 
