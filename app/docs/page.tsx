@@ -123,18 +123,17 @@ export default function DocsPage() {
               </div>
             </div>
             <div className="mt-9">
-              <h3 className="text-lg font-extrabold tracking-[-0.025em]">Proposed listing packages</h3>
+              <h3 className="text-lg font-extrabold tracking-[-0.025em]">Proposed homeowner packages</h3>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">
-                These amounts are the current monthly package values in the product overview and
-                seed data. They are proposals, not a live purchase offer. The MVP plan describes
-                manual JazzCash or Easypaisa receipt review; this version has no checkout screen.
+                These are proposed prices for individual homeowners, not a live purchase offer.
+                Team packages are planned for a later version. The MVP plan describes manual
+                JazzCash or Easypaisa receipt review; this version has no checkout screen.
               </p>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   { name: "Starter", price: "Free", listings: "1 listing", boosts: "No boosts" },
                   { name: "Standard", price: "Rs 2,500", listings: "5 listings", boosts: "1 boost" },
                   { name: "Pro", price: "Rs 6,000", listings: "20 listings", boosts: "5 boosts" },
-                  { name: "Agency", price: "Rs 15,000", listings: "Unlimited listings", boosts: "15 boosts" },
                 ].map((plan) => (
                   <div className="rounded-2xl border border-line bg-white/75 p-4" key={plan.name}>
                     <p className="text-sm font-bold">{plan.name}</p>

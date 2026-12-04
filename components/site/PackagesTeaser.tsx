@@ -13,7 +13,7 @@ export function PackagesTeaser() {
           <p className="section-copy mt-4">Review the current Basera package options before you decide how to list.</p>
         </ScrollReveal>
       </div>
-      <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {packagePlans.map((plan, index) => {
           const featured = plan.name === "Pro";
           return <ScrollReveal className="h-full" delay={index * 60} key={plan.name}>
