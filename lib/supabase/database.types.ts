@@ -210,17 +210,15 @@ export type Database = {
     };
     Functions: {
       create_dealer_profile: {
-        Args: { p_business_name: string; p_kind: string; p_about?: string | null };
-        Returns: string;
-      };
-      create_lister_profile: {
-        Args: {
-          p_business_name: string;
-          p_kind: string;
-          p_phone: string;
-          p_verification_document_path: string;
-          p_about?: string | null;
-        };
+        Args:
+          | { p_business_name: string; p_kind: string; p_about?: string | null }
+          | {
+            p_business_name: string;
+            p_kind: string;
+            p_phone: string;
+            p_verification_document_path: string;
+            p_about: string | null;
+          };
         Returns: string;
       };
       update_lister_verification: {

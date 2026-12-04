@@ -57,7 +57,7 @@ create policy verification_docs_delete_own_pending_folder
     )
   );
 
-create or replace function public.create_lister_profile(
+create or replace function public.create_dealer_profile(
   p_business_name text,
   p_kind text,
   p_phone text,
@@ -118,8 +118,8 @@ begin
 end;
 $$;
 
-revoke all on function public.create_lister_profile(text, text, text, text, text) from public, anon;
-grant execute on function public.create_lister_profile(text, text, text, text, text) to authenticated;
+revoke all on function public.create_dealer_profile(text, text, text, text, text) from public, anon;
+grant execute on function public.create_dealer_profile(text, text, text, text, text) to authenticated;
 
 create or replace function public.update_lister_verification(
   p_phone text,

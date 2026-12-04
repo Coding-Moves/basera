@@ -78,7 +78,7 @@ export function DealerOnboardingForm({
             p_phone: normalizedPhone,
             p_verification_document_path: uploadedPath,
           })
-        : await supabase.rpc("create_lister_profile", {
+        : await supabase.rpc("create_dealer_profile", {
             p_business_name: businessName.trim(),
             p_kind: kind,
             p_phone: normalizedPhone,

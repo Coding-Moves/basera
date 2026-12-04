@@ -23,7 +23,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.role', 'authenticated', true);
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000002', true);
 select extensions.lives_ok(
-  $$select public.create_lister_profile('New Agency', 'agency', '+92 300 1234567', '90000000-0000-0000-0000-000000000002/new-front.png', 'A local rental team')$$,
+  $$select public.create_dealer_profile('New Agency', 'agency', '+92 300 1234567', '90000000-0000-0000-0000-000000000002/new-front.png', 'A local rental team')$$,
   'a signed-in user can create one lister profile with a private identity image'
 );
 select extensions.is((select status from public.dealers where profile_id = '90000000-0000-0000-0000-000000000002'), 'pending', 'new listers await review');
@@ -33,7 +33,7 @@ select extensions.is((select package_code from public.subscriptions where dealer
 select extensions.is((select role from public.dealer_members where dealer_id = '90000000-0000-0000-0000-000000000002'), 'owner', 'an agency creator receives the owner seat');
 select extensions.is((select storage_path from public.lister_verification_documents where dealer_id = '90000000-0000-0000-0000-000000000002'), '90000000-0000-0000-0000-000000000002/new-front.png', 'the private document path is stored separately from public lister details');
 select extensions.throws_ok(
-  $$select public.create_lister_profile('Spoofed Agency', 'agency', '+92 300 7654321', '90000000-0000-0000-0000-000000000001/old-front.png', null)$$,
+  $$select public.create_dealer_profile('Spoofed Agency', 'agency', '+92 300 7654321', '90000000-0000-0000-0000-000000000001/old-front.png', null)$$,
   '22023',
   'Upload your own CNIC photo before submitting the profile.',
   'a user cannot attach another account’s uploaded file'
