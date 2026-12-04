@@ -59,7 +59,7 @@ export default async function ListingPage({ params }: ListingPageProps) {
     supabase.from("areas").select("name").eq("id", listing.area_id).maybeSingle(),
     supabase.from("dealers").select("profile_id, business_name, kind, status, about").eq("profile_id", listing.dealer_id).maybeSingle(),
     supabase.from("listing_photos").select("id, path, sort").eq("listing_id", listing.id).order("sort"),
-    supabase.from("visit_slots").select("id, starts_at, ends_at").eq("dealer_id", listing.dealer_id).eq("is_booked", false).gt("starts_at", new Date().toISOString()).order("starts_at").limit(12),
+    supabase.from("visit_slots").select("id, starts_at, ends_at, is_booked").eq("dealer_id", listing.dealer_id).gt("starts_at", new Date().toISOString()).order("starts_at").limit(100),
   ]);
   const user = await getSessionUser();
   const profile = user ? await getProfile(user.id) : null;
