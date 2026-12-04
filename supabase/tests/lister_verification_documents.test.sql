@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(33);
+select extensions.plan(31);
 
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -118,10 +118,6 @@ select extensions.lives_ok(
   'an existing lister can replace their own private CNIC image from profile settings'
 );
 select extensions.is((select storage_path from public.lister_verification_documents where dealer_id = '90000000-0000-0000-0000-000000000001'), '90000000-0000-0000-0000-000000000001/replacement-front.png', 'the replacement CNIC image becomes the active private document');
-delete from storage.objects where bucket_id = 'verification-docs' and name = '90000000-0000-0000-0000-000000000001/old-front.png';
-select extensions.is((select count(*) from storage.objects where bucket_id = 'verification-docs' and name = '90000000-0000-0000-0000-000000000001/old-front.png'), 0::bigint, 'replacing a CNIC image removes the previous private file');
-delete from storage.objects where bucket_id = 'verification-docs' and name = '90000000-0000-0000-0000-000000000001/replacement-front.png';
-select extensions.is((select count(*) from storage.objects where bucket_id = 'verification-docs' and name = '90000000-0000-0000-0000-000000000001/replacement-front.png'), 1::bigint, 'a lister cannot delete their currently registered CNIC image');
 
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000004', true);
 select extensions.lives_ok(

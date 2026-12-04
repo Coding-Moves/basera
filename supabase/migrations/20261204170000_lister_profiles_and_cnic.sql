@@ -112,16 +112,24 @@ returns void
 language plpgsql
 set search_path = ''
 as $$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_has_lister boolean;
 begin
-  if (select auth.uid()) is null then
+  if v_user_id is null then
     raise exception 'Sign in to update your profile.' using errcode = '42501';
   end if;
   if nullif(btrim(p_full_name), '') is null or char_length(btrim(p_full_name)) not between 2 and 120 then
     raise exception 'Enter your full name using 2 to 120 characters.' using errcode = '22023';
   end if;
 
-  if p_business_name is not null then
-    if char_length(btrim(p_business_name)) not between 2 and 160 then
+  select exists (
+    select 1 from public.dealers as d where d.profile_id = v_user_id
+  ) into v_has_lister;
+
+  if v_has_lister then
+    if nullif(btrim(p_business_name), '') is null
+       or char_length(btrim(p_business_name)) not between 2 and 160 then
       raise exception 'Enter a profile name using 2 to 160 characters.' using errcode = '22023';
     end if;
     if nullif(btrim(p_phone), '') is null
@@ -138,16 +146,16 @@ begin
   update public.profiles
   set full_name = nullif(btrim(p_full_name), ''),
       phone = nullif(btrim(p_phone), '')
-  where id = (select auth.uid());
+  where id = v_user_id;
   if not found then
     raise exception 'Your profile could not be found.' using errcode = 'P0002';
   end if;
 
-  if p_business_name is not null then
+  if v_has_lister then
     update public.dealers
     set business_name = btrim(p_business_name),
         about = btrim(p_about)
-    where profile_id = (select auth.uid());
+    where profile_id = v_user_id;
   end if;
 end;
 $$;
