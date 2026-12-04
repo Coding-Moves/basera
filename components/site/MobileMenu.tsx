@@ -10,7 +10,7 @@ import type { MegaMenuGroup } from "@/components/site/MegaMenu";
 
 export type MobileMenuSection = { label: string; groups: MegaMenuGroup[] };
 
-export function MobileMenu({ isSignedIn, hasLister, isAdmin, sections }: { isSignedIn: boolean; hasLister: boolean; isAdmin: boolean; sections: MobileMenuSection[] }) {
+export function MobileMenu({ isSignedIn, hasLister, isAdmin, profileInitials, sections }: { isSignedIn: boolean; hasLister: boolean; isAdmin: boolean; profileInitials: string; sections: MobileMenuSection[] }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -55,9 +55,12 @@ export function MobileMenu({ isSignedIn, hasLister, isAdmin, sections }: { isSig
   }
 
   return <>
-    <button aria-controls={`${titleId}-sheet`} aria-expanded={open} aria-label={open ? "Close navigation menu" : "Open navigation menu"} className="grid size-11 place-items-center rounded-xl border border-current/20 bg-white/10 transition hover:bg-white/20 lg:hidden" data-menu-open={open} onClick={() => setOpen((value) => !value)} ref={triggerRef} type="button">
-      {open ? <X aria-hidden="true" size={21} /> : <Menu aria-hidden="true" size={21} />}
-    </button>
+    <div className="flex items-center gap-2 lg:hidden">
+      {isSignedIn ? <Link aria-label="View and edit profile" className="grid size-10 place-items-center rounded-full border border-brand/20 bg-brand-light text-xs font-extrabold text-brand-dark" href="/profile" title="Profile">{profileInitials || "Me"}</Link> : null}
+      <button aria-controls={`${titleId}-sheet`} aria-expanded={open} aria-label={open ? "Close navigation menu" : "Open navigation menu"} className="grid size-11 place-items-center rounded-xl border border-current/20 bg-white/10 transition hover:bg-white/20" data-menu-open={open} onClick={() => setOpen((value) => !value)} ref={triggerRef} type="button">
+        {open ? <X aria-hidden="true" size={21} /> : <Menu aria-hidden="true" size={21} />}
+      </button>
+    </div>
     {open && typeof document !== "undefined" ? createPortal(<div aria-labelledby={titleId} aria-modal="true" className="mobile-menu-sheet fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-page text-ink lg:hidden" id={`${titleId}-sheet`} ref={sheetRef} role="dialog" tabIndex={-1}>
       <div className="flex min-h-16 items-center justify-between border-b border-line px-5">
         <Link aria-label="Basera home" className="inline-flex" href="/" onClick={closeMenu}><Image alt="Basera" className="h-8 w-auto" height={44} src="/brand/basera-logo-horizontal.svg" width={204} /></Link>
@@ -77,7 +80,7 @@ export function MobileMenu({ isSignedIn, hasLister, isAdmin, sections }: { isSig
           </div>
         </details>)}
         <Link className="mobile-menu-row" href="/docs" onClick={closeMenu}>About Basera</Link>
-        {isSignedIn ? <><Link className="mobile-menu-row" href="/saved" onClick={closeMenu}>Saved homes</Link><Link className="mobile-menu-row" href="/visits" onClick={closeMenu}>My visits</Link></> : null}
+        {isSignedIn ? <><Link className="mobile-menu-row" href="/profile" onClick={closeMenu}>Profile and activity</Link><Link className="mobile-menu-row" href="/saved" onClick={closeMenu}>Saved homes</Link><Link className="mobile-menu-row" href="/visits" onClick={closeMenu}>My visits</Link></> : null}
         {hasLister ? <Link className="mobile-menu-row" href="/dealer" onClick={closeMenu}>My listings</Link> : null}
         {isAdmin ? <Link className="mobile-menu-row" href="/admin" onClick={closeMenu}>Admin</Link> : null}
       </nav>

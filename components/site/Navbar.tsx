@@ -7,6 +7,7 @@ import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { landingAreas } from "@/lib/landing-data";
 import { MegaMenu, type MegaMenuGroup } from "@/components/site/MegaMenu";
 import { MobileMenu, type MobileMenuSection } from "@/components/site/MobileMenu";
+import { UserRound } from "lucide-react";
 
 const rentalGroups: MegaMenuGroup[] = [
   { title: "Find a rental", entries: [
@@ -63,7 +64,9 @@ export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean 
   const hasLister = listers.length > 0;
   const isAdmin = Boolean(profile?.is_admin);
 
-  return <ScrollAwareHeader overlayOnTop={overlayOnTop}>
+  const profileInitials = profile?.full_name?.trim() ? profile.full_name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() : "";
+
+  return <ScrollAwareHeader keepVisible={Boolean(user)} overlayOnTop={overlayOnTop}>
     <Link aria-label="Basera home" className="navbar-brand flex shrink-0 items-center" href="/">
       <Image alt="Basera" className="navbar-logo-dark h-9 w-auto" height={44} priority src="/brand/basera-logo-horizontal.svg" width={204} />
       <Image alt="" aria-hidden="true" className="navbar-logo-light h-9 w-auto" height={44} priority src="/brand/basera-logo-horizontal-cream.svg" width={204} />
@@ -80,10 +83,13 @@ export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean 
         <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/visits">My visits</Link>
         {hasLister ? <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/dealer">My listings</Link> : null}
         {isAdmin ? <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/admin">Admin</Link> : null}
+        <Link aria-label="View and edit profile" className="ml-1 grid size-10 shrink-0 place-items-center rounded-full border border-brand/20 bg-brand-light text-sm font-extrabold text-brand-dark transition hover:-translate-y-0.5 hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="/profile" title="Profile">
+          {profileInitials || <UserRound aria-hidden="true" size={18} />}
+        </Link>
         <SignOutButton />
       </> : <Link className="navbar-signin rounded-xl border border-current/25 px-4 py-2.5 text-sm font-bold transition hover:bg-white/15" href="/login">Sign in</Link>}
       {!hasLister ? <Link className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:-translate-y-0.5 hover:brightness-95" href="/dealer/onboarding">List my property</Link> : null}
     </div>
-    <MobileMenu isAdmin={isAdmin} isSignedIn={Boolean(user)} hasLister={hasLister} sections={mobileSections} />
+    <MobileMenu isAdmin={isAdmin} isSignedIn={Boolean(user)} hasLister={hasLister} profileInitials={profileInitials} sections={mobileSections} />
   </ScrollAwareHeader>;
 }

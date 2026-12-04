@@ -219,6 +219,15 @@ export type Database = {
         };
         Returns: string;
       };
+      update_my_profile: {
+        Args: {
+          p_full_name: string;
+          p_phone: string;
+          p_business_name?: string | null;
+          p_about?: string | null;
+        };
+        Returns: undefined;
+      };
       update_lister_verification: {
         Args: { p_phone: string; p_verification_document_path: string };
         Returns: undefined;
