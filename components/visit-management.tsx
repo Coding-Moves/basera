@@ -15,8 +15,8 @@ export function VisitSlotForm({ dealerId, listerName }: { dealerId: string; list
     setBusy(true); setMessage("");
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
-    const startsAt = new Date(String(form.get("starts_at")));
-    const endsAt = new Date(String(form.get("ends_at")));
+    const startsAt = new Date(`${String(form.get("starts_at"))}:00+05:00`);
+    const endsAt = new Date(`${String(form.get("ends_at"))}:00+05:00`);
     try {
       if (!(startsAt > new Date()) || !(endsAt > startsAt)) {
         setMessage("Choose a future start time and an end time after it.");
@@ -58,4 +58,43 @@ export function VisitResponseButton({ visitId, status }: { visitId: string; stat
     }
   }
   return <span><button className="rounded-lg border border-line px-3 py-1.5 text-xs font-bold hover:bg-brand-light disabled:opacity-60" disabled={busy} onClick={respond} type="button">{busy ? "Saving…" : status === "confirmed" ? "Confirm" : "Decline"}</button>{error ? <span className="ml-2 text-xs text-danger" role="alert">{error}</span> : null}</span>;
+}
+
+export function VisitSlotDeleteButton({ slotId, dealerId }: { slotId: string; dealerId: string }) {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function removeSlot() {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const { data, error } = await createClient().from("visit_slots")
+        .delete()
+        .eq("id", slotId)
+        .eq("dealer_id", dealerId)
+        .eq("is_booked", false)
+        .select("id")
+        .maybeSingle();
+      if (error) {
+        setMessage(databaseErrorMessage(error.code));
+        return;
+      }
+      if (!data) {
+        setMessage("This time has been taken or removed. Refresh the schedule to see its latest status.");
+        router.refresh();
+        return;
+      }
+      setConfirming(false);
+      router.refresh();
+    } catch {
+      setMessage(requestErrorMessage());
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <span className="inline-flex flex-wrap items-center gap-2">{confirming ? <><span className="text-xs font-semibold text-muted">Remove this time?</span><button className="min-h-10 rounded-lg border border-line px-3 py-1.5 text-xs font-bold text-muted hover:bg-page" disabled={busy} onClick={() => { setConfirming(false); setMessage(""); }} type="button">Keep</button><button className="min-h-10 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-50 disabled:opacity-60" disabled={busy} onClick={removeSlot} type="button">{busy ? "Removing…" : "Remove"}</button></> : <button className="min-h-10 rounded-lg border border-line px-3 py-1.5 text-xs font-bold text-muted transition hover:border-rose-200 hover:text-rose-800" onClick={() => setConfirming(true)} type="button">Remove time</button>}{message ? <span className="text-xs text-danger" role="status">{message}</span> : null}</span>;
 }

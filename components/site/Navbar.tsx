@@ -4,10 +4,12 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { ScrollAwareHeader } from "@/components/scroll-aware-header";
 import { getListerContexts, getProfile, getSessionUser } from "@/lib/auth";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
+import { createClient } from "@/lib/supabase/server";
 import { landingAreas } from "@/lib/landing-data";
 import { MegaMenu, type MegaMenuGroup } from "@/components/site/MegaMenu";
 import { MobileMenu, type MobileMenuSection } from "@/components/site/MobileMenu";
 import { UserRound } from "lucide-react";
+import { EnquiriesNavLink } from "@/components/enquiries-nav-link";
 
 const rentalGroups: MegaMenuGroup[] = [
   { title: "Find a rental", entries: [
@@ -44,6 +46,8 @@ const listerGroups: MegaMenuGroup[] = [
   ] },
   { title: "Manage your homes", entries: [
     { title: "My listings", description: "Manage drafts, listings, visits and requests", href: "/dealer", icon: "owner" },
+    { title: "Enquiries inbox", description: "Reply to calls, WhatsApp and visit requests", href: "/dealer/enquiries", icon: "visit" },
+    { title: "Viewing schedule", description: "Add or remove open times for visits", href: "/dealer/slots", icon: "visit" },
     { title: "Sign in to Basera", description: "Use one account to find or list homes", href: "/login", icon: "shield" },
   ] },
   { title: "Need a hand?", entries: [
@@ -63,6 +67,16 @@ export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean 
   const listers = user ? await getListerContexts(user.id) : [];
   const hasLister = listers.length > 0;
   const isAdmin = Boolean(profile?.is_admin);
+  const dealerIds = listers.map((lister) => lister.profile_id);
+  let initialEnquiryCount = 0;
+  if (user && dealerIds.length) {
+    const supabase = await createClient();
+    const [enquiries, visits] = await Promise.all([
+      supabase.from("enquiries").select("id", { count: "exact", head: true }).in("dealer_id", dealerIds).in("kind", ["call", "whatsapp"]).eq("state", "new"),
+      supabase.from("visits").select("id", { count: "exact", head: true }).in("dealer_id", dealerIds).eq("status", "pending"),
+    ]);
+    initialEnquiryCount = (enquiries.count ?? 0) + (visits.count ?? 0);
+  }
 
   const profileInitials = profile?.full_name?.trim() ? profile.full_name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() : "";
 
@@ -81,7 +95,7 @@ export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean 
       {user ? <>
         <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/saved">Saved homes</Link>
         <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/visits">My visits</Link>
-        {hasLister ? <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/dealer">My listings</Link> : null}
+        {hasLister ? <><EnquiriesNavLink className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" dealerIds={dealerIds} initialCount={initialEnquiryCount}/><Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/dealer">My listings</Link></> : null}
         {isAdmin ? <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/admin">Admin</Link> : null}
         <Link aria-label="View and edit profile" className="ml-1 grid size-10 shrink-0 place-items-center rounded-full border border-brand/20 bg-brand-light text-sm font-extrabold text-brand-dark transition hover:-translate-y-0.5 hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="/profile" title="Profile">
           {profileInitials || <UserRound aria-hidden="true" size={18} />}
@@ -90,6 +104,6 @@ export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean 
       </> : <Link className="navbar-signin rounded-xl border border-current/25 px-4 py-2.5 text-sm font-bold transition hover:bg-white/15" href="/login">Sign in</Link>}
       {!hasLister ? <Link className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:-translate-y-0.5 hover:brightness-95" href="/dealer/onboarding">List my property</Link> : null}
     </div>
-    <MobileMenu isAdmin={isAdmin} isSignedIn={Boolean(user)} hasLister={hasLister} profileInitials={profileInitials} sections={mobileSections} />
+    <MobileMenu dealerIds={dealerIds} enquiryCount={initialEnquiryCount} isAdmin={isAdmin} isSignedIn={Boolean(user)} hasLister={hasLister} profileInitials={profileInitials} sections={mobileSections} />
   </ScrollAwareHeader>;
 }
