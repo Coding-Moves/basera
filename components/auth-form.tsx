@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 function friendlyAuthError(message: string) {
@@ -24,7 +23,6 @@ function friendlyAuthError(message: string) {
 }
 
 export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPath?: string; confirmationError?: boolean }) {
-  const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,7 +35,15 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
   const [showPassword, setShowPassword] = useState(false);
 
   function confirmationRedirect() {
-    return `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+    const callback = new URL("/auth/callback", window.location.origin);
+    if (nextPath !== "/") callback.searchParams.set("next", nextPath);
+    return callback.toString();
+  }
+
+  function continueToWorkspace() {
+    const destination = new URLSearchParams();
+    if (nextPath !== "/") destination.set("next", nextPath);
+    window.location.assign(`/auth/destination${destination.size ? `?${destination}` : ""}`);
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -66,8 +72,7 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
           setMessage("Your account is ready for email confirmation. Check your inbox and spam folder for the link.");
           return;
         }
-        router.replace(nextPath);
-        router.refresh();
+        continueToWorkspace();
         return;
       }
 
@@ -78,8 +83,7 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
         setError(friendlyAuthError(authError.message));
         return;
       }
-      router.replace(nextPath);
-      router.refresh();
+      continueToWorkspace();
     } catch {
       setError("We could not reach Basera right now. Check your connection and try again.");
     } finally {

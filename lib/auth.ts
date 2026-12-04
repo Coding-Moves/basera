@@ -8,10 +8,20 @@ export type AppProfile = Pick<Database["public"]["Tables"]["profiles"]["Row"], "
 export type ListerContext = Pick<Database["public"]["Tables"]["dealers"]["Row"], "profile_id" | "business_name" | "kind" | "status">;
 
 export function safeNextPath(value: string | null | undefined, fallback = "/"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/auth/") || value.includes("\\")) {
     return fallback;
   }
   return value;
+}
+
+export async function getPostAuthDestination(userId: string, requestedPath?: string | null): Promise<string> {
+  const nextPath = safeNextPath(requestedPath);
+  if (nextPath !== "/") return nextPath;
+
+  const [profile, listers] = await Promise.all([getProfile(userId), getListerContexts(userId)]);
+  if (profile?.is_admin) return "/admin";
+  if (listers.length) return "/dealer";
+  return "/search";
 }
 
 export async function getSessionUser() {
