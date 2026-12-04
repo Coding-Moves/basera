@@ -12,7 +12,7 @@ export async function requestListingContact(listingId: string, kind: "call" | "w
     p_kind: kind,
     p_phone: phone,
   });
-  if (error) return { phone: null, error: databaseErrorMessage(error.code, error.message) };
+  if (error) return { phone: null, error: databaseErrorMessage(error.code) };
   revalidatePath("/dealer");
   revalidatePath("/visits");
   return { phone: data, error: null };
@@ -24,7 +24,7 @@ export async function reportListingProblem(listingId: string, reason: Database["
   if (authError || !auth.user) return { error: "Sign in to send a report.", loginRequired: true };
 
   const { error } = await supabase.from("reports").insert({ listing_id: listingId, reporter_id: auth.user.id, reason, note: note.trim() || null });
-  if (error) return { error: databaseErrorMessage(error.code, error.message), loginRequired: false };
+  if (error) return { error: databaseErrorMessage(error.code), loginRequired: false };
   revalidatePath(`/p/${listingId}`);
   return { error: null, loginRequired: false };
 }
