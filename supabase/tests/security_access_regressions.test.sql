@@ -33,6 +33,16 @@ insert into public.listings (id, dealer_id, title, type, area_id, rent, status)
 select '52000000-0000-0000-0000-000000000004', '51000000-0000-0000-0000-000000000001',
        'Sixth Starter listing', 'house', a.id, 52000, 'draft'
 from public.areas as a where a.slug = 'bosan-road';
+insert into public.listings (id, dealer_id, title, type, area_id, rent, status, published_at)
+select fixture.id, '51000000-0000-0000-0000-000000000001', fixture.title,
+       'house', a.id, 44000, 'active', now()
+from (values
+  ('52000000-0000-0000-0000-000000000005'::uuid, 'Existing active listing two'),
+  ('52000000-0000-0000-0000-000000000006'::uuid, 'Existing active listing three'),
+  ('52000000-0000-0000-0000-000000000007'::uuid, 'Existing active listing four')
+) as fixture(id, title)
+cross join public.areas as a
+where a.slug = 'bosan-road';
 
 insert into public.listing_private_details (listing_id, address_line, lat, lng)
 values ('52000000-0000-0000-0000-000000000002', '42 Private Street', 30.198, 71.468);
@@ -130,9 +140,10 @@ select extensions.lives_ok(
   'a dealer can publish the fifth listing on the free plan'
 );
 select extensions.is(
-  (select status from public.listings where id = '52000000-0000-0000-0000-000000000003'),
-  'active'::public.listing_status,
-  'the fifth listing becomes active'
+  (select count(*) from public.listings
+    where dealer_id = '51000000-0000-0000-0000-000000000001' and status = 'active'),
+  5::bigint,
+  'the account now has exactly five active listings'
 );
 select extensions.is(
   (select listings_used from public.dealer_usage where dealer_id = '51000000-0000-0000-0000-000000000001'),
