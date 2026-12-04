@@ -11,6 +11,12 @@ values
 
 insert into public.dealers (profile_id, business_name, kind, status)
 values ('51000000-0000-0000-0000-000000000001', 'Security Test Homes', 'dealer', 'approved');
+update public.profiles
+set full_name = 'Security Test Dealer', phone = '+92 300 1234567'
+where id = '51000000-0000-0000-0000-000000000001';
+update public.dealers
+set about = 'A property dealer serving rental homes across Multan.'
+where profile_id = '51000000-0000-0000-0000-000000000001';
 
 insert into public.subscriptions (dealer_id, package_code, status, period_start, period_end)
 values ('51000000-0000-0000-0000-000000000001', 'starter', 'active', date_trunc('second', now()), now() + interval '1 month');
@@ -67,6 +73,8 @@ insert into storage.objects (bucket_id, name)
 values
   ('receipts', '51000000-0000-0000-0000-000000000001/payment-receipt.pdf'),
   ('verification-docs', '51000000-0000-0000-0000-000000000001/cnic-front.png');
+insert into public.lister_verification_documents (dealer_id, storage_path)
+values ('51000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001/cnic-front.png');
 
 set local role anon;
 select set_config('request.jwt.claim.role', 'anon', true);

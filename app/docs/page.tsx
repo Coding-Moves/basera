@@ -93,32 +93,32 @@ export default function DocsPage() {
           <section className="mt-14" id="product">
             <h2 className="text-2xl font-extrabold tracking-[-0.035em] sm:text-3xl">Product direction</h2>
             <p className="mt-4 leading-7 text-muted">
-              Basera helps people discover rental homes and connect with homeowners. One account
-              can browse, save homes, request visits, and optionally create an owner profile. This
-              version serves home seekers and homeowners; team accounts are planned for later. The
-              first launch area is Multan.
+              Basera helps people discover rental homes and connect with the people who list them.
+              Everyone starts with one simple account (P0). Homeowners can add a P1 profile, and
+              property dealers can add a P2 business profile. The first launch area is Multan.
             </p>
             <div className="mt-6 grid gap-4 md:grid-cols-3">
               <div className="rounded-2xl border border-line bg-white/75 p-5">
-                <h3 className="font-bold">Home seekers</h3>
+                <h3 className="font-bold">P0 · Simple account</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">
                   Any signed-in member can find homes, save options, contact a lister, report a
                   problem, and arrange a visit. Owners and their team cannot act on their own listings.
                 </p>
               </div>
               <div className="rounded-2xl border border-line bg-white/75 p-5">
-                <h3 className="font-bold">Homeowners</h3>
+                <h3 className="font-bold">P1 · Homeowners</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  Homeowners use the same account as home seekers and create one optional owner
-                  profile with a contact phone. Add a home, publish it when its details and photos
-                  are ready, schedule viewing times, and manage renter requests.
+                  Homeowners use the same account as home seekers, then create a public profile with
+                  a name, contact phone, 20-character introduction, and required private CNIC photo. Add homes,
+                  publish after completing the profile and adding a private CNIC image, then manage renter requests without staff approval.
                 </p>
               </div>
               <div className="rounded-2xl border border-line bg-white/75 p-5">
-                <h3 className="font-bold">Administrators</h3>
+                <h3 className="font-bold">P2 · Property dealers</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  Manage platform reports and manual payment receipts through
-                  controlled administrator workflows.
+                  Rental businesses create a public profile with their business name, contact phone,
+                  20-character introduction, and required private CNIC photo. They can manage listings for the
+                  homes they handle under their active package.
                 </p>
               </div>
             </div>
@@ -154,7 +154,7 @@ export default function DocsPage() {
               <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
                 <li>Supabase email/password sign-in with one account and no forced role picker; browsing is the default.</li>
                 <li>Public Multan home search, detail pages, saves, call requests, reports, and visit bookings for signed-in members, with self-listing actions blocked.</li>
-                <li>Optional homeowner profiles; direct publishing without staff review; and private draft listings with 4–12 photos.</li>
+                <li>P1 homeowner and P2 property dealer profiles with complete public details and private CNIC photos required before publishing, public profile pages, and listings with 4–12 photos.</li>
                 <li>Admin-only payment workflows guarded by the profile administrator flag. The first administrator flag must be set by a trusted operator.</li>
                 <li>A responsive branded landing page for the rental marketplace.</li>
                 <li>An installable web app manifest, phone icons, and mobile install guidance.</li>

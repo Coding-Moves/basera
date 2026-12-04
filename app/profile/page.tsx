@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BadgeCheck, CalendarCheck2, Eye, House, MessageCircle, UserRound } from "lucide-react";
 import { ProfileEditForm } from "@/components/profile-edit-form";
+import { CnicDocumentForm } from "@/components/cnic-document-form";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { SiteHeader } from "@/components/site-header";
 import { getListerContexts, getProfile, requireUser } from "@/lib/auth";
@@ -21,6 +22,7 @@ export default async function ProfilePage() {
     supabase.from("dealers").select("business_name, kind, status, about, created_at").eq("profile_id", user.id).maybeSingle(),
   ]);
   const ownLister = ownListerResult.data;
+  const { data: ownCnicDocument } = await supabase.from("lister_verification_documents").select("storage_path").eq("dealer_id", user.id).maybeSingle();
   const dealerIds = [...new Set(listers.map((lister) => lister.profile_id))];
   const [{ data: listings }, { data: visits }, { data: enquiries }] = await Promise.all([
     dealerIds.length ? supabase.from("listings").select("id, title, status, views, created_at, published_at").in("dealer_id", dealerIds).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
@@ -51,6 +53,13 @@ export default async function ProfilePage() {
   ].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 
   const displayName = profile?.full_name || user.email?.split("@")[0] || "Your Basera account";
+  const accountLevel = ownLister?.kind === "owner"
+    ? "P1 · Homeowner"
+    : ownLister
+      ? "P2 · Property dealer"
+      : listers.length
+        ? "P2 · Property team member"
+        : "P0 · Simple account";
   return <main className="min-h-screen text-ink">
     <SiteHeader />
     <div className="site-shell pb-16 pt-8 sm:pt-10">
@@ -67,18 +76,19 @@ export default async function ProfilePage() {
         <div className="rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-7">
           <div className="flex items-center gap-4">
             <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-light text-brand-dark"><UserRound aria-hidden="true" size={25} /></span>
-            <div className="min-w-0"><h2 className="truncate text-xl font-extrabold">{displayName}</h2><p className="truncate text-sm text-muted">{user.email}</p></div>
+            <div className="min-w-0"><h2 className="truncate text-xl font-extrabold">{displayName}</h2><p className="truncate text-sm text-muted">{user.email}</p><span className="mt-2 inline-flex rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-dark">{accountLevel}</span></div>
           </div>
           <div className="mt-6 border-t border-line pt-6">
             <h2 className="mb-4 font-bold">Edit your details</h2>
-            <ProfileEditForm about={ownLister?.about ?? ""} businessName={ownLister?.business_name ?? ""} canEditBusiness={Boolean(ownLister)} fullName={profile?.full_name ?? ""} phone={profile?.phone ?? ""} />
+            <ProfileEditForm about={ownLister?.about ?? ""} businessName={ownLister?.business_name ?? ""} canEditBusiness={Boolean(ownLister)} fullName={profile?.full_name ?? ""} kind={ownLister?.kind ?? null} phone={profile?.phone ?? ""} />
           </div>
+          {ownLister ? <div className="mt-6 border-t border-line pt-6"><CnicDocumentForm currentPath={ownCnicDocument?.storage_path ?? null} /></div> : null}
         </div>
 
         <div className="rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Owner activity</p><h2 className="mt-2 text-xl font-extrabold">Your home performance</h2></div>
-            {listers.length ? <Link className="text-sm font-bold text-brand underline underline-offset-4" href="/dealer">Open listings dashboard</Link> : null}
+            <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">{ownLister?.kind === "owner" ? "Homeowner activity" : "Dealer activity"}</p><h2 className="mt-2 text-xl font-extrabold">Your home performance</h2></div>
+            {listers.length ? <div className="flex flex-wrap gap-3"><Link className="text-sm font-bold text-brand underline underline-offset-4" href="/dealer">Open listings dashboard</Link>{ownLister?.status === "approved" ? <Link className="text-sm font-bold text-brand underline underline-offset-4" href={`/lister/${user.id}`}>View public profile</Link> : null}</div> : null}
           </div>
           {ownLister ? <p className="mt-2 text-sm text-muted">{ownLister.business_name} · {ownLister.kind} profile · {ownLister.status} · since {formatDate(ownLister.created_at)}</p> : listers.length ? <p className="mt-2 text-sm text-muted">Stats include the lister accounts you can manage.</p> : <p className="mt-2 text-sm text-muted">List a home to see listing and renter activity here.</p>}
           {listers.length ? <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{stats.map(({ label, value, note, icon: Icon }) => <article className="rounded-2xl bg-page p-4" key={label}><div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-muted">{label}</span><Icon aria-hidden="true" className="text-brand" size={18} /></div><p className="mt-3 text-2xl font-extrabold tabular-nums">{value}</p><p className="mt-1 text-xs leading-5 text-muted">{note}</p></article>)}</div> : <Link className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-accent px-4 text-sm font-bold text-ink transition hover:brightness-95" href="/dealer/onboarding">List a home</Link>}

@@ -17,7 +17,10 @@ export function PublishDraftButton({ listingId }: { listingId: string }) {
     try {
       const { error: publishError } = await createClient().rpc("publish_listing", { p_listing_id: listingId });
       if (publishError) {
-        setError(publishListingErrorMessage(publishError.code, publishError.message));
+        const message = publishError.message.includes("Complete your property profile")
+          ? `${publishError.message} Open Profile and complete the required details.`
+          : publishListingErrorMessage(publishError.code, publishError.message);
+        setError(message);
         return;
       }
       router.refresh();

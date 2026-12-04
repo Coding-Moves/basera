@@ -4,9 +4,9 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses N
 
 ## Current app flows
 
-- People create accounts with email and password and confirm their email. There is no forced role picker: new accounts go to rental search; listers and admins go to their workspace after sign-in.
+- People create accounts with email and password and confirm their email. There is no forced role picker: new accounts start as simple renters (P0); people who list homes can choose a homeowner (P1) or property dealer (P2) profile later.
 - Renters browse active homes, save listings, send a call request with a phone number they explicitly share, report a listing, book available viewing times and track visit requests.
-- Homeowners can create one owner profile with a contact phone and introduction. Owners can publish without staff review; add homes with 4–12 photos, create viewing slots and manage incoming requests.
+- Homeowners and property dealers can create one public profile with a full name, contact phone, profile name, a 20-character introduction, and a private CNIC photo. Profiles require a CNIC image; public pages never expose the image or its storage path. Listers complete these details before publishing, without staff review, and manage homes with 4–12 photos, viewing slots, and renter requests.
 - Admins can manage payment workflows and suspend profiles when needed. The first admin must be bootstrapped by a trusted operator in Supabase.
 - The UI subscribes to listing, enquiry, visit and visit-slot changes. Realtime subscriptions and contact visibility are controlled by the hosted database migrations and row-level security.
 
@@ -79,7 +79,7 @@ The app uses the public Supabase URL and anon key for normal requests. In Vercel
 
 ## Access design
 
-Row-level security applies to every application table. Public queries use the `active_listings` view; exact street addresses and photo capture coordinates stay in owner/admin-only tables. Atomic database functions handle lister onboarding, listing publishing, visit booking, visit responses, approvals and view counting. Contact phone access is limited to the lister connected to a renter’s enquiry after the renter explicitly shares it. CNIC metadata is readable only by its owner and admins; uploaded images are not public.
+Row-level security applies to every application table. Public queries use the `active_listings` view and approved lister profile fields; exact street addresses, photo capture coordinates, CNIC verification state, and CNIC images stay private. Atomic database functions handle lister onboarding, profile verification uploads, listing publishing, visit booking, visit responses, approvals, and view counting. Contact phone access is limited to the lister connected to a renter’s enquiry after the renter explicitly shares it. Public lister profiles show only a profile name, introduction, and active rental homes.
 
 ## Validation
 
