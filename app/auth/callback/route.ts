@@ -1,15 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { safeNextPath } from "@/lib/auth";
+import { getPostAuthDestination } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const next = safeNextPath(request.nextUrl.searchParams.get("next"), "/");
+  const next = request.nextUrl.searchParams.get("next");
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) {
-      return NextResponse.redirect(new URL(next, request.url));
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error && data.user) {
+      const destination = await getPostAuthDestination(data.user.id, next);
+      return NextResponse.redirect(new URL(destination, request.url));
     }
   }
   return NextResponse.redirect(new URL("/login?error=confirmation", request.url));

@@ -4,11 +4,11 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses N
 
 ## Current app flows
 
-- People create accounts with email and password, confirm their email, then choose **looking for a home** or **owner/dealer**.
+- People create accounts with email and password and confirm their email. There is no forced role picker: new accounts go to rental search; listers and admins go to their workspace after sign-in.
 - Renters browse active homes, save listings, send a call request with a phone number they explicitly share, report a listing, book available viewing times and track visit requests.
-- Owners/dealers complete a profile, add private listing drafts with 4–12 photos, create viewing slots and see incoming requests. An approved profile is required to publish.
-- Admins can approve or suspend owner/dealer profiles. The first admin must be bootstrapped by a trusted operator in Supabase.
-- The UI subscribes to listing, enquiry, visit and visit-slot changes. The realtime publication and restricted contact-visibility migrations in this PR must be applied to the hosted database before those subscriptions work there.
+- Owners, dealers and agencies can create one lister profile with a contact phone, introduction and front-side CNIC image. The ID image is held in a private bucket; admin approval is required before a lister can publish. Listers can add private drafts with 4–12 photos, create viewing slots and see incoming requests.
+- Admins can review private verification images and approve or suspend lister profiles. The first admin must be bootstrapped by a trusted operator in Supabase.
+- The UI subscribes to listing, enquiry, visit and visit-slot changes. Realtime subscriptions and contact visibility are controlled by the hosted database migrations and row-level security.
 
 Package payments and plan selection are not yet built. The seeded Starter package currently allows one active listing. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
 
@@ -69,17 +69,17 @@ The seed contains only four packages and eight Multan areas. It does not invent 
 
 ## Hosted services
 
-The hosted Supabase project already has the base schema, seed data and row-level security. This PR adds migrations for realtime subscriptions and narrowly scoped renter contact visibility. Those migrations are not live until they are applied to the hosted project after PR review.
+The hosted Supabase project is already created and seeded. At the last check it contained four package rows and eight Multan areas, with row-level security enabled on the core tables. This PR adds a private identity-document bucket and onboarding flow; apply its new migration before using that flow against the hosted database.
 
 The Supabase project uses email confirmation and a branded signup email. Custom SMTP is configured with a Gmail sender in the Supabase dashboard; its app password is stored only there. Supabase displayed a warning that a personal mail provider may have weaker deliverability. Check the Auth logs and test confirmation with a mailbox you control before public signup.
 
 Supabase Auth’s Site URL is `https://basera-rho.vercel.app`; callback allowlist entries cover that production URL, Vercel previews and localhost. A custom Basera website domain is not configured yet. See [`docs/supabase-auth-setup.md`](docs/supabase-auth-setup.md) for the current values and the later domain update.
 
-The Vercel project has the public Supabase URL and anon key configured for Production. Preview environment variables still need to be added before preview deployments can run Supabase-backed flows. No service-role value belongs in Vercel’s browser environment.
+The app uses the public Supabase URL and anon key for normal requests. In Vercel’s Startups9 project, the Preview environment has branch-scoped values for `feat/basera-first-issues-auth-dashboard`; the public URL and anon key are also present in Production. `SUPABASE_SERVICE_ROLE_KEY` is stored as a Secret in Production and for this PR’s Preview branch only. Vercel redeploys of the current Production build and this PR Preview completed successfully after the change. Keep the key server-only; never expose it through a `NEXT_PUBLIC_` variable or browser code. The hosted Supabase project has database SSL enforcement enabled and is in Tokyo (`ap-northeast-1`); the owner chose to keep it there for now. Moving it to Mumbai or Singapore requires a new project and a coordinated migration. The latest Security Advisor check showed remaining warnings, including leaked-password protection being unavailable on the Free plan and multiple-permissive-policy advisories. Review those findings before claiming a warning-free setup.
 
 ## Access design
 
-Row-level security applies to every application table. Public queries use the `active_listings` view; exact street addresses and photo capture coordinates stay in owner/admin-only tables. Atomic database functions handle role selection, dealer onboarding, listing publishing, visit booking, visit responses, approvals and view counting. Contact phone access is limited to the owner/dealer connected to a renter’s enquiry after the renter explicitly shares it.
+Row-level security applies to every application table. Public queries use the `active_listings` view; exact street addresses and photo capture coordinates stay in owner/admin-only tables. Atomic database functions handle lister onboarding, listing publishing, visit booking, visit responses, approvals and view counting. Contact phone access is limited to the lister connected to a renter’s enquiry after the renter explicitly shares it. CNIC metadata is readable only by its owner and admins; uploaded images are not public.
 
 ## Validation
 

@@ -108,9 +108,10 @@ export default function DocsPage() {
               <div className="rounded-2xl border border-line bg-white/75 p-5">
                 <h3 className="font-bold">Owners, dealers, and agencies</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  Browse with the same account, then create one optional lister profile to add
-                  private drafts, schedule viewing times, and manage requests. Agencies can add
-                  team members within their package seats. Publishing requires profile review.
+                  Browse with the same account, then create one optional lister profile with a
+                  contact phone and front-side CNIC photo stored in private storage. Add private
+                  drafts, schedule viewing times, and manage requests. Agencies can add team
+                  members within their package seats. Publishing requires profile review.
                   The database enforces agency membership and seat limits; member invitation and
                   removal screens are not included in this version.
                 </p>
@@ -156,7 +157,7 @@ export default function DocsPage() {
               <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
                 <li>Supabase email/password sign-in with one account and no forced role picker; browsing is the default.</li>
                 <li>Public Multan home search, detail pages, saves, call requests, reports, and visit bookings for signed-in members, with self-listing actions blocked.</li>
-                <li>Optional owner, dealer, or agency lister profiles; private draft listings with 4–12 photos; and agency membership enforced against package seats.</li>
+                <li>Optional owner, dealer, or agency lister profiles; private CNIC verification images; private draft listings with 4–12 photos; and agency membership enforced against package seats.</li>
                 <li>Admin-only lister and payment workflows guarded by the profile administrator flag. The first administrator flag must be set by a trusted operator.</li>
                 <li>A responsive branded landing page for the rental marketplace.</li>
                 <li>An installable web app manifest, phone icons, and mobile install guidance.</li>
@@ -168,8 +169,8 @@ export default function DocsPage() {
             <p className="mt-4 leading-7 text-muted">
               Listing plans and payments are not purchasable in the app. New lister profiles need
               administrator approval before homes can be published. The starter package allows
-              one active listing; team seats follow the active package. Apply the latest database
-              migration to the hosted project before these account and membership changes are live.
+              one active listing; team seats follow the active package. Apply the new private
+              verification-document migration before using CNIC onboarding on the hosted project.
             </p>
           </section>
 

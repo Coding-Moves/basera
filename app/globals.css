@@ -181,8 +181,6 @@ input[type="file"].form-input::file-selector-button { margin-right: .85rem; bord
 .site-footer img { width: 170px; height: auto; }
 
 /* Existing forms and reusable illustrations */
-.auth-home-scene { overflow: hidden; height: clamp(150px,22vw,220px); border: 1px solid rgba(11,77,62,.08); border-radius: 1.5rem; background: #E5EEE9; box-shadow: 0 16px 40px rgba(11,77,62,.08); }
-.auth-home-scene svg { display: block; }
 .site-mobile-menu > summary::-webkit-details-marker { display: none; }
 .site-mobile-menu > summary::marker { content: ""; }
 .hero-orbit { position: absolute; z-index: 0; right: -16%; border: 1px solid rgba(11,77,62,.11); border-radius: 50%; pointer-events: none; }

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 function friendlyAuthError(message: string) {
@@ -24,7 +23,6 @@ function friendlyAuthError(message: string) {
 }
 
 export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPath?: string; confirmationError?: boolean }) {
-  const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,7 +35,15 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
   const [showPassword, setShowPassword] = useState(false);
 
   function confirmationRedirect() {
-    return `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+    const callback = new URL("/auth/callback", window.location.origin);
+    if (nextPath !== "/") callback.searchParams.set("next", nextPath);
+    return callback.toString();
+  }
+
+  function continueToWorkspace() {
+    const destination = new URLSearchParams();
+    if (nextPath !== "/") destination.set("next", nextPath);
+    window.location.assign(`/auth/destination${destination.size ? `?${destination}` : ""}`);
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -66,8 +72,7 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
           setMessage("Your account is ready for email confirmation. Check your inbox and spam folder for the link.");
           return;
         }
-        router.replace(nextPath);
-        router.refresh();
+        continueToWorkspace();
         return;
       }
 
@@ -78,8 +83,7 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
         setError(friendlyAuthError(authError.message));
         return;
       }
-      router.replace(nextPath);
-      router.refresh();
+      continueToWorkspace();
     } catch {
       setError("We could not reach Basera right now. Check your connection and try again.");
     } finally {
@@ -127,6 +131,6 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
       <button className="w-full rounded-xl bg-brand px-4 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60" disabled={busy} type="submit">{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
     </form>
     <p className="mt-6 text-center text-sm text-muted">{mode === "signin" ? "New to Basera?" : "Already have an account?"}{" "}<button className="font-bold text-brand-dark underline decoration-brand/30 underline-offset-4 hover:decoration-brand" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); setMessage(""); setCanResend(false); }} type="button">{mode === "signin" ? "Create an account" : "Sign in"}</button></p>
-    <p className="mt-5 text-center text-xs text-muted"><Link className="underline underline-offset-2" href="/">Browse homes without an account</Link></p>
+    <p className="mt-5 text-center text-xs text-muted"><Link className="underline underline-offset-2" href="/search">Browse homes without an account</Link></p>
   </section>;
 }
