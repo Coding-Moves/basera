@@ -21,5 +21,4 @@ export const packagePlans = [
   { name: "Starter", price: "Free", detail: "1 listing · no boosts" },
   { name: "Standard", price: "Rs 2,500", detail: "5 listings · 1 boost" },
   { name: "Pro", price: "Rs 6,000", detail: "20 listings · 5 boosts", featured: true },
-  { name: "Agency", price: "Rs 15,000", detail: "Unlimited listings · 15 boosts" },
 ] as const;

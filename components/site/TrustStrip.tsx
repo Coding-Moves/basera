@@ -1,8 +1,8 @@
-import { BadgeCheck, CalendarCheck2, Camera, Heart } from "lucide-react";
+import { CalendarCheck2, Camera, Heart, House } from "lucide-react";
 
 const trustPoints = [
   { label: "4–12 photos on each listing", icon: Camera },
-  { label: "Owner profiles reviewed", icon: BadgeCheck },
+  { label: "Owners can publish directly", icon: House },
   { label: "Free for renters", icon: Heart },
   { label: "Request visits online", icon: CalendarCheck2 },
 ];

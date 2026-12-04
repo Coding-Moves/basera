@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ImagePlus, MapPin, X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -264,10 +264,11 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
   }
 
   return <form className="mt-7 space-y-6 rounded-3xl border border-line bg-white p-5 shadow-[0_20px_60px_rgba(23,43,53,0.07)] sm:p-8" noValidate onSubmit={handleSubmit} ref={formRef}>
-    <div aria-label="Listing steps" className="grid grid-cols-3 gap-2">
-      {["Home & location", "Details & photos", "Preview"].map((label, index) => <div aria-current={step === index ? "step" : undefined} className={`min-w-0 border-b-2 pb-2 text-xs font-bold sm:text-sm ${step === index ? "border-brand text-brand-dark" : step > index ? "border-brand/40 text-brand" : "border-line text-muted"}`} key={label}><span className="mr-1.5 inline-grid size-6 place-items-center rounded-full bg-brand-light text-[11px]">{index + 1}</span>{label}</div>)}
+    <div aria-label={`Step ${step + 1} of 3: ${["Home basics", "Rent and photos", "Review and save"][step]}`} className="grid grid-cols-3 gap-2" role="group">
+      {["Home basics", "Rent & photos", "Review & save"].map((label, index) => <div aria-current={step === index ? "step" : undefined} className={`min-w-0 border-b-2 pb-2 text-xs font-bold sm:text-sm ${step === index ? "border-brand text-brand-dark" : step > index ? "border-brand/40 text-brand" : "border-line text-muted"}`} key={label}><span className="mr-1.5 inline-grid size-6 place-items-center rounded-full bg-brand-light text-[11px]">{index + 1}</span>{label}</div>)}
     </div>
     <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2" data-listing-step="0" hidden={step !== 0}>
+      <div className="sm:col-span-2"><p className="text-xs font-bold uppercase tracking-wide text-brand">Step 1 of 3</p><h2 className="mt-1 text-xl font-bold text-ink">Tell renters about the home</h2><p className="mt-1 text-sm leading-6 text-muted">Start with its name, type and neighborhood. Keep the full street address private.</p></div>
       {listers.length > 1 ? <FormSelect id="listing-lister" label="List under profile" name="lister_id" onChange={(value) => { setListerId(value); setError(""); }} options={listers.map((lister) => ({ value: lister.profile_id, label: `${lister.business_name} · ${lister.kind}` }))} required value={listerId} /> : <input name="lister_id" type="hidden" value={listerId} />}
       <label className="block text-sm font-semibold sm:col-span-2">Listing title<input autoComplete="off" className="form-input mt-2" maxLength={160} minLength={8} name="title" placeholder="A bright two-bedroom home near Bosan Road" required /></label>
       <FormSelect id="listing-type" label="Property type" name="type" onChange={(value) => { setPropertyType(value as PropertyType); setError(""); }} options={propertyTypes.map((type) => ({ value: type, label: type.charAt(0).toUpperCase() + type.slice(1) }))} value={propertyType} />
@@ -275,6 +276,7 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
       <p className="sm:col-span-2 text-sm leading-6 text-muted">Start with the home type and neighborhood. The exact street address will stay private from renters.</p>
     </div>
     <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2" data-listing-step="1" hidden={step !== 1}>
+      <div className="sm:col-span-2"><p className="text-xs font-bold uppercase tracking-wide text-brand">Step 2 of 3</p><h2 className="mt-1 text-xl font-bold text-ink">Set the rent and add photos</h2><p className="mt-1 text-sm leading-6 text-muted">Enter the monthly price, room count and a few useful details, then add clear photos of the actual home.</p></div>
       <label className="block text-sm font-semibold">Monthly rent <span className="font-normal text-muted">(PKR)</span><input autoComplete="off" className="form-input mt-2" inputMode="numeric" maxLength={10} name="rent" onChange={(event) => keepDigits(event, 10)} onKeyDown={preventNonDigits} pattern="[0-9]*" placeholder="e.g. 45000" required type="text" /><span className="mt-1 block text-xs font-normal text-muted">Enter digits only, without commas or currency symbols.</span></label>
       <label className="block text-sm font-semibold">Advance <span className="font-normal text-muted">(PKR)</span><input autoComplete="off" className="form-input mt-2" defaultValue="0" inputMode="numeric" maxLength={10} name="advance" onChange={(event) => keepDigits(event, 10)} onKeyDown={preventNonDigits} pattern="[0-9]*" type="text" /></label>
       <label className="block text-sm font-semibold">Bedrooms<input autoComplete="off" className="form-input mt-2" defaultValue="0" inputMode="numeric" maxLength={2} name="beds" onChange={(event) => keepDigits(event, 2)} onKeyDown={preventNonDigits} pattern="[0-9]*" type="text" /></label>
@@ -295,7 +297,7 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
 
       <div className="sm:col-span-2">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <div><label className="text-sm font-semibold" htmlFor="listing-photos">Home photos</label><p className="mt-1 text-sm leading-5 text-muted" id="listing-photos-help">Add 4–12 JPG, PNG, or WebP images in one or more batches. Max 5 MB each.</p></div>
+          <div><label className="text-sm font-semibold" htmlFor="listing-photos">Home photos</label><p className="mt-1 text-sm leading-5 text-muted" id="listing-photos-help">Add 4–12 JPG, PNG, or WebP images in one or more batches. Max 5 MB each. Use photos of the rooms and outside, not screenshots or documents.</p></div>
           <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-dark">{selectedPhotos.length} / 12 selected</span>
         </div>
         <div className="mt-3 rounded-2xl border border-dashed border-brand/30 bg-[#F8FAFA] p-4 sm:p-5">
@@ -321,8 +323,9 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
     <section aria-labelledby="listing-preview-heading" className="space-y-5" data-listing-step="2" hidden={step !== 2}>
       <div>
         <p className="text-sm font-semibold text-brand">Review your home</p>
-        <h2 className="mt-1 text-xl font-bold text-ink" id="listing-preview-heading">Check the details before it goes live</h2>
-        <p className="mt-1 text-sm leading-6 text-muted">You can go back to change any information or photos.</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-brand">Step 3 of 3</p>
+        <h2 className="mt-1 text-xl font-bold text-ink" id="listing-preview-heading">Review your listing</h2>
+        <p className="mt-1 text-sm leading-6 text-muted">Check the photos, rent and location. You can go back to edit anything before saving.</p>
       </div>
       {preview ? <div className="overflow-hidden rounded-2xl border border-line bg-[#F8FAFA]">
         {photoPreviews.length ? <div className="grid grid-cols-4 gap-1 sm:h-56">
@@ -332,17 +335,16 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-muted">{preview.type} · {preview.area}</p><h3 className="mt-1 text-lg font-bold text-ink">{preview.title || "Your home listing"}</h3></div><p className="text-lg font-extrabold text-brand-dark">PKR {Number(preview.rent || 0).toLocaleString("en-PK")}<span className="text-sm font-semibold text-muted"> / month</span></p></div>
           <div className="flex flex-wrap gap-2 text-sm text-muted"><span className="rounded-lg bg-white px-3 py-2">Advance PKR {Number(preview.advance || 0).toLocaleString("en-PK")}</span><span className="rounded-lg bg-white px-3 py-2">{preview.beds} bedrooms</span><span className="rounded-lg bg-white px-3 py-2">{preview.baths} bathrooms</span>{preview.size ? <span className="rounded-lg bg-white px-3 py-2">{preview.size}</span> : null}</div>
           {preview.amenities.length ? <div className="flex flex-wrap gap-2">{preview.amenities.map((amenity) => <span className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted" key={amenity}>{amenity}</span>)}</div> : null}
-          <p className="text-sm leading-6 text-muted">Your exact street address stays private. {listers.find((lister) => lister.profile_id === listerId)?.status === "approved" ? "This listing will be published when you save." : "This listing will stay a private draft while your profile is reviewed."}</p>
+          <p className="text-sm leading-6 text-muted">Your exact street address stays private. {listers.find((lister) => lister.profile_id === listerId)?.status === "approved" ? "Saving will publish this home to renter search." : "This profile cannot publish right now, so saving will keep this home private as a draft."}</p>
         </div>
       </div> : null}
     </section>
 
-    {listers.find((lister) => lister.profile_id === listerId)?.status !== "approved" ? <p className="flex items-start gap-3 rounded-2xl border border-brand/10 bg-brand-light p-4 text-sm leading-6 text-brand-dark"><MapPin aria-hidden="true" className="mt-0.5 shrink-0" size={17} />This lister profile is awaiting review. Photos and details will be saved as a private draft until approval.</p> : null}
     {uploadProgress ? <div aria-live="polite" className="rounded-xl bg-brand-light p-3 text-sm font-semibold text-brand-dark" role="status">Uploading photo {Math.min(uploadProgress.complete + 1, uploadProgress.total)} of {uploadProgress.total} to Basera storage…</div> : null}
     {error ? <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm leading-6 text-danger" role="alert">{error}</p> : null}
     <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
       {step > 0 ? <button className="min-h-12 rounded-xl border border-line px-5 font-bold text-ink transition hover:bg-[#F8FAFA]" disabled={busy} onClick={() => { setError(""); setStep((current) => Math.max(current - 1, 0)); }} type="button">Back</button> : <span />}
-      <button className="min-h-12 w-full rounded-xl bg-brand px-5 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-60 sm:w-auto" disabled={busy} type="submit">{busy ? "Saving your home…" : step < 2 ? step === 1 ? "Review listing" : "Continue" : listers.find((lister) => lister.profile_id === listerId)?.status === "approved" ? "Save and publish home" : "Save private draft"}</button>
+      <button className="min-h-12 w-full rounded-xl bg-brand px-5 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-60 sm:w-auto" disabled={busy} type="submit">{busy ? "Saving your home…" : step === 0 ? "Continue to rent and photos" : step === 1 ? "Review listing" : listers.find((lister) => lister.profile_id === listerId)?.status === "approved" ? "Save and publish" : "Save private draft"}</button>
     </div>
   </form>;
 }

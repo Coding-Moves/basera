@@ -8,12 +8,12 @@ export function PackagesTeaser() {
     <div className="site-content">
       <div className="mx-auto max-w-2xl text-center">
         <ScrollReveal>
-          <p className="eyebrow">For listers</p>
+          <p className="eyebrow">For homeowners</p>
           <h2 className="section-heading mt-3" id="packages-heading">A plan for every portfolio.</h2>
           <p className="section-copy mt-4">Review the current Basera package options before you decide how to list.</p>
         </ScrollReveal>
       </div>
-      <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {packagePlans.map((plan, index) => {
           const featured = plan.name === "Pro";
           return <ScrollReveal className="h-full" delay={index * 60} key={plan.name}>

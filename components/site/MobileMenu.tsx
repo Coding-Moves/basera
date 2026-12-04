@@ -83,7 +83,7 @@ export function MobileMenu({ isSignedIn, hasLister, isAdmin, sections }: { isSig
       </nav>
       <div className="sticky bottom-0 grid gap-3 border-t border-line bg-page p-5 sm:grid-cols-2">
         {isSignedIn ? <div className="flex items-center justify-center"><SignOutButton /></div> : <Link className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-white px-5 text-sm font-bold text-brand-dark" href="/login" onClick={closeMenu}>Sign in</Link>}
-        <Link className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 text-sm font-bold text-ink transition hover:brightness-95" href="/dealer/onboarding" onClick={closeMenu}>List my property</Link>
+        <Link className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 text-sm font-bold text-ink transition hover:brightness-95" href={hasLister ? "/dealer/new" : "/dealer/onboarding"} onClick={closeMenu}>{hasLister ? "Add a rental home" : "List my property"}</Link>
       </div>
     </div>, document.body) : null}
   </>;
