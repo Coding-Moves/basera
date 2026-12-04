@@ -124,10 +124,12 @@ select extensions.lives_ok(
   $$select public.review_dealer('90000000-0000-0000-0000-000000000001', true)$$,
   'an admin can approve a legacy lister after they complete their CNIC record'
 );
+set local role service_role;
 select extensions.lives_ok(
   $$update public.listings set status = 'active', published_at = now() where id = '90000000-0000-0000-0000-000000000010'$$,
   'a complete, approved lister profile can publish a home'
 );
+reset role;
 select extensions.lives_ok(
   $$select public.review_dealer('90000000-0000-0000-0000-000000000002', false)$$,
   'an admin can suspend a homeowner account'
@@ -137,6 +139,7 @@ select extensions.is((select status from public.dealers where profile_id = '9000
 reset role;
 set local role anon;
 select set_config('request.jwt.claim.role', 'anon', true);
+select set_config('request.jwt.claim.sub', '', true);
 select extensions.is((select count(*) from public.dealers where profile_id = '90000000-0000-0000-0000-000000000005'), 1::bigint, 'the public can find an approved dealer profile');
 select extensions.is((select count(*) from public.dealers where profile_id = '90000000-0000-0000-0000-000000000002'), 0::bigint, 'a suspended lister profile is not public');
 select extensions.is(has_column_privilege('anon', 'public.dealers', 'cnic_verified', 'select'), false, 'anonymous users cannot read CNIC verification state');
