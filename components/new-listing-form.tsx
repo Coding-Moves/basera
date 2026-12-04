@@ -10,6 +10,7 @@ import { FormSelect } from "@/components/form-select";
 import { amenityFilters, amenityOptions, furnishingOptions, type AmenityFilter } from "@/lib/listing-filters";
 import { compressPropertyPhoto } from "@/lib/image-compression";
 import { MAX_LISTING_AMOUNT } from "@/lib/listing-constants";
+import { databaseErrorMessage, publishListingErrorMessage } from "@/lib/errors";
 
 type Area = Pick<Database["public"]["Tables"]["areas"]["Row"], "id" | "name">;
 type Lister = { profile_id: string; business_name: string; kind: string; status: string };
@@ -198,7 +199,7 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
         status: "draft",
       }).select("id").single();
       if (listingError || !listing) {
-        setError(listingError?.message ?? "We could not create this draft. Try again.");
+        setError(databaseErrorMessage(listingError?.code));
         return;
       }
       const uploadedPaths: string[] = [];
@@ -212,7 +213,7 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
         address_line: String(form.get("address_line") ?? "").trim(),
       });
       if (addressError) {
-        throw new Error(addressError.message);
+        throw new Error(databaseErrorMessage(addressError.code));
       }
 
       setUploadProgress({ complete: 0, total: files.length });
@@ -221,12 +222,12 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
         const path = `${selectedLister.profile_id}/${listing.id}/${String(index).padStart(2, "0")}-${crypto.randomUUID()}.jpg`;
         uploadedPaths.push(path);
         const { error: uploadError } = await supabase.storage.from("listing-photos").upload(path, compressed, { contentType: "image/jpeg", upsert: false });
-        if (uploadError) throw new Error(uploadError.message);
+        if (uploadError) throw new Error("We could not upload a photo. Check your connection and try again.");
         setUploadProgress({ complete: index + 1, total: files.length });
       }
 
       const { error: photoError } = await supabase.from("listing_photos").insert(uploadedPaths.map((path, sort) => ({ listing_id: listing.id, path, sort })));
-      if (photoError) throw new Error(photoError.message);
+      if (photoError) throw new Error(databaseErrorMessage(photoError.code));
       cleanupDraft = null;
 
       if (selectedLister.status === "approved") {
@@ -234,7 +235,7 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
         if (publishError) {
           const notice = publishError.message.includes("Complete your property profile")
             ? "Your home is saved as a private draft. Complete your profile and private CNIC photo, then publish it from My listings."
-            : "Your listing is saved as a draft: " + publishError.message;
+            : "Your listing is saved as a draft: " + publishListingErrorMessage(publishError.code, publishError.message);
           router.replace(`/dealer?notice=${encodeURIComponent(notice)}`);
           router.refresh();
           return;
