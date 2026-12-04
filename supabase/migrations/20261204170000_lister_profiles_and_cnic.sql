@@ -209,3 +209,42 @@ $$;
 
 revoke all on function public.save_my_lister_verification_document(text) from public, anon;
 grant execute on function public.save_my_lister_verification_document(text) to authenticated;
+
+create or replace function private.require_complete_lister_profile_for_publish()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.status = 'active'
+     and old.status is distinct from 'active'
+     and not exists (
+       select 1
+       from public.dealers as d
+       join public.profiles as p on p.id = d.profile_id
+       join public.lister_verification_documents as v on v.dealer_id = d.profile_id
+       join storage.objects as o
+         on o.bucket_id = 'verification-docs' and o.name = v.storage_path
+       where d.profile_id = new.dealer_id
+         and d.status = 'approved'
+         and char_length(btrim(p.full_name)) between 2 and 120
+         and btrim(p.phone) ~ '^[+0-9(). -]+$'
+         and char_length(regexp_replace(btrim(p.phone), '[^0-9]', '', 'g')) between 7 and 15
+         and char_length(btrim(d.business_name)) between 2 and 160
+         and char_length(btrim(d.about)) between 20 and 2000
+         and (storage.foldername(o.name))[1] = d.profile_id::text
+     ) then
+    raise exception 'Complete your property profile before publishing. Add your full name, contact phone, public name, introduction, and private CNIC photo.'
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists listings_require_complete_lister_profile on public.listings;
+create trigger listings_require_complete_lister_profile
+  before update of status on public.listings
+  for each row execute function private.require_complete_lister_profile_for_publish();
+
+revoke all on function private.require_complete_lister_profile_for_publish() from public, anon, authenticated;

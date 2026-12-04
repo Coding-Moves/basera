@@ -6,7 +6,7 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses N
 
 - People create accounts with email and password and confirm their email. There is no forced role picker: new accounts start as simple renters (P0); people who list homes can choose a homeowner (P1) or property dealer (P2) profile later.
 - Renters browse active homes, save listings, send a call request with a phone number they explicitly share, report a listing, book available viewing times and track visit requests.
-- Homeowners and property dealers can create one public profile with a full name, contact phone, profile name, a 20-character introduction, and a private CNIC photo. Profiles require a CNIC image; public pages never expose the image or its storage path. Listers can publish without staff review and manage homes with 4–12 photos, viewing slots, and renter requests.
+- Homeowners and property dealers can create one public profile with a full name, contact phone, profile name, a 20-character introduction, and a private CNIC photo. Profiles require a CNIC image; public pages never expose the image or its storage path. Listers complete these details before publishing, without staff review, and manage homes with 4–12 photos, viewing slots, and renter requests.
 - Admins can manage payment workflows and suspend profiles when needed. The first admin must be bootstrapped by a trusted operator in Supabase.
 - The UI subscribes to listing, enquiry, visit and visit-slot changes. Realtime subscriptions and contact visibility are controlled by the hosted database migrations and row-level security.
 

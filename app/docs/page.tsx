@@ -110,7 +110,7 @@ export default function DocsPage() {
                 <p className="mt-2 text-sm leading-6 text-muted">
                   Homeowners use the same account as home seekers, then create a public profile with
                   a name, contact phone, 20-character introduction, and required private CNIC photo. Add homes,
-                  publish when the details and photos are ready, and manage renter requests.
+                  publish after completing the profile and adding a private CNIC image, then manage renter requests without staff approval.
                 </p>
               </div>
               <div className="rounded-2xl border border-line bg-white/75 p-5">
@@ -154,7 +154,7 @@ export default function DocsPage() {
               <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
                 <li>Supabase email/password sign-in with one account and no forced role picker; browsing is the default.</li>
                 <li>Public Multan home search, detail pages, saves, call requests, reports, and visit bookings for signed-in members, with self-listing actions blocked.</li>
-                <li>P1 homeowner and P2 property dealer profiles with required private CNIC photos, public profile pages, direct publishing without staff review, and listings with 4–12 photos.</li>
+                <li>P1 homeowner and P2 property dealer profiles with complete public details and private CNIC photos required before publishing, public profile pages, and listings with 4–12 photos.</li>
                 <li>Admin-only payment workflows guarded by the profile administrator flag. The first administrator flag must be set by a trusted operator.</li>
                 <li>A responsive branded landing page for the rental marketplace.</li>
                 <li>An installable web app manifest, phone icons, and mobile install guidance.</li>

@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(30);
+select extensions.plan(33);
 
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -17,6 +17,17 @@ update public.profiles set full_name = 'New Homeowner' where id = '90000000-0000
 update public.profiles set full_name = 'New Property Dealer' where id = '90000000-0000-0000-0000-000000000005';
 insert into public.dealers (profile_id, business_name, kind)
 values ('90000000-0000-0000-0000-000000000001', 'Legacy Lister Homes', 'owner');
+insert into public.listings (id, dealer_id, title, type, area_id, rent, status)
+select '90000000-0000-0000-0000-000000000010', '90000000-0000-0000-0000-000000000001',
+       'Legacy draft home', 'house', a.id, 45000, 'draft'
+from public.areas as a where a.slug = 'bosan-road';
+
+select extensions.throws_ok(
+  $$update public.listings set status = 'active' where id = '90000000-0000-0000-0000-000000000010'$$,
+  '23514',
+  'Complete your property profile before publishing. Add your full name, contact phone, public name, introduction, and private CNIC photo.',
+  'an existing lister cannot publish a home with an incomplete profile'
+);
 
 insert into storage.objects (bucket_id, name)
 values
@@ -113,6 +124,14 @@ delete from storage.objects where bucket_id = 'verification-docs' and name = '90
 select extensions.is((select count(*) from storage.objects where bucket_id = 'verification-docs' and name = '90000000-0000-0000-0000-000000000001/replacement-front.png'), 1::bigint, 'a lister cannot delete their currently registered CNIC image');
 
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000004', true);
+select extensions.lives_ok(
+  $$select public.review_dealer('90000000-0000-0000-0000-000000000001', true)$$,
+  'an admin can approve a legacy lister after they complete their CNIC record'
+);
+select extensions.lives_ok(
+  $$update public.listings set status = 'active', published_at = now() where id = '90000000-0000-0000-0000-000000000010'$$,
+  'a complete, approved lister profile can publish a home'
+);
 select extensions.lives_ok(
   $$select public.review_dealer('90000000-0000-0000-0000-000000000002', false)$$,
   'an admin can suspend a homeowner account'

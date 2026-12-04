@@ -232,7 +232,10 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
       if (selectedLister.status === "approved") {
         const { error: publishError } = await supabase.rpc("publish_listing", { p_listing_id: listing.id });
         if (publishError) {
-          router.replace(`/dealer?notice=${encodeURIComponent("Your listing is saved as a draft: " + publishError.message)}`);
+          const notice = publishError.message.includes("Complete your property profile")
+            ? "Your home is saved as a private draft. Complete your profile and private CNIC photo, then publish it from My listings."
+            : "Your listing is saved as a draft: " + publishError.message;
+          router.replace(`/dealer?notice=${encodeURIComponent(notice)}`);
           router.refresh();
           return;
         }

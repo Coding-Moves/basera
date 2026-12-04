@@ -16,9 +16,11 @@ export function PublishDraftButton({ listingId }: { listingId: string }) {
     const { error: publishError } = await createClient().rpc("publish_listing", { p_listing_id: listingId });
     setBusy(false);
     if (publishError) {
-      const message = publishError.code === "23514"
-        ? `${publishError.message} Check the photo requirements and your package’s available listing slots.`
-        : databaseErrorMessage(publishError.code, publishError.message);
+      const message = publishError.message.includes("Complete your property profile")
+        ? `${publishError.message} Open Profile and complete the required details.`
+        : publishError.code === "23514"
+          ? `${publishError.message} Check the photo requirements and your package’s available listing slots.`
+          : databaseErrorMessage(publishError.code, publishError.message);
       setError(message);
       return;
     }
