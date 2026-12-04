@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { databaseErrorMessage, requestErrorMessage } from "@/lib/errors";
 
 type Slot = { id: string; starts_at: string; ends_at: string };
 
@@ -14,14 +15,30 @@ export function VisitBooker({ listingId, slots }: { listingId: string; slots: Sl
   const [busy, setBusy] = useState(false);
 
   async function book() {
+    if (busy) return;
     setBusy(true); setMessage("");
-    const supabase = createClient();
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) { router.push(`/login?next=${encodeURIComponent(`/p/${listingId}`)}`); setBusy(false); return; }
-    const { error } = await supabase.rpc("book_visit", { p_slot_id: slotId, p_listing_id: listingId, p_note: note.trim() || undefined });
-    setBusy(false);
-    if (error) return setMessage(error.message);
-    setMessage("Visit requested. You can track the response from your dashboard."); router.refresh();
+    try {
+      const supabase = createClient();
+      const { data, error: authError } = await supabase.auth.getUser();
+      if (authError) {
+        setMessage(requestErrorMessage());
+        return;
+      }
+      if (!data.user) {
+        router.push(`/login?next=${encodeURIComponent(`/p/${listingId}`)}`);
+        return;
+      }
+      const { error } = await supabase.rpc("book_visit", { p_slot_id: slotId, p_listing_id: listingId, p_note: note.trim() || undefined });
+      if (error) {
+        setMessage(databaseErrorMessage(error.code));
+        return;
+      }
+      setMessage("Visit requested. You can track the response from your dashboard."); router.refresh();
+    } catch {
+      setMessage(requestErrorMessage());
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!slots.length) return <p className="rounded-2xl bg-white p-4 text-sm leading-6 text-muted">No visit times are available right now. Ask the owner to contact you or check back later.</p>;
