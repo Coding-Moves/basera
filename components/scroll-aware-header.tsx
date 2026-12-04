@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export function ScrollAwareHeader({ children, overlayOnTop = false }: { children: ReactNode; overlayOnTop?: boolean }) {
+export function ScrollAwareHeader({ children, overlayOnTop = false, keepVisible = false }: { children: ReactNode; overlayOnTop?: boolean; keepVisible?: boolean }) {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(!overlayOnTop);
   const headerRef = useRef<HTMLElement>(null);
@@ -20,7 +20,7 @@ export function ScrollAwareHeader({ children, overlayOnTop = false }: { children
         const hasFocus = headerRef.current?.contains(document.activeElement);
 
         setScrolled(!overlayOnTop || currentY > 24);
-        if (currentY < 96 || menuOpen || hasFocus) setHidden(false);
+        if (keepVisible || currentY < 96 || menuOpen || hasFocus) setHidden(false);
         else if (delta > 8) setHidden(true);
         else if (delta < -8) setHidden(false);
 
@@ -33,7 +33,7 @@ export function ScrollAwareHeader({ children, overlayOnTop = false }: { children
       window.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [overlayOnTop]);
+  }, [keepVisible, overlayOnTop]);
 
   return <>
     <div aria-hidden="true" className={overlayOnTop ? "h-0" : "h-16"} />
