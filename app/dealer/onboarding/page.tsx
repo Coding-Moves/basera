@@ -9,8 +9,13 @@ import { createClient } from "@/lib/supabase/server";
 export default async function DealerOnboardingPage() {
   const user = await requireUser("/dealer/onboarding");
   const supabase = await createClient();
-  const { data: dealer } = await supabase.from("dealers").select("profile_id").eq("profile_id", user.id).maybeSingle();
-  if (dealer) redirect("/dealer");
+  const [{ data: dealer }, { data: verification }, { data: profile }] = await Promise.all([
+    supabase.from("dealers").select("profile_id, business_name, kind, status, about").eq("profile_id", user.id).maybeSingle(),
+    supabase.from("lister_verification_documents").select("dealer_id").eq("dealer_id", user.id).maybeSingle(),
+    supabase.from("profiles").select("phone").eq("id", user.id).maybeSingle(),
+  ]);
+  const needsVerification = Boolean(dealer && dealer.status === "pending" && !verification);
+  if (dealer && !needsVerification) redirect("/dealer");
 
   return <main className="min-h-screen text-ink">
     <SiteHeader />
@@ -30,7 +35,13 @@ export default async function DealerOnboardingPage() {
             <p className="flex items-center gap-2"><ShieldCheck aria-hidden="true" className="text-accent" size={16} /> Your listings stay private until review</p>
           </div>
         </section>
-        <DealerOnboardingForm />
+        <DealerOnboardingForm
+          initialAbout={dealer?.about ?? ""}
+          initialBusinessName={dealer?.business_name ?? ""}
+          initialKind={dealer?.kind ?? "owner"}
+          initialPhone={profile?.phone ?? ""}
+          needsVerification={needsVerification}
+        />
       </div>
     </div>
   </main>;

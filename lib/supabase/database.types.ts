@@ -73,6 +73,12 @@ export type Database = {
     Tables: {
       profiles: Table<Profile, "id">;
       dealers: Table<Dealer, "profile_id" | "business_name" | "kind">;
+      lister_verification_documents: Table<{
+        dealer_id: string;
+        storage_path: string;
+        created_at: string;
+        updated_at: string;
+      }, "dealer_id" | "storage_path">;
       dealer_members: Table<DealerMember, "dealer_id" | "profile_id" | "role">;
       packages: Table<{
         code: "starter" | "standard" | "pro" | "agency";
@@ -206,6 +212,20 @@ export type Database = {
       create_dealer_profile: {
         Args: { p_business_name: string; p_kind: string; p_about?: string | null };
         Returns: string;
+      };
+      create_lister_profile: {
+        Args: {
+          p_business_name: string;
+          p_kind: string;
+          p_phone: string;
+          p_verification_document_path: string;
+          p_about?: string | null;
+        };
+        Returns: string;
+      };
+      update_lister_verification: {
+        Args: { p_phone: string; p_verification_document_path: string };
+        Returns: undefined;
       };
       publish_listing: { Args: { p_listing_id: string }; Returns: undefined };
       mark_listing_rented: { Args: { p_listing_id: string }; Returns: undefined };
