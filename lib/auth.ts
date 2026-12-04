@@ -84,6 +84,6 @@ export async function requireLister() {
 export async function requireAdmin() {
   const user = await requireUser();
   const profile = await getProfile(user.id);
-  if (!profile?.is_admin) redirect("/");
+  if (!profile?.is_admin) redirect("/search");
   return { user, profile };
 }

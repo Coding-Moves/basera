@@ -131,6 +131,6 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
       <button className="w-full rounded-xl bg-brand px-4 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60" disabled={busy} type="submit">{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
     </form>
     <p className="mt-6 text-center text-sm text-muted">{mode === "signin" ? "New to Basera?" : "Already have an account?"}{" "}<button className="font-bold text-brand-dark underline decoration-brand/30 underline-offset-4 hover:decoration-brand" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); setMessage(""); setCanResend(false); }} type="button">{mode === "signin" ? "Create an account" : "Sign in"}</button></p>
-    <p className="mt-5 text-center text-xs text-muted"><Link className="underline underline-offset-2" href="/">Browse homes without an account</Link></p>
+    <p className="mt-5 text-center text-xs text-muted"><Link className="underline underline-offset-2" href="/search">Browse homes without an account</Link></p>
   </section>;
 }
