@@ -45,7 +45,7 @@ values ('53000000-0000-0000-0000-000000000001', 30.198, 71.468, now());
 insert into public.visit_slots (id, dealer_id, starts_at, ends_at)
 values ('54000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001', now() + interval '2 days', now() + interval '2 days 30 minutes');
 
-insert into public.storage.objects (bucket_id, name)
+insert into storage.objects (bucket_id, name)
 values
   ('receipts', '51000000-0000-0000-0000-000000000001/payment-receipt.pdf'),
   ('verification-docs', '51000000-0000-0000-0000-000000000001/cnic-front.png');
