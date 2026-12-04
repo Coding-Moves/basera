@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { databaseErrorMessage } from "@/lib/errors";
+import { publishListingErrorMessage, requestErrorMessage } from "@/lib/errors";
 
 export function PublishDraftButton({ listingId }: { listingId: string }) {
   const router = useRouter();
@@ -11,18 +11,21 @@ export function PublishDraftButton({ listingId }: { listingId: string }) {
   const [error, setError] = useState("");
 
   async function publish() {
+    if (busy) return;
     setBusy(true);
     setError("");
-    const { error: publishError } = await createClient().rpc("publish_listing", { p_listing_id: listingId });
-    setBusy(false);
-    if (publishError) {
-      const message = publishError.code === "23514"
-        ? `${publishError.message} Check the photo requirements and your package’s available listing slots.`
-        : databaseErrorMessage(publishError.code, publishError.message);
-      setError(message);
-      return;
+    try {
+      const { error: publishError } = await createClient().rpc("publish_listing", { p_listing_id: listingId });
+      if (publishError) {
+        setError(publishListingErrorMessage(publishError.code, publishError.message));
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError(requestErrorMessage());
+    } finally {
+      setBusy(false);
     }
-    router.refresh();
   }
 
   return <div className="mt-4">

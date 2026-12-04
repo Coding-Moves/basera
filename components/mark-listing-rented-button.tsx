@@ -4,6 +4,7 @@ import { CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { databaseErrorMessage, requestErrorMessage } from "@/lib/errors";
 
 export function MarkListingRentedButton({ listingId, title }: { listingId: string; title: string }) {
   const router = useRouter();
@@ -23,14 +24,19 @@ export function MarkListingRentedButton({ listingId, title }: { listingId: strin
     if (busy) return;
     setBusy(true);
     setError("");
-    const { error: updateError } = await createClient().rpc("mark_listing_rented", { p_listing_id: listingId });
-    setBusy(false);
-    if (updateError) {
-      setError(updateError.message || "We could not update this listing.");
-      return;
+    try {
+      const { error: updateError } = await createClient().rpc("mark_listing_rented", { p_listing_id: listingId });
+      if (updateError) {
+        setError(databaseErrorMessage(updateError.code));
+        return;
+      }
+      setOpen(false);
+      router.refresh();
+    } catch {
+      setError(requestErrorMessage());
+    } finally {
+      setBusy(false);
     }
-    setOpen(false);
-    router.refresh();
   }
 
   return <>

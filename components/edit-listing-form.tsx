@@ -11,6 +11,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { amenityOptions, furnishingOptions, type AmenityFilter } from "@/lib/listing-filters";
 import { compressPropertyPhoto } from "@/lib/image-compression";
 import { MAX_LISTING_AMOUNT } from "@/lib/listing-constants";
+import { databaseErrorMessage } from "@/lib/errors";
 
 type ListingType = Database["public"]["Enums"]["property_type"];
 type Furnishing = Database["public"]["Enums"]["furnishing"];
@@ -149,7 +150,7 @@ export function EditListingForm({ listing, addressLine, areas, photos, dealerId 
           const path = `${dealerId}/${listing.id}/edit-${crypto.randomUUID()}.jpg`;
           uploadedPaths.push(path);
           const { error: uploadError } = await supabase.storage.from("listing-photos").upload(path, compressed, { contentType: "image/jpeg", upsert: false });
-          if (uploadError) throw new Error(uploadError.message);
+          if (uploadError) throw new Error("We could not upload a photo. Check your connection and try again.");
           photoPayload.push({ path, lat: null, lng: null, captured_at: null });
           setProgress({ complete: uploadedPaths.length, total: newItems.length });
         } else if (item.path) {
@@ -178,7 +179,7 @@ export function EditListingForm({ listing, addressLine, areas, photos, dealerId 
         p_photos: photoPayload,
       });
       updateRpcPending = false;
-      if (updateError) throw new Error(updateError.message);
+      if (updateError) throw new Error(databaseErrorMessage(updateError.code));
       updateCommitted = true;
 
       const retainedPaths = new Set(photoPayload.map((photo) => photo.path));

@@ -6,7 +6,21 @@ const friendlyErrors: Record<string, string> = {
   "22023": "Please check the information and try again.",
 };
 
-export function databaseErrorMessage(code?: string | null, fallback?: string): string {
+export function databaseErrorMessage(code?: string | null): string {
   if (code && friendlyErrors[code]) return friendlyErrors[code];
-  return fallback ?? "Something went wrong. Please try again.";
+  return "Something went wrong. Please try again.";
+}
+
+export function requestErrorMessage(): string {
+  return "We couldn’t complete that request. Check your connection and try again.";
+}
+
+export function publishListingErrorMessage(code?: string | null, detail?: string | null): string {
+  if (code === "23514") {
+    const reason = detail?.toLowerCase() ?? "";
+    if (reason.includes("photo")) return "Add between 4 and 12 photos before publishing this home.";
+    if (reason.includes("listing slots")) return "Your plan has no listing slots left. Mark a rented home as rented to free a slot.";
+    return "This home needs 4–12 photos and an available listing slot before it can be published.";
+  }
+  return databaseErrorMessage(code);
 }
