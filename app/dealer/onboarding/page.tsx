@@ -11,10 +11,14 @@ export default async function DealerOnboardingPage() {
   const supabase = await createClient();
   const [{ data: dealer }, { data: verification }, { data: profile }] = await Promise.all([
     supabase.from("dealers").select("profile_id, business_name, kind, status, about").eq("profile_id", user.id).maybeSingle(),
-    supabase.from("lister_verification_documents").select("dealer_id").eq("dealer_id", user.id).maybeSingle(),
+    supabase.from("lister_verification_documents").select("storage_path").eq("dealer_id", user.id).maybeSingle(),
     supabase.from("profiles").select("phone").eq("id", user.id).maybeSingle(),
   ]);
-  const needsVerification = Boolean(dealer && dealer.status === "pending" && !verification);
+  const verificationFile = verification?.storage_path
+    ? await supabase.storage.from("verification-docs").createSignedUrl(verification.storage_path, 60)
+    : null;
+  const hasVerificationFile = Boolean(verificationFile?.data?.signedUrl && !verificationFile.error);
+  const needsVerification = Boolean(dealer && dealer.status === "pending" && !hasVerificationFile);
   if (dealer && !needsVerification) redirect("/dealer");
 
   return <main className="min-h-screen text-ink">
