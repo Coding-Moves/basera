@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(11);
+select extensions.plan(15);
 
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -15,7 +15,7 @@ values ('51000000-0000-0000-0000-000000000001', 'Security Test Homes', 'dealer',
 insert into public.subscriptions (dealer_id, package_code, status, period_start, period_end)
 values ('51000000-0000-0000-0000-000000000001', 'starter', 'active', date_trunc('second', now()), now() + interval '1 month');
 insert into public.dealer_usage (dealer_id, period_start, listings_used)
-values ('51000000-0000-0000-0000-000000000001', date_trunc('second', now()), 1);
+values ('51000000-0000-0000-0000-000000000001', date_trunc('second', now()), 4);
 
 insert into public.listings (id, dealer_id, title, type, area_id, rent, status, published_at)
 select '52000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001',
@@ -27,7 +27,11 @@ select '52000000-0000-0000-0000-000000000002', '51000000-0000-0000-0000-00000000
 from public.areas as a where a.slug = 'bosan-road';
 insert into public.listings (id, dealer_id, title, type, area_id, rent, status)
 select '52000000-0000-0000-0000-000000000003', '51000000-0000-0000-0000-000000000001',
-       'Second listing over package limit', 'house', a.id, 50000, 'draft'
+       'Fifth Starter listing', 'house', a.id, 50000, 'draft'
+from public.areas as a where a.slug = 'bosan-road';
+insert into public.listings (id, dealer_id, title, type, area_id, rent, status)
+select '52000000-0000-0000-0000-000000000004', '51000000-0000-0000-0000-000000000001',
+       'Sixth Starter listing', 'house', a.id, 52000, 'draft'
 from public.areas as a where a.slug = 'bosan-road';
 
 insert into public.listing_private_details (listing_id, address_line, lat, lng)
@@ -38,7 +42,11 @@ values
   ('53000000-0000-0000-0000-000000000002', '52000000-0000-0000-0000-000000000003', '51000000-0000-0000-0000-000000000001/52000000-0000-0000-0000-000000000003/photo-1.webp', 0),
   ('53000000-0000-0000-0000-000000000003', '52000000-0000-0000-0000-000000000003', '51000000-0000-0000-0000-000000000003/photo-2.webp', 1),
   ('53000000-0000-0000-0000-000000000004', '52000000-0000-0000-0000-000000000003', '51000000-0000-0000-0000-000000000004/photo-3.webp', 2),
-  ('53000000-0000-0000-0000-000000000005', '52000000-0000-0000-0000-000000000003', '51000000-0000-0000-0000-000000000005/photo-4.webp', 3);
+  ('53000000-0000-0000-0000-000000000005', '52000000-0000-0000-0000-000000000003', '51000000-0000-0000-0000-000000000005/photo-4.webp', 3),
+  ('53000000-0000-0000-0000-000000000006', '52000000-0000-0000-0000-000000000004', '51000000-0000-0000-0000-000000000006/photo-1.webp', 0),
+  ('53000000-0000-0000-0000-000000000007', '52000000-0000-0000-0000-000000000004', '51000000-0000-0000-0000-000000000007/photo-2.webp', 1),
+  ('53000000-0000-0000-0000-000000000008', '52000000-0000-0000-0000-000000000004', '51000000-0000-0000-0000-000000000008/photo-3.webp', 2),
+  ('53000000-0000-0000-0000-000000000009', '52000000-0000-0000-0000-000000000004', '51000000-0000-0000-0000-000000000009/photo-4.webp', 3);
 insert into public.listing_photo_capture_metadata (photo_id, lat, lng, captured_at)
 values ('53000000-0000-0000-0000-000000000001', 30.198, 71.468, now());
 
@@ -88,6 +96,11 @@ select extensions.is(
   0::bigint,
   'renters cannot read private photo GPS metadata'
 );
+select extensions.is(
+  (select listings_limit from public.packages where code = 'starter'),
+  5,
+  'the free Starter package allows five active listings'
+);
 select extensions.lives_ok(
   $$select public.book_visit('54000000-0000-0000-0000-000000000001', '52000000-0000-0000-0000-000000000002', null)$$,
   'the first renter can book an available viewing slot'
@@ -112,11 +125,25 @@ select extensions.throws_ok(
 );
 
 select set_config('request.jwt.claim.sub', '51000000-0000-0000-0000-000000000001', true);
-select extensions.throws_ok(
+select extensions.lives_ok(
   $$select public.publish_listing('52000000-0000-0000-0000-000000000003')$$,
+  'a dealer can publish the fifth listing on the free plan'
+);
+select extensions.is(
+  (select status from public.listings where id = '52000000-0000-0000-0000-000000000003'),
+  'active'::public.listing_status,
+  'the fifth listing becomes active'
+);
+select extensions.is(
+  (select listings_used from public.dealer_usage where dealer_id = '51000000-0000-0000-0000-000000000001'),
+  5,
+  'publishing the fifth listing uses the fifth Starter slot'
+);
+select extensions.throws_ok(
+  $$select public.publish_listing('52000000-0000-0000-0000-000000000004')$$,
   '23514',
   'The active package has no listing slots left.',
-  'a dealer cannot publish beyond the active package listing limit'
+  'a dealer cannot publish a sixth listing on the free plan'
 );
 
 reset role;
