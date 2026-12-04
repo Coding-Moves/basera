@@ -10,7 +10,7 @@ values
   ('51000000-0000-0000-0000-000000000003', 'security-renter-b@example.test', 'authenticated', 'authenticated', '', now(), '{"provider":"email","providers":["email"]}', '{}');
 
 insert into public.dealers (profile_id, business_name, kind, status)
-values ('51000000-0000-0000-0000-000000000001', 'Security Test Homes', 'owner', 'approved');
+values ('51000000-0000-0000-0000-000000000001', 'Security Test Homes', 'dealer', 'approved');
 
 insert into public.subscriptions (dealer_id, package_code, status, period_start, period_end)
 values ('51000000-0000-0000-0000-000000000001', 'starter', 'active', date_trunc('second', now()), now() + interval '1 month');
@@ -54,11 +54,6 @@ set local role anon;
 select set_config('request.jwt.claim.role', 'anon', true);
 select set_config('request.jwt.claim.sub', '', true);
 select extensions.is(
-  (select count(*) from public.listings where id = '52000000-0000-0000-0000-000000000001'),
-  0::bigint,
-  'anonymous visitors cannot read draft listings'
-);
-select extensions.is(
   (select count(*) from public.listings where id = '52000000-0000-0000-0000-000000000002'),
   1::bigint,
   'anonymous visitors can still read published listings'
@@ -78,6 +73,11 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.role', 'authenticated', true);
 select set_config('request.jwt.claim.sub', '51000000-0000-0000-0000-000000000002', true);
+select extensions.is(
+  (select count(*) from public.listings where id = '52000000-0000-0000-0000-000000000001'),
+  0::bigint,
+  'a signed-in renter cannot read a draft listing'
+);
 select extensions.is(
   (select count(*) from public.listing_private_details where listing_id = '52000000-0000-0000-0000-000000000002'),
   0::bigint,
@@ -116,7 +116,7 @@ select extensions.throws_ok(
   $$select public.publish_listing('52000000-0000-0000-0000-000000000003')$$,
   '23514',
   'The active package has no listing slots left.',
-  'an owner cannot publish beyond the active package listing limit'
+  'a dealer cannot publish beyond the active package listing limit'
 );
 
 reset role;
