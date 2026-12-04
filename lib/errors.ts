@@ -6,7 +6,10 @@ const friendlyErrors: Record<string, string> = {
   "22023": "Please check the information and try again.",
 };
 
-export function databaseErrorMessage(code?: string | null): string {
+// Accept the legacy fallback argument for compatibility, but ignore it so raw
+// backend messages never reach the UI.
+export function databaseErrorMessage(code?: string | null, _fallback?: string | null): string {
+  void _fallback;
   if (code && friendlyErrors[code]) return friendlyErrors[code];
   return "Something went wrong. Please try again.";
 }
