@@ -82,7 +82,7 @@ export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean 
         {isAdmin ? <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/admin">Admin</Link> : null}
         <SignOutButton />
       </> : <Link className="navbar-signin rounded-xl border border-current/25 px-4 py-2.5 text-sm font-bold transition hover:bg-white/15" href="/login">Sign in</Link>}
-      <Link className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:-translate-y-0.5 hover:brightness-95" href="/dealer/onboarding">List my property</Link>
+      {!hasLister ? <Link className="rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:-translate-y-0.5 hover:brightness-95" href="/dealer/onboarding">List my property</Link> : null}
     </div>
     <MobileMenu isAdmin={isAdmin} isSignedIn={Boolean(user)} hasLister={hasLister} sections={mobileSections} />
   </ScrollAwareHeader>;
