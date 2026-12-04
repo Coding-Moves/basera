@@ -8,7 +8,7 @@ export function PackagesTeaser() {
     <div className="site-content">
       <div className="mx-auto max-w-2xl text-center">
         <ScrollReveal>
-          <p className="eyebrow">For listers</p>
+          <p className="eyebrow">For homeowners</p>
           <h2 className="section-heading mt-3" id="packages-heading">A plan for every portfolio.</h2>
           <p className="section-copy mt-4">Review the current Basera package options before you decide how to list.</p>
         </ScrollReveal>

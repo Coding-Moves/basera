@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Clock3, ImagePlus, X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -335,12 +335,11 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-muted">{preview.type} · {preview.area}</p><h3 className="mt-1 text-lg font-bold text-ink">{preview.title || "Your home listing"}</h3></div><p className="text-lg font-extrabold text-brand-dark">PKR {Number(preview.rent || 0).toLocaleString("en-PK")}<span className="text-sm font-semibold text-muted"> / month</span></p></div>
           <div className="flex flex-wrap gap-2 text-sm text-muted"><span className="rounded-lg bg-white px-3 py-2">Advance PKR {Number(preview.advance || 0).toLocaleString("en-PK")}</span><span className="rounded-lg bg-white px-3 py-2">{preview.beds} bedrooms</span><span className="rounded-lg bg-white px-3 py-2">{preview.baths} bathrooms</span>{preview.size ? <span className="rounded-lg bg-white px-3 py-2">{preview.size}</span> : null}</div>
           {preview.amenities.length ? <div className="flex flex-wrap gap-2">{preview.amenities.map((amenity) => <span className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted" key={amenity}>{amenity}</span>)}</div> : null}
-          <p className="text-sm leading-6 text-muted">Your exact street address stays private. {listers.find((lister) => lister.profile_id === listerId)?.status === "approved" ? "Saving will publish this home to renter search." : "Saving will keep this home private as a draft while your profile is reviewed."}</p>
+          <p className="text-sm leading-6 text-muted">Your exact street address stays private. {listers.find((lister) => lister.profile_id === listerId)?.status === "approved" ? "Saving will publish this home to renter search." : "This profile cannot publish right now, so saving will keep this home private as a draft."}</p>
         </div>
       </div> : null}
     </section>
 
-    {step === 2 && listers.find((lister) => lister.profile_id === listerId)?.status !== "approved" ? <p className="flex items-start gap-3 rounded-2xl border border-brand/10 bg-brand-light p-4 text-sm leading-6 text-brand-dark"><Clock3 aria-hidden="true" className="mt-0.5 shrink-0" size={17} />Your profile is under review, but you can still save this home now. It stays private; after approval, publish it from My rental homes.</p> : null}
     {uploadProgress ? <div aria-live="polite" className="rounded-xl bg-brand-light p-3 text-sm font-semibold text-brand-dark" role="status">Uploading photo {Math.min(uploadProgress.complete + 1, uploadProgress.total)} of {uploadProgress.total} to Basera storage…</div> : null}
     {error ? <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm leading-6 text-danger" role="alert">{error}</p> : null}
     <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">

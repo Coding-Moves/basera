@@ -93,9 +93,10 @@ export default function DocsPage() {
           <section className="mt-14" id="product">
             <h2 className="text-2xl font-extrabold tracking-[-0.035em] sm:text-3xl">Product direction</h2>
             <p className="mt-4 leading-7 text-muted">
-              Basera helps people discover rental homes and connect with the people who manage
-              them. One account can browse, save homes, request visits, and optionally create a
-              lister profile. The first launch area is Multan.
+              Basera helps people discover rental homes and connect with homeowners. One account
+              can browse, save homes, request visits, and optionally create an owner profile. This
+              version serves home seekers and homeowners; team accounts are planned for later. The
+              first launch area is Multan.
             </p>
             <div className="mt-6 grid gap-4 md:grid-cols-3">
               <div className="rounded-2xl border border-line bg-white/75 p-5">
@@ -106,20 +107,17 @@ export default function DocsPage() {
                 </p>
               </div>
               <div className="rounded-2xl border border-line bg-white/75 p-5">
-                <h3 className="font-bold">Owners, dealers, and agencies</h3>
+                <h3 className="font-bold">Homeowners</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  Browse with the same account, then create one optional lister profile with a
-                  contact phone and front-side CNIC photo stored in private storage. Add private
-                  drafts, schedule viewing times, and manage requests. Agencies can add team
-                  members within their package seats. Publishing requires profile review.
-                  The database enforces agency membership and seat limits; member invitation and
-                  removal screens are not included in this version.
+                  Homeowners use the same account as home seekers and create one optional owner
+                  profile with a contact phone. Add a home, publish it when its details and photos
+                  are ready, schedule viewing times, and manage renter requests.
                 </p>
               </div>
               <div className="rounded-2xl border border-line bg-white/75 p-5">
                 <h3 className="font-bold">Administrators</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  Review lister profiles, listings, reports, and manual payment receipts through
+                  Manage platform reports and manual payment receipts through
                   controlled administrator workflows.
                 </p>
               </div>
@@ -157,8 +155,8 @@ export default function DocsPage() {
               <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
                 <li>Supabase email/password sign-in with one account and no forced role picker; browsing is the default.</li>
                 <li>Public Multan home search, detail pages, saves, call requests, reports, and visit bookings for signed-in members, with self-listing actions blocked.</li>
-                <li>Optional owner, dealer, or agency lister profiles; private CNIC verification images; private draft listings with 4–12 photos; and agency membership enforced against package seats.</li>
-                <li>Admin-only lister and payment workflows guarded by the profile administrator flag. The first administrator flag must be set by a trusted operator.</li>
+                <li>Optional homeowner profiles; direct publishing without staff review; and private draft listings with 4–12 photos.</li>
+                <li>Admin-only payment workflows guarded by the profile administrator flag. The first administrator flag must be set by a trusted operator.</li>
                 <li>A responsive branded landing page for the rental marketplace.</li>
                 <li>An installable web app manifest, phone icons, and mobile install guidance.</li>
                 <li>A short branded opening animation with reduced-motion support.</li>
@@ -167,10 +165,9 @@ export default function DocsPage() {
               </ul>
             </div>
             <p className="mt-4 leading-7 text-muted">
-              Listing plans and payments are not purchasable in the app. New lister profiles need
-              administrator approval before homes can be published. The starter package allows
-              one active listing; team seats follow the active package. Apply the new private
-              verification-document migration before using CNIC onboarding on the hosted project.
+              Listing plans and payments are not purchasable in the app. New lister profiles can
+              publish homes once their listing details and photos are complete. The starter package
+              allows one active listing. Team listings and seats are planned for a later version.
             </p>
           </section>
 

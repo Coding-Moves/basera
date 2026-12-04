@@ -6,8 +6,8 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses N
 
 - People create accounts with email and password and confirm their email. There is no forced role picker: new accounts go to rental search; listers and admins go to their workspace after sign-in.
 - Renters browse active homes, save listings, send a call request with a phone number they explicitly share, report a listing, book available viewing times and track visit requests.
-- Owners, dealers and agencies can create one lister profile with a contact phone, introduction and front-side CNIC image. The ID image is held in a private bucket; admin approval is required before a lister can publish. Listers can add private drafts with 4–12 photos, create viewing slots and see incoming requests.
-- Admins can review private verification images and approve or suspend lister profiles. The first admin must be bootstrapped by a trusted operator in Supabase.
+- Homeowners can create one owner profile with a contact phone and introduction. Owners can publish without staff review; add homes with 4–12 photos, create viewing slots and manage incoming requests.
+- Admins can manage payment workflows and suspend profiles when needed. The first admin must be bootstrapped by a trusted operator in Supabase.
 - The UI subscribes to listing, enquiry, visit and visit-slot changes. Realtime subscriptions and contact visibility are controlled by the hosted database migrations and row-level security.
 
 Package payments and plan selection are not yet built. The seeded Starter package currently allows one active listing. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
@@ -69,7 +69,7 @@ The seed contains only four packages and eight Multan areas. It does not invent 
 
 ## Hosted services
 
-The hosted Supabase project is already created and seeded. At the last check it contained four package rows and eight Multan areas, with row-level security enabled on the core tables. This PR adds a private identity-document bucket and onboarding flow; apply its new migration before using that flow against the hosted database.
+The hosted Supabase project is already created and seeded. At the last check it contained four package rows and eight Multan areas, with row-level security enabled on the core tables. The current lister onboarding does not require identity documents or staff approval. The private verification bucket and records from earlier versions remain private and are not part of the current signup flow.
 
 The Supabase project uses email confirmation and a branded signup email. Custom SMTP is configured with a Gmail sender in the Supabase dashboard; its app password is stored only there. Supabase displayed a warning that a personal mail provider may have weaker deliverability. Check the Auth logs and test confirmation with a mailbox you control before public signup.
 

@@ -38,22 +38,22 @@ const areaGroups: MegaMenuGroup[] = [
 const listerGroups: MegaMenuGroup[] = [
   { title: "Get started", entries: [
     { title: "List a property", description: "Create a home listing with photos", href: "/dealer/onboarding", icon: "post" },
-    { title: "Packages and pricing", description: "See the current proposal for listers", href: "/#packages", icon: "package" },
-    { title: "How profile review works", description: "Listings go public after account review", href: "/docs", icon: "verified" },
+    { title: "Packages and pricing", description: "See the current proposal for homeowners", href: "/#packages", icon: "package" },
+    { title: "Publishing your home", description: "Choose when a complete listing appears in search", href: "/docs", icon: "post" },
   ] },
   { title: "Manage your homes", entries: [
     { title: "My listings", description: "Manage drafts, listings, visits and requests", href: "/dealer", icon: "owner" },
     { title: "Sign in to Basera", description: "Use one account to find or list homes", href: "/login", icon: "shield" },
   ] },
   { title: "Need a hand?", entries: [
-    { title: "Basera guide", description: "Learn how listing and review work", href: "/docs", icon: "visit" },
+    { title: "Basera guide", description: "Learn how to list and manage a rental home", href: "/docs", icon: "visit" },
   ] },
 ];
 
 const mobileSections: MobileMenuSection[] = [
   { label: "Rent", groups: rentalGroups },
   { label: "Areas", groups: areaGroups },
-  { label: "For listers", groups: listerGroups },
+  { label: "For owners", groups: listerGroups },
 ];
 
 export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean }) {
@@ -71,7 +71,7 @@ export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean 
     <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
       <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/search">Find a home</Link>
       <MegaMenu groups={areaGroups} label="Areas" />
-      <MegaMenu groups={listerGroups} label="For listers" />
+      <MegaMenu groups={listerGroups} label="For owners" />
       <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/docs">About</Link>
     </nav>
     <div className="ml-auto hidden items-center gap-2 lg:flex">
