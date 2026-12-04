@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(5);
+select extensions.plan(6);
 
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -40,6 +40,10 @@ select extensions.is(
   (select count(*) from public.visit_slots where id in ('63000000-0000-0000-0000-000000000001', '63000000-0000-0000-0000-000000000002')),
   2::bigint,
   'public visitors can see open and taken future times without reading visit records'
+);
+select extensions.ok(
+  not has_table_privilege('anon', 'public.visits', 'select'),
+  'anonymous visitors cannot read private visit details'
 );
 
 reset role;
