@@ -214,7 +214,7 @@ export type Database = {
           p_business_name: string;
           p_kind: string;
           p_phone: string;
-          p_verification_document_path?: string | null;
+          p_verification_document_path: string;
           p_about?: string | null;
         };
         Returns: string;
@@ -230,6 +230,10 @@ export type Database = {
       };
       update_lister_verification: {
         Args: { p_phone: string; p_verification_document_path: string };
+        Returns: undefined;
+      };
+      save_my_lister_verification_document: {
+        Args: { p_verification_document_path: string };
         Returns: undefined;
       };
       publish_listing: { Args: { p_listing_id: string }; Returns: undefined };
