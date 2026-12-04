@@ -75,7 +75,7 @@ The Supabase project uses email confirmation and a branded signup email. Custom 
 
 Supabase Auth’s Site URL is `https://basera-rho.vercel.app`; callback allowlist entries cover that production URL, Vercel previews and localhost. A custom Basera website domain is not configured yet. See [`docs/supabase-auth-setup.md`](docs/supabase-auth-setup.md) for the current values and the later domain update.
 
-The app uses the public Supabase URL and anon key for normal requests. Its server-side listing view counter also needs `SUPABASE_SERVICE_ROLE_KEY` in Vercel’s encrypted server environment; never expose it through a `NEXT_PUBLIC_` variable or browser code. Confirm Vercel Preview settings before treating a Preview deployment as fully connected. The latest Supabase Advisor check shows leaked-password protection disabled and multiple-permissive-policy warnings; database SSL enforcement also needs a dashboard check.
+The app uses the public Supabase URL and anon key for normal requests. Its server-side listing view counter also needs `SUPABASE_SERVICE_ROLE_KEY` in Vercel’s encrypted server environment; never expose it through a `NEXT_PUBLIC_` variable or browser code. Confirm Vercel Preview and Production settings before treating deployment as fully connected. The hosted Supabase project currently has database SSL enforcement enabled and is in Tokyo (`ap-northeast-1`); moving it to Mumbai or Singapore requires a new project and a coordinated migration. The latest Security Advisor check showed remaining warnings, including leaked-password protection being unavailable on the Free plan and multiple-permissive-policy advisories. Review those findings before claiming a warning-free setup.
 
 ## Access design
 
