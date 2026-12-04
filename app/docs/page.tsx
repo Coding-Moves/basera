@@ -131,7 +131,7 @@ export default function DocsPage() {
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {[
-                  { name: "Starter", price: "Free", listings: "1 listing", boosts: "No boosts" },
+                  { name: "Starter", price: "Free", listings: "5 active listings", boosts: "No boosts" },
                   { name: "Standard", price: "Rs 2,500", listings: "5 listings", boosts: "1 boost" },
                   { name: "Pro", price: "Rs 6,000", listings: "20 listings", boosts: "5 boosts" },
                 ].map((plan) => (
@@ -166,7 +166,7 @@ export default function DocsPage() {
             <p className="mt-4 leading-7 text-muted">
               Listing plans and payments are not purchasable in the app. New lister profiles can
               publish homes once their listing details and photos are complete. The starter package
-              allows one active listing. Team listings and seats are planned for a later version.
+              allows up to five active listings. Team listings and seats are planned for a later version.
             </p>
           </section>
 
