@@ -32,6 +32,6 @@ export function PublishDraftButton({ listingId }: { listingId: string }) {
     <button className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60" disabled={busy} onClick={publish} type="button">
       {busy ? "Publishing…" : "Publish this home"}
     </button>
-    {error ? <p aria-live="polite" className="mt-2 text-sm leading-6 text-danger">{error}</p> : null}
+    {error ? <p className="mt-2 text-sm leading-6 text-danger" role="alert">{error}</p> : null}
   </div>;
 }
