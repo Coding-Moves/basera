@@ -63,7 +63,7 @@ export function PackagesTeaser() {
                   }`}
                   href={isFree ? "/dealer/onboarding" : `/pricing/payment?plan=${plan.code}`}
                 >
-                  {isFree ? "List a home" : "View plan status"} <ArrowRight aria-hidden="true" size={16} />
+                  {isFree ? "List a home" : "View payment status"} <ArrowRight aria-hidden="true" size={16} />
                 </Link>
               </article>
             </ScrollReveal>
