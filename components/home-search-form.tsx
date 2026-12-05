@@ -147,8 +147,6 @@ function AreaPicker({ areas, className = "", onChange, value }: { areas: Area[];
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
-  const [dropUp, setDropUp] = useState(false);
-  const [listMaxHeight, setListMaxHeight] = useState(224);
   const items = [{ name: "All Multan", slug: "" }, ...areas];
   const filtered = items.filter((item) => item.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   const selectedIndex = items.findIndex((item) => item.slug === value);
@@ -203,13 +201,7 @@ function AreaPicker({ areas, className = "", onChange, value }: { areas: Area[];
       if (open) close();
       else {
         const rect = trigger.current?.getBoundingClientRect();
-        if (rect) {
-          const below = window.innerHeight - rect.bottom;
-          const above = rect.top;
-          const opensAbove = below < 220 && above > below;
-          setDropUp(opensAbove);
-          setListMaxHeight(Math.max(72, Math.min(224, (opensAbove ? above : below) - 112)));
-        }
+        if (rect && window.innerHeight - rect.bottom < 248) trigger.current?.scrollIntoView({ block: "center", behavior: "auto" });
         setActiveIndex(Math.max(selectedIndex, 0));
         setOpen(true);
       }
@@ -220,7 +212,7 @@ function AreaPicker({ areas, className = "", onChange, value }: { areas: Area[];
       </span>
       <ChevronDown aria-hidden="true" className={`shrink-0 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`} size={18} />
     </button>
-    {open ? <div aria-label="Choose a Multan neighborhood" className={`absolute inset-x-0 z-40 overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-[0_18px_50px_rgba(23,43,53,0.2)] ${dropUp ? "bottom-full mb-2" : "top-full mt-2"}`} role="dialog">
+    {open ? <div aria-label="Choose a Multan neighborhood" className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-[0_18px_50px_rgba(23,43,53,0.2)]" role="dialog">
       <div className="relative">
         <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={17} />
         <input aria-label="Search neighborhoods" autoComplete="off" className="form-input !mt-0 pl-10" onChange={(event) => { setSearch(event.target.value); setActiveIndex(0); }} onKeyDown={(event) => {
@@ -233,7 +225,7 @@ function AreaPicker({ areas, className = "", onChange, value }: { areas: Area[];
           }
         }} placeholder="Search areas in Multan" ref={searchInput} role="searchbox" type="search" value={search} />
       </div>
-      <div aria-label="Neighborhoods" className="filter-option-list mt-2 max-h-56 overflow-y-auto" id={listId} onWheel={containWheel} role="listbox" style={{ maxHeight: listMaxHeight }}>
+      <div aria-label="Neighborhoods" className="filter-option-list mt-2 max-h-56 overflow-y-auto" id={listId} onWheel={containWheel} role="listbox">
         {filtered.length ? filtered.map((item, index) => <button aria-selected={item.slug === value} className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 ${item.slug === value ? "bg-brand-light font-bold text-brand-dark" : "text-ink hover:bg-page"}`} key={item.slug || "all-multan"} onClick={() => select(item)} onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(item); }
           if (event.key === "ArrowDown") { event.preventDefault(); const next = Math.min(index + 1, filtered.length - 1); setActiveIndex(next); optionRefs.current[next]?.focus(); }
