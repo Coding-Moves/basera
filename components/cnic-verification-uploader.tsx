@@ -229,17 +229,20 @@ export function CnicVerificationUploader({
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) throw new Error("Your session has expired. Sign in again and retry.");
-      const paths = await Promise.all(files.map(async (file) => {
+      const uploadResults = await Promise.allSettled(files.map(async (file) => {
         const path = makeCnicStoragePath(user.id, file);
+        uploadedPaths.push(path);
         const { error: uploadError } = await supabase.storage.from("verification-docs").upload(path, file, {
           cacheControl: "0",
           contentType: file.type,
           upsert: false,
         });
         if (uploadError) throw new Error("We could not upload the CNIC file. Check its format and try again.");
-        uploadedPaths.push(path);
         return path;
       }));
+      const failedUpload = uploadResults.find((result): result is PromiseRejectedResult => result.status === "rejected");
+      if (failedUpload) throw failedUpload.reason;
+      const paths = uploadResults.map((result) => (result as PromiseFulfilledResult<string>).value);
       setCompletedSteps(new Set(["uploading"]));
 
       const payload = mode === "images"
