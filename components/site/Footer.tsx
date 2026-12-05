@@ -6,7 +6,7 @@ const columns = [
   { title: "Rent", links: [{ label: "Find a home", href: "/search" }, { label: "Houses", href: "/search?category=homes" }, { label: "Rooms", href: "/search?category=rooms" }, { label: "Hostels", href: "/search?category=hostels" }] },
   { title: "Areas", links: landingAreas.map((area) => ({ label: area.name, href: `/search?area=${area.slug}` })) },
   { title: "Homeowners", links: [{ label: "List a property", href: "/dealer/onboarding" }, { label: "Packages and pricing", href: "/pricing" }, { label: "Sign in", href: "/login" }, { label: "My listings", href: "/dealer" }] },
-  { title: "Company", links: [{ label: "How Basera works", href: "/#how-it-works" }, { label: "Create an account", href: "/login" }] },
+  { title: "Company", links: [{ label: "How Basera works", href: "/#how-it-works" }, { label: "Privacy policy", href: "/privacy" }, { label: "Create an account", href: "/login" }] },
 ];
 
 export function Footer() {

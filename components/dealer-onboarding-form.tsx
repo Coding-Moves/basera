@@ -1,26 +1,27 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BriefcaseBusiness, House, ShieldCheck } from "lucide-react";
-import { getCnicFileError, makeCnicStoragePath } from "@/lib/cnic-document";
+import { BriefcaseBusiness, House } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { CnicVerificationUploader } from "@/components/cnic-verification-uploader";
+import type { CnicVerificationResult } from "@/lib/kyc/types";
 
 type ListerKind = "owner" | "dealer";
 
-export function DealerOnboardingForm({ initialFullName = "", initialPhone = "" }: {
+export function DealerOnboardingForm({ initialFullName = "", initialPhone = "", initialVerification = null }: {
   initialFullName?: string;
   initialPhone?: string;
+  initialVerification?: CnicVerificationResult | null;
 }) {
   const router = useRouter();
-  const fileInput = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<ListerKind>("owner");
   const [fullName, setFullName] = useState(initialFullName);
   const [profileName, setProfileName] = useState("");
   const [phone, setPhone] = useState(initialPhone);
   const [about, setAbout] = useState("");
-  const [cnicFile, setCnicFile] = useState<File | null>(null);
+  const [verifiedCnic, setVerifiedCnic] = useState<CnicVerificationResult | null>(initialVerification);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -48,36 +49,17 @@ export function DealerOnboardingForm({ initialFullName = "", initialPhone = "" }
       setError("Enter a valid phone number, including your country code if needed.");
       return;
     }
-    if (!cnicFile) {
-      setError("Upload a clear photo of your CNIC to complete this profile.");
-      fileInput.current?.focus();
-      return;
-    }
-    const fileError = getCnicFileError(cnicFile);
-    if (fileError) {
-      setError(fileError);
-      fileInput.current?.focus();
+    if (!verifiedCnic) {
+      setError("Complete the CNIC document checks before creating your property profile.");
       return;
     }
 
     setBusy(true);
     const supabase = createClient();
-    let uploadedPath: string | null = null;
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) {
         setError("Your session has expired. Sign in again and retry.");
-        return;
-      }
-
-      uploadedPath = makeCnicStoragePath(user.id, cnicFile);
-      const { error: uploadError } = await supabase.storage.from("verification-docs").upload(uploadedPath, cnicFile, {
-        cacheControl: "3600",
-        contentType: cnicFile.type,
-        upsert: false,
-      });
-      if (uploadError) {
-        setError("We could not upload the CNIC photo. Check the image and try again.");
         return;
       }
 
@@ -88,8 +70,6 @@ export function DealerOnboardingForm({ initialFullName = "", initialPhone = "" }
         p_about: null,
       });
       if (profileError) {
-        await supabase.storage.from("verification-docs").remove([uploadedPath]);
-        uploadedPath = null;
         setError("We could not save your name and phone. Please check them and retry.");
         return;
       }
@@ -98,23 +78,19 @@ export function DealerOnboardingForm({ initialFullName = "", initialPhone = "" }
         p_business_name: cleanProfileName,
         p_kind: kind,
         p_phone: normalizedPhone,
-        p_verification_document_path: uploadedPath,
+        p_verification_document_path: verifiedCnic.frontStoragePath,
         p_about: about.trim() || null,
       });
       if (createError) {
-        await supabase.storage.from("verification-docs").remove([uploadedPath]);
-        uploadedPath = null;
         setError(createError.message.includes("already has a lister profile")
           ? "This account already has a property profile. Open My listings to manage it."
           : "We could not finish your profile. Check the details and try again.");
         return;
       }
 
-      uploadedPath = null;
       router.replace("/dealer");
       router.refresh();
     } catch {
-      if (uploadedPath) await supabase.storage.from("verification-docs").remove([uploadedPath]);
       setError("We could not save your profile. Check your connection and try again.");
     } finally {
       setBusy(false);
@@ -147,17 +123,11 @@ export function DealerOnboardingForm({ initialFullName = "", initialPhone = "" }
     <label className="block text-sm font-semibold" htmlFor="lister-profile-name">{kind === "owner" ? "Name renters will see" : "Business name"}<input className="form-input mt-2" id="lister-profile-name" maxLength={160} minLength={2} onChange={(event) => setProfileName(event.target.value)} placeholder={kind === "owner" ? "Your name or home profile name" : "Your rental business"} required value={profileName} /></label>
     <label className="block text-sm font-semibold" htmlFor="lister-about">Short introduction<textarea className="form-input mt-2" id="lister-about" maxLength={2000} minLength={20} onChange={(event) => setAbout(event.target.value)} placeholder={kind === "owner" ? "Introduce yourself and the homes you manage." : "Describe your rental business and the homes you manage."} required value={about} /></label>
 
-    <div className="rounded-2xl border border-line p-4">
-      <label className="block text-sm font-semibold" htmlFor="lister-cnic">CNIC photo <span className="text-danger">Required</span></label>
-      <p className="mt-1 text-sm leading-6 text-muted" id="lister-cnic-help">Upload a clear JPG, PNG, or WebP image, up to 5 MB. It stays private and is never shown on your public profile.</p>
-      <input accept="image/jpeg,image/png,image/webp" aria-describedby="lister-cnic-help" className="form-input mt-3" id="lister-cnic" onChange={(event) => setCnicFile(event.target.files?.[0] ?? null)} ref={fileInput} required type="file" />
-      {cnicFile ? <p className="mt-2 break-all text-xs text-muted">Selected: {cnicFile.name}</p> : null}
-      <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-brand-dark"><ShieldCheck aria-hidden="true" className="mt-0.5 shrink-0" size={16} /> Only you and authorized Basera admins can access this verification photo.</p>
-    </div>
+    <CnicVerificationUploader initialResult={initialVerification} onVerified={setVerifiedCnic} />
 
     <div className="rounded-2xl border border-brand/10 bg-brand-light p-4 text-sm leading-6 text-brand-dark">Your homeowner or dealer profile includes contact details, a public profile page, and a private CNIC photo. Your phone number is shared only when you respond to a renter’s request.</div>
     {error ? <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm leading-6 text-danger" role="alert">{error}</p> : null}
-    <button className="w-full rounded-xl bg-brand px-5 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-60 sm:w-auto" disabled={busy}>{busy ? "Saving your private CNIC and profile…" : "Create profile and continue"}</button>
+    <button className="w-full rounded-xl bg-brand px-5 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-60 sm:w-auto" disabled={busy || !verifiedCnic}>{busy ? "Saving your property profile…" : "Create verified profile and continue"}</button>
     <p className="text-center text-sm text-muted">Just looking for a home? <Link className="font-bold text-brand underline underline-offset-2" href="/search">Continue as a simple account</Link></p>
   </form>;
 }

@@ -42,6 +42,8 @@ export default async function PublicListerPage({ params }: ListerPageProps) {
     .maybeSingle();
   if (!lister) notFound();
 
+  const { data: hasVerifiedCnic } = await supabase.rpc("lister_has_verified_cnic", { p_profile_id: id });
+
   const { data: rows, count } = await supabase.from("active_listings")
     .select("id, dealer_id, title, type, area_id, rent, advance, beds, baths, published_at", { count: "exact" })
     .eq("dealer_id", id)
@@ -87,7 +89,10 @@ export default async function PublicListerPage({ params }: ListerPageProps) {
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80">{lister.about || (isOwner ? "A local homeowner sharing a rental home on Basera." : "A local property business sharing rental homes on Basera.")}</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-white/90"><BadgeCheck aria-hidden="true" size={15} /> Public Basera profile</span>
+            <div className="flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-white/90"><BadgeCheck aria-hidden="true" size={15} /> Public Basera profile</span>
+              {hasVerifiedCnic ? <span className="inline-flex items-center gap-2 rounded-full bg-emerald-300/20 px-3 py-2 text-xs font-semibold text-emerald-50"><BadgeCheck aria-hidden="true" size={15} /> CNIC document checked</span> : null}
+            </div>
           </div>
           <div className="relative mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-5 text-sm text-white/80">
             <span className="inline-flex items-center gap-2"><House aria-hidden="true" size={16} /> {count ?? listings.length} active {(count ?? listings.length) === 1 ? "home" : "homes"}</span>
