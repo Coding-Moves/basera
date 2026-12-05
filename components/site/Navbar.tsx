@@ -41,7 +41,7 @@ const areaGroups: MegaMenuGroup[] = [
 const listerGroups: MegaMenuGroup[] = [
   { title: "Get started", entries: [
     { title: "List a property", description: "Create a home listing with photos", href: "/dealer/onboarding", icon: "post" },
-    { title: "Packages and pricing", description: "See the current proposal for homeowners", href: "/#packages", icon: "package" },
+    { title: "Packages and pricing", description: "Compare the free plan and partnership options", href: "/pricing", icon: "package" },
     { title: "Publishing your home", description: "Complete your profile and publish a home", href: "/dealer/onboarding", icon: "post" },
   ] },
   { title: "Manage your homes", entries: [
