@@ -26,7 +26,7 @@ export function PackagesTeaser() {
         })}
       </div>
       <p className="mx-auto mt-4 max-w-2xl text-center text-xs leading-5 text-muted">Paid plans and online payments are not available yet. We’ll add them after Basera has an affordable merchant payment connection.</p>
-      <div className="mt-5 text-center"><Link className="text-sm font-bold text-brand hover:underline" href="/#how-it-works">See how Basera works</Link></div>
+      <div className="mt-5 text-center"><Link className="text-sm font-bold text-brand hover:underline" href="/pricing">Compare package details</Link></div>
     </div>
   </section>;
 }

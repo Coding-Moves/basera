@@ -10,9 +10,9 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses N
 - Admins can manage payment workflows and suspend profiles when needed. The first admin must be bootstrapped by a trusted operator in Supabase.
 - The UI subscribes to listing, enquiry, visit and visit-slot changes. Realtime subscriptions and contact visibility are controlled by the hosted database migrations and row-level security.
 
-Paid packages and plan selection are not yet built. The free Starter package allows up to ten active listings. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
+The public pricing page describes the free Starter package, which allows up to ten active listings. Paid packages and checkout are not available yet. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
 
-The supplied [MVP overview PDF](public/docs/Basera-Project-Overview.pdf) describes planned features and package prices; it is not a statement that every proposal is implemented.
+The original [MVP overview PDF](docs/Basera-Project-Overview.pdf) is kept with the repository’s internal project documents. Its proposed features and prices are not a statement that every proposal is implemented.
 
 ## Install on a phone
 
