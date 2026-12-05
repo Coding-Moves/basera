@@ -15,9 +15,8 @@ export function AreaTiles() {
       <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {landingAreas.map((area, index) => <ScrollReveal className="h-full" delay={(index % 4) * 55} direction={index % 2 ? "right" : "left"} key={area.slug}>
           <Link className="area-tile group" href={`/search?area=${area.slug}`}>
-            <Image alt={area.photoAlt} className="area-tile-image" height={640} loading="lazy" src={area.photo} unoptimized width={800} />
+            <Image alt={area.photoAlt} className="area-tile-image" height={640} loading="lazy" quality={75} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" src={area.photo} width={800} />
             <span aria-hidden="true" className="area-tile-overlay" />
-            <span className="area-sample-label">Sample photo</span>
             <span className="area-tile-content"><span className="flex items-center gap-2 text-xs font-semibold text-white/85"><MapPin aria-hidden="true" size={14} />Multan</span><span className="mt-1 flex items-center justify-between gap-2 text-xl font-bold text-white">{area.name}<ArrowUpRight aria-hidden="true" className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" size={20} /></span><span className="mt-2 text-sm font-semibold text-white/85">View homes</span></span>
           </Link>
         </ScrollReveal>)}

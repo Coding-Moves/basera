@@ -24,10 +24,10 @@ const categories: { value: SearchCategory; label: string; icon: typeof House }[]
 
 const budgetPresets = [
   { value: "", label: "Any budget", min: "", max: "" },
-  { value: "under-20000", label: "Under Rs 20,000", min: "", max: "20000" },
-  { value: "20000-40000", label: "Rs 20,000 – 40,000", min: "20000", max: "40000" },
-  { value: "40000-60000", label: "Rs 40,000 – 60,000", min: "40000", max: "60000" },
-  { value: "over-60000", label: "Rs 60,000 and up", min: "60000", max: "" },
+  { value: "under-20", label: "Under Rs 20k", min: "", max: "20000" },
+  { value: "20-50", label: "Rs 20k–50k", min: "20000", max: "50000" },
+  { value: "50-100", label: "Rs 50k–100k", min: "50000", max: "100000" },
+  { value: "over-100", label: "Rs 100k+", min: "100000", max: "" },
 ] as const;
 
 const bedroomOptions = [
@@ -71,7 +71,7 @@ export function HomeSearchForm({ areas, initialValues = {} }: { areas: Area[]; i
     }
   }
 
-  return <form action="/search" className="rounded-2xl border border-white/80 bg-white/[0.97] p-4 text-ink shadow-[0_18px_54px_rgba(10,31,39,0.28)] backdrop-blur-xl sm:rounded-3xl sm:p-6 lg:p-7" method="get" onSubmit={submit}>
+  return <form action="/search" className="rounded-2xl border border-white/80 bg-white/[0.97] p-4 text-ink shadow-[0_18px_54px_rgba(10,31,39,0.28)] sm:rounded-3xl sm:p-6 lg:p-7" method="get" onSubmit={submit}>
     <input name="category" type="hidden" value={category} />
     <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
       <div>

@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(35);
+select extensions.plan(36);
 
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -73,23 +73,29 @@ set local role authenticated;
 select set_config('request.jwt.claim.role', 'authenticated', true);
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000002', true);
 select extensions.throws_ok(
-  $$select public.create_dealer_profile('New Homeowner', 'owner', '+92 300 1234567', '90000000-0000-0000-0000-000000000002/new-front.png', 'Too short')$$,
+  $$select public.create_dealer_profile('New Homeowner', 'owner', '+923001234567', '90000000-0000-0000-0000-000000000002/new-front.png', 'Too short')$$,
   '22023',
   'Add an introduction using 20 to 2,000 characters.',
   'a new lister must complete the public profile introduction'
 );
 select extensions.throws_ok(
-  $$select public.create_dealer_profile('New Homeowner', 'owner', '+92 300 1234567', null, 'A local homeowner renting in Multan')$$,
+  $$select public.create_dealer_profile('New Homeowner', 'owner', '+923001234567', null, 'A local homeowner renting in Multan')$$,
   '22023',
   'Upload your own CNIC photo before submitting the profile.',
   'a lister profile cannot be created without a CNIC image'
 );
+select extensions.throws_ok(
+  $$select public.create_dealer_profile('New Homeowner', 'owner', '03001234567', '90000000-0000-0000-0000-000000000002/new-front.png', 'A local homeowner renting in Multan')$$,
+  '22023',
+  'Enter a valid international contact phone number.',
+  'lister onboarding rejects local phone formatting instead of silently accepting it'
+);
 select extensions.lives_ok(
-  $$select public.create_dealer_profile('New Homeowner', 'owner', '+92 300 1234567', '90000000-0000-0000-0000-000000000002/new-front.png', 'A local homeowner renting in Multan')$$,
+  $$select public.create_dealer_profile('New Homeowner', 'owner', '+923001234567', '90000000-0000-0000-0000-000000000002/new-front.png', 'A local homeowner renting in Multan')$$,
   'a signed-in homeowner can create a profile with their private CNIC image'
 );
 select extensions.is((select status from public.dealers where profile_id = '90000000-0000-0000-0000-000000000002'), 'approved', 'new homeowners can publish without staff review');
-select extensions.is((select phone from public.profiles where id = '90000000-0000-0000-0000-000000000002'), '+92 300 1234567', 'the contact phone is saved with the profile');
+select extensions.is((select phone from public.profiles where id = '90000000-0000-0000-0000-000000000002'), '+923001234567', 'the contact phone is saved with the profile');
 select extensions.is((select package_code from public.subscriptions where dealer_id = '90000000-0000-0000-0000-000000000002'), 'starter', 'a new lister receives the Starter package');
 select extensions.is((select count(*) from public.lister_verification_documents where dealer_id = '90000000-0000-0000-0000-000000000002'), 1::bigint, 'the homeowner CNIC image is attached to the private verification record');
 select extensions.ok(
@@ -105,13 +111,13 @@ select extensions.ok(
   'the storage delete policy protects saved CNIC sides and portraits'
 );
 select extensions.throws_ok(
-  $$select public.create_dealer_profile('Spoofed Homeowner', 'owner', '+92 300 7654321', '90000000-0000-0000-0000-000000000001/old-front.png', 'A local homeowner renting in Multan')$$,
+  $$select public.create_dealer_profile('Spoofed Homeowner', 'owner', '+923007654321', '90000000-0000-0000-0000-000000000001/old-front.png', 'A local homeowner renting in Multan')$$,
   '22023',
   'Upload your own CNIC photo before submitting the profile.',
   'a user cannot attach another account’s uploaded file'
 );
 select extensions.throws_ok(
-  $$select public.create_dealer_profile('New Agency', 'agency', '+92 300 1234567', '90000000-0000-0000-0000-000000000002/new-front.png', 'A local rental team')$$,
+  $$select public.create_dealer_profile('New Agency', 'agency', '+923001234567', '90000000-0000-0000-0000-000000000002/new-front.png', 'A local rental team')$$,
   '22023',
   'Choose homeowner or property dealer.',
   'new profile setup offers the simple account, homeowner, and property dealer types'
@@ -119,14 +125,14 @@ select extensions.throws_ok(
 
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000005', true);
 select extensions.lives_ok(
-  $$select public.create_dealer_profile('Town Rentals', 'dealer', '+92 300 555 1212', '90000000-0000-0000-0000-000000000005/dealer-front.png', 'A rental business serving Multan')$$,
+  $$select public.create_dealer_profile('Town Rentals', 'dealer', '+923005551212', '90000000-0000-0000-0000-000000000005/dealer-front.png', 'A rental business serving Multan')$$,
   'a property dealer can create a business profile with their own CNIC image'
 );
 select extensions.is((select kind from public.dealers where profile_id = '90000000-0000-0000-0000-000000000005'), 'dealer', 'the profile is stored as a property dealer');
 
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000003', true);
 select extensions.throws_ok(
-  $$select public.create_dealer_profile('Unverified Homeowner', 'owner', '+92 300 111 2222', '90000000-0000-0000-0000-000000000003/unverified-front.png', 'A local homeowner renting in Multan')$$,
+  $$select public.create_dealer_profile('Unverified Homeowner', 'owner', '+923001112222', '90000000-0000-0000-0000-000000000003/unverified-front.png', 'A local homeowner renting in Multan')$$,
   '22023',
   'Complete both CNIC document checks before submitting the profile.',
   'a user cannot create a lister profile using an unverified CNIC upload'
@@ -159,18 +165,18 @@ select extensions.throws_ok(
 
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000001', true);
 select extensions.lives_ok(
-  $$select public.update_lister_verification('+92 301 9876543', '90000000-0000-0000-0000-000000000001/old-front.png')$$,
+  $$select public.update_lister_verification('+923019876543', '90000000-0000-0000-0000-000000000001/old-front.png')$$,
   'a legacy pending lister can finish verification without recreating the profile'
 );
-select extensions.is((select phone from public.profiles where id = '90000000-0000-0000-0000-000000000001'), '+92 301 9876543', 'the legacy profile phone is updated');
+select extensions.is((select phone from public.profiles where id = '90000000-0000-0000-0000-000000000001'), '+923019876543', 'the legacy profile phone is updated');
 select extensions.throws_ok(
-  $$select public.update_my_profile('Legacy Lister', '+92 301 9876543', 'Legacy Lister Homes', 'Too short')$$,
+  $$select public.update_my_profile('Legacy Lister', '+923019876543', 'Legacy Lister Homes', 'Too short')$$,
   '22023',
-  'Add an introduction using 20 to 2,000 characters.',
+  'Add at least 20 characters about your homes so renters know what to expect.',
   'a lister cannot leave required public profile information incomplete'
 );
 select extensions.lives_ok(
-  $$select public.update_my_profile('Legacy Lister', '+92 301 9876543', 'Legacy Lister Homes', 'A local property owner sharing a clear rental home listing.')$$,
+  $$select public.update_my_profile('Legacy Lister', '+923019876543', 'Legacy Lister Homes', 'A local property owner sharing a clear rental home listing.')$$,
   'an existing lister can complete their public profile details'
 );
 select extensions.lives_ok(
