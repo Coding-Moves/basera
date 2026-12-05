@@ -2,6 +2,7 @@ import "server-only";
 
 import { createRequire } from "node:module";
 import sharp from "sharp";
+import jsQR from "jsqr";
 import { createWorker } from "tesseract.js";
 import type { CnicFields, CnicVerificationCode } from "./types";
 
@@ -34,6 +35,11 @@ export type NormalizedSide = {
 
 export type SideClassification = "front" | "back" | "unknown";
 
+export type CnicSideEvidence = {
+  hasQrCode?: boolean;
+  hasRegistrarCue?: boolean;
+};
+
 export function normalizeDigits(value: string) {
   return value.replace(/[٠-٩۰-۹]/gu, (digit) => {
     const code = digit.codePointAt(0) ?? 0;
@@ -48,25 +54,61 @@ export function extractCnicNumber(value: string): string | null {
   return match ? `${match[1]}-${match[2]}-${match[3]}` : null;
 }
 
-export function classifyCnicSide(value: string): SideClassification {
+export function classifyCnicSide(value: string, evidence: CnicSideEvidence = {}): SideClassification {
   const text = normalizeDigits(value).toUpperCase().replace(/[^A-Z0-9\n]/gu, " ");
   const cnicNumber = extractCnicNumber(value);
-  const frontMarkers = [
-    /\bPAKISTAN\b/u,
-    /NATIONAL\s+IDENTITY\s+CARD/u,
-    /IDENTITY\s+NUMBER/u,
-    /\bFATHER\b/u,
-    /\bNAME\b/u,
-  ].filter((marker) => marker.test(text)).length;
+  const strongFrontMarker = /NATIONAL\s+IDENTITY\s+CARD|IDENTITY\s+NUMBER/u.test(text);
+  const supportingFrontMarkers = [/\bPAKISTAN\b/u, /\bFATHER\b/u, /\bNAME\b/u]
+    .filter((marker) => marker.test(text)).length;
   const backMarkers = [
     /CURRENT\s+ADDRESS/u,
     /PERMANENT\s+ADDRESS/u,
     /REGISTRAR\s+GENERAL/u,
   ].filter((marker) => marker.test(text)).length;
 
-  if (cnicNumber && frontMarkers >= 1) return "front";
-  if (backMarkers >= 1) return "back";
+  if (cnicNumber && (strongFrontMarker || supportingFrontMarkers >= 2)) return "front";
+  if (backMarkers >= 1 || evidence.hasQrCode || evidence.hasRegistrarCue) return "back";
   return "unknown";
+}
+
+function hasRegistrarCue(value: string) {
+  const text = value.toUpperCase().replace(/[^A-Z]/gu, " ");
+  return /\bREGISTRAR\b/u.test(text) && /\bGENERAL\b/u.test(text);
+}
+
+async function imageHasQrCode(input: Buffer): Promise<boolean> {
+  const { data, info } = await sharp(input, { limitInputPixels: maxInputPixels, failOn: "error" })
+    .rotate()
+    .resize({ width: 1800, height: 1800, fit: "inside", withoutEnlargement: true })
+    .flatten({ background: "#fff" })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const pixels = new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength);
+  // QR decoding is used only as a back-side cue; the decoded payload is discarded.
+  return Boolean(jsQR(pixels, info.width, info.height, { inversionAttempts: "attemptBoth" }));
+}
+
+async function registrarCueFromCrop(worker: Awaited<ReturnType<typeof createWorker>>, grayscale: Buffer, rotateRadians: number) {
+  const correctedAngle = -(rotateRadians || 0) * (180 / Math.PI);
+  const oriented = Math.abs(correctedAngle) > 0.5
+    ? await sharp(grayscale).rotate(correctedAngle).png().toBuffer()
+    : grayscale;
+  const { width = 0, height = 0 } = await sharp(oriented).metadata();
+  if (width < 100 || height < 100) return false;
+
+  const crop = await sharp(oriented)
+    .extract({
+      left: 0,
+      top: Math.round(height * 0.47),
+      width: Math.round(width * 0.68),
+      height: Math.round(height * 0.22),
+    })
+    .resize({ width: 1800, fit: "inside", withoutEnlargement: true })
+    .png()
+    .toBuffer();
+  const result = await worker.recognize(crop, { rotateAuto: true });
+  return hasRegistrarCue(result.data.text);
 }
 
 function valueAfterLabel(text: string, label: RegExp): string {
@@ -230,27 +272,52 @@ export async function recognizeSides(
     cacheMethod: "none",
   });
   try {
-    const frontResult = await worker.recognize(front.grayscale, { rotateAuto: true });
-    const backResult = await worker.recognize(back.grayscale, { rotateAuto: true });
+    const frontResult = await worker.recognize(front.grayscale);
+    const backResult = await worker.recognize(back.grayscale);
     const correctedColor = async (side: { color: Buffer }, rotateRadians: number) => {
       const correctedAngle = -(rotateRadians || 0) * (180 / Math.PI);
       return Math.abs(correctedAngle) > 0.5
         ? await sharp(side.color).rotate(correctedAngle).png().toBuffer()
         : side.color;
     };
-    const frontRotate = frontResult.data.rotateRadians ?? 0;
-    const backRotate = backResult.data.rotateRadians ?? 0;
+
+    const analyzeSide = async (
+      side: { color: Buffer; grayscale: Buffer },
+      result: Awaited<ReturnType<typeof worker.recognize>>,
+    ) => {
+      let text = result.data.text;
+      let rotateRadians = result.data.rotateRadians ?? 0;
+      const evidence: CnicSideEvidence = {};
+
+      if (classifyCnicSide(text) === "unknown") {
+        evidence.hasQrCode = await imageHasQrCode(side.color);
+        if (!evidence.hasQrCode) {
+          const rotated = await worker.recognize(side.grayscale, { rotateAuto: true });
+          const rotatedText = rotated.data.text;
+          if (classifyCnicSide(rotatedText) !== "unknown" || rotatedText.trim().length > text.trim().length) {
+            text = rotatedText;
+            rotateRadians = rotated.data.rotateRadians ?? 0;
+          }
+          if (classifyCnicSide(text) === "unknown") {
+            evidence.hasRegistrarCue = await registrarCueFromCrop(worker, side.grayscale, rotateRadians);
+          }
+        }
+      }
+
+      return {
+        text,
+        color: await correctedColor(side, rotateRadians),
+        rotateRadians,
+        evidence,
+      };
+    };
+
+    const recognizedFront = await analyzeSide(front, frontResult);
+    const recognizedBack = await analyzeSide(back, backResult);
+
     return {
-      front: {
-        text: frontResult.data.text,
-        color: await correctedColor(front, frontRotate),
-        rotateRadians: frontRotate,
-      },
-      back: {
-        text: backResult.data.text,
-        color: await correctedColor(back, backRotate),
-        rotateRadians: backRotate,
-      },
+      front: recognizedFront,
+      back: recognizedBack,
     };
   } finally {
     await worker.terminate();
