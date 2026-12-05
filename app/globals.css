@@ -90,6 +90,7 @@ header[data-scrolled="false"] .navbar-icon-link, header[data-scrolled="false"] .
 
 /* Hero and search form */
 .home-hero { min-height: max(680px, 100svh); }
+.home-hero-image { transform: scale(1.06); }
 .hero-glow { background: radial-gradient(ellipse at 50% 32%, rgba(246,242,234,.11), transparent 55%); }
 .hero-copy { padding-top: clamp(15px, 3vh, 36px); }
 .hero-title { color: #F6F2EA; text-wrap: balance; }
@@ -241,6 +242,9 @@ input[type="file"].form-input::file-selector-button { margin-right: .85rem; bord
   .home-hero { min-height: 760px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .home-hero-image { animation: hero-image-settle 8s cubic-bezier(.22,1,.36,1) both; }
+  .hero-copy { animation: hero-copy-enter 700ms cubic-bezier(.22,1,.36,1) both; }
+  .landing-search-card { animation: hero-copy-enter 700ms 180ms cubic-bezier(.22,1,.36,1) both; }
   .hero-orbit-one { animation: drift 18s ease-in-out infinite alternate; }
   .hero-orbit-two { animation: drift 22s ease-in-out infinite alternate-reverse; }
 }
@@ -255,6 +259,8 @@ input[type="file"].form-input::file-selector-button { margin-right: .85rem; bord
 @keyframes drift { to { transform: translate3d(0,10px,0); } }
 @keyframes cue-float { 50% { transform: translateY(4px); } }
 @keyframes popover-in { from { opacity: 0; transform: translateY(-4px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes hero-image-settle { from { transform: scale(1.06); } to { transform: scale(1); } }
+@keyframes hero-copy-enter { from { opacity: 0; transform: translate3d(0,18px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
 @keyframes menu-enter { from { opacity: 0; transform: translate3d(0,8px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
 @keyframes user-menu-enter { from { opacity: 0; transform: translate3d(0,-8px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
 @keyframes sheet-enter { from { opacity: .7; transform: translate3d(18px,0,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
