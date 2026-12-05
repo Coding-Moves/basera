@@ -5,6 +5,16 @@ import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+const EMAIL_PATTERN = /^[A-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+[A-Z]{2,63}$/i;
+const EMAIL_HELP = "Enter a complete email address, such as name@gmail.com or name@yahoo.com.";
+
+function emailValidationMessage(value: string) {
+  const email = value.trim();
+  if (!email) return "Enter your email address.";
+  if (email.length > 254) return "Email addresses must be 254 characters or fewer.";
+  return EMAIL_PATTERN.test(email) ? "" : EMAIL_HELP;
+}
+
 function friendlyAuthError(message: string) {
   const normalized = message.toLowerCase();
   if (normalized.includes("email not confirmed") || normalized.includes("email_not_confirmed")) {
@@ -48,6 +58,15 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const emailError = emailValidationMessage(email);
+    if (emailError) {
+      setError(emailError);
+      return;
+    }
+    if (mode === "signup" && fullName.trim().length < 2) {
+      setError("Enter your full name using at least 2 characters.");
+      return;
+    }
     setError("");
     setMessage("");
     setCanResend(false);
@@ -92,8 +111,9 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
   }
 
   async function resendConfirmation() {
-    if (!email.trim()) {
-      setError("Enter your email address first.");
+    const emailError = emailValidationMessage(email);
+    if (emailError) {
+      setError(emailError);
       return;
     }
     setError("");
@@ -122,9 +142,9 @@ export function AuthForm({ nextPath = "/", confirmationError = false }: { nextPa
     <h1 className="mt-3 text-3xl font-extrabold tracking-tight" id="auth-title">{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
     <p className="mt-2 text-sm leading-6 text-muted">{mode === "signin" ? "Sign in with the email and password you used to join." : "Create one account to find a home or list a property."}</p>
     <form className="mt-7 space-y-5" onSubmit={submit}>
-      {mode === "signup" ? <label className="block text-sm font-semibold">Full name<input autoComplete="name" className="form-input mt-2" maxLength={120} onChange={(event) => setFullName(event.target.value)} required value={fullName} /></label> : null}
-      <label className="block text-sm font-semibold">Email address<input autoComplete="email" className="form-input mt-2" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
-      <label className="block text-sm font-semibold">Password<span className="relative mt-2 block"><input autoComplete={mode === "signin" ? "current-password" : "new-password"} className="form-input pr-12" minLength={8} onChange={(event) => setPassword(event.target.value)} required type={showPassword ? "text" : "password"} value={password} /><button aria-label={showPassword ? "Hide password" : "Show password"} className="absolute inset-y-0 right-2 grid w-11 place-items-center rounded-lg text-muted transition hover:bg-brand-light hover:text-brand-dark" onClick={() => setShowPassword(!showPassword)} type="button">{showPassword ? <EyeOff aria-hidden="true" size={18} /> : <Eye aria-hidden="true" size={18} />}</button></span></label>
+      {mode === "signup" ? <label className="block text-sm font-semibold">Full name<input autoComplete="name" className="form-input mt-2" maxLength={120} minLength={2} onChange={(event) => setFullName(event.target.value)} placeholder="Your full name" required value={fullName} /></label> : null}
+      <label className="block text-sm font-semibold">Email address<input aria-describedby="auth-email-help" aria-invalid={Boolean(email && emailValidationMessage(email)) || undefined} autoComplete="email" className="form-input mt-2" maxLength={254} onChange={(event) => { setEmail(event.target.value); event.currentTarget.setCustomValidity(emailValidationMessage(event.currentTarget.value)); }} pattern={EMAIL_PATTERN.source} placeholder="name@gmail.com" required title={EMAIL_HELP} type="email" value={email} /><span className="mt-1 block text-xs font-normal text-muted" id="auth-email-help">Use a complete address, such as name@gmail.com or name@yahoo.com.</span></label>
+      <label className="block text-sm font-semibold">Password<span className="relative mt-2 block"><input autoComplete={mode === "signin" ? "current-password" : "new-password"} className="form-input pr-12" maxLength={256} minLength={8} onChange={(event) => setPassword(event.target.value)} required type={showPassword ? "text" : "password"} value={password} /><button aria-label={showPassword ? "Hide password" : "Show password"} className="absolute inset-y-0 right-2 grid w-11 place-items-center rounded-lg text-muted transition hover:bg-brand-light hover:text-brand-dark" onClick={() => setShowPassword(!showPassword)} type="button">{showPassword ? <EyeOff aria-hidden="true" size={18} /> : <Eye aria-hidden="true" size={18} />}</button></span></label>
       {error ? <p aria-live="polite" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm leading-6 text-danger" role="alert">{error}</p> : null}
       {message ? <p aria-live="polite" className="rounded-xl border border-brand/10 bg-brand-light p-3 text-sm leading-6 text-brand-dark" role="status">{message}</p> : null}
       {canResend ? <button className="w-full rounded-xl border border-brand/20 px-4 py-3 text-sm font-bold text-brand-dark transition hover:bg-brand-light disabled:opacity-60" disabled={resending} onClick={resendConfirmation} type="button">{resending ? "Sending link…" : "Resend confirmation email"}</button> : null}

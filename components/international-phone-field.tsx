@@ -8,6 +8,7 @@ import {
   phoneInputFromStoredValue,
   PHONE_COUNTRIES,
 } from "@/lib/phone";
+import { FormSelect } from "@/components/form-select";
 import { getCountryCallingCode, type CountryCode } from "libphonenumber-js/max";
 
 const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
@@ -19,6 +20,10 @@ const countryOptions = PHONE_COUNTRIES.map((country) => ({
   if (b.country === DEFAULT_PHONE_COUNTRY) return 1;
   return a.name.localeCompare(b.name);
 });
+const countrySelectOptions = countryOptions.map(({ country, name }) => ({
+  value: country,
+  label: `${name} (+${getCountryCallingCode(country)})`,
+}));
 
 export function InternationalPhoneField({
   id,
@@ -27,6 +32,7 @@ export function InternationalPhoneField({
   value,
   required = false,
   helperText,
+  onValueChange,
 }: {
   id: string;
   label: string;
@@ -34,6 +40,7 @@ export function InternationalPhoneField({
   value: string;
   required?: boolean;
   helperText?: string;
+  onValueChange?: (value: string | null) => void;
 }) {
   const initial = useMemo(() => phoneInputFromStoredValue(value), [value]);
   const [country, setCountry] = useState<CountryCode>(initial.country);
@@ -58,24 +65,16 @@ export function InternationalPhoneField({
     inputRef.current?.setCustomValidity(error);
   }, [error]);
 
+  useEffect(() => {
+    onValueChange?.(normalizedPhone);
+  }, [normalizedPhone, onValueChange]);
+
   return <div>
     <label className="block text-sm font-semibold" htmlFor={inputId}>
       {label}{required ? <span className="ml-1 text-danger" aria-hidden="true">*</span> : <span className="ml-1 font-normal text-muted">(optional)</span>}
     </label>
-    <div className="mt-2 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      <label className="sr-only" htmlFor={countryId}>{label} country calling code</label>
-      <select
-        autoComplete="tel-country-code"
-        className="form-input min-w-0"
-        id={countryId}
-        name={`${name}Country`}
-        onChange={(event) => { setCountry(event.target.value as CountryCode); setTouched(true); }}
-        value={country}
-      >
-        {countryOptions.map((item) => <option key={item.country} value={item.country}>
-          {item.name} (+{getCountryCallingCode(item.country)})
-        </option>)}
-      </select>
+    <div className="mt-2 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-end gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <FormSelect className="min-w-0" id={countryId} label="Country code" name={`${name}Country`} onChange={(value) => { setCountry(value as CountryCode); setTouched(true); }} options={countrySelectOptions} searchable value={country} />
       <input
         autoComplete="tel-national"
         className="form-input min-w-0"

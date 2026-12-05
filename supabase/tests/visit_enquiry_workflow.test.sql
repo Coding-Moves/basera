@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(14);
+select extensions.plan(15);
 
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -73,6 +73,12 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.role', 'authenticated', true);
 select set_config('request.jwt.claim.sub', '61000000-0000-0000-0000-000000000002', true);
+select extensions.throws_ok(
+  $$select public.request_listing_contact('62000000-0000-0000-0000-000000000001', 'call', '+++++++')$$,
+  '22023',
+  'Enter a valid phone number to share with this lister.',
+  'contact requests reject phone text that is not normalized international format'
+);
 select extensions.throws_ok(
   $$select public.mark_enquiry_handled('65000000-0000-0000-0000-000000000001')$$,
   '42501',
