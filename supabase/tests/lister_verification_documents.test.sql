@@ -112,7 +112,7 @@ select extensions.is((select phone from public.profiles where id = '90000000-000
 select extensions.throws_ok(
   $$select public.update_my_profile('Legacy Lister', '+923019876543', 'Legacy Lister Homes', 'Too short')$$,
   '22023',
-  'Add an introduction using 20 to 2,000 characters.',
+  'Add at least 20 characters about your homes so renters know what to expect.',
   'a lister cannot leave required public profile information incomplete'
 );
 select extensions.lives_ok(
