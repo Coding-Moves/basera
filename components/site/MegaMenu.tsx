@@ -26,7 +26,6 @@ export function MegaMenu({ label, groups }: { label: string; groups: MegaMenuGro
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -40,22 +39,19 @@ export function MegaMenu({ label, groups }: { label: string; groups: MegaMenuGro
   }, [open]);
 
   useEffect(() => () => {
-    if (openTimer.current !== null) window.clearTimeout(openTimer.current);
     if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
   }, []);
 
   function cancelTimers() {
-    if (openTimer.current !== null) window.clearTimeout(openTimer.current);
     if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
   }
 
-  function openAfterDelay() {
+  function openImmediately() {
     cancelTimers();
-    openTimer.current = window.setTimeout(() => setOpen(true), 120);
+    setOpen(true);
   }
 
   function closeAfterDelay() {
-    if (openTimer.current !== null) window.clearTimeout(openTimer.current);
     closeTimer.current = window.setTimeout(() => setOpen(false), 200);
   }
 
@@ -82,7 +78,7 @@ export function MegaMenu({ label, groups }: { label: string; groups: MegaMenuGro
 
   return <div className="relative" data-menu-open={open} onBlur={(event) => {
     if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-  }} onKeyDown={onPanelKeyDown} onMouseEnter={openAfterDelay} onMouseLeave={closeAfterDelay} ref={rootRef}>
+  }} onKeyDown={onPanelKeyDown} onMouseEnter={openImmediately} onMouseLeave={closeAfterDelay} ref={rootRef}>
     <button aria-controls={id} aria-expanded={open} className="navbar-link inline-flex items-center gap-1 rounded-xl px-3 py-2.5 text-sm font-semibold transition" onClick={() => { cancelTimers(); setOpen((value) => !value); }} onKeyDown={(event) => {
       if (event.key === "ArrowDown") { event.preventDefault(); setOpen(true); window.requestAnimationFrame(() => rootRef.current?.querySelector<HTMLAnchorElement>("[data-menu-item]")?.focus()); }
     }} ref={triggerRef} type="button">
