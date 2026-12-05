@@ -177,6 +177,7 @@ export async function recognizeSides(
   const worker = await createWorker("eng", undefined, {
     langPath: englishData.langPath,
     gzip: englishData.gzip,
+    cacheMethod: "none",
   });
   try {
     const frontResult = await worker.recognize(front.grayscale, { rotateAuto: true });
