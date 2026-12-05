@@ -25,8 +25,22 @@ const nextConfig: NextConfig = {
       "./node_modules/@img/sharp-linux-x64/**/*",
       "./node_modules/@img/sharp-libvips-linux-x64/**/*",
       "./node_modules/@tesseract.js-data/eng/**/*",
+      // Tesseract starts its OCR worker from a worker thread, so Next's
+      // static tracer cannot follow the runtime worker path or WASM core.
+      "./node_modules/tesseract.js/src/**/*",
+      "./node_modules/tesseract.js/package.json",
+      // Tesseract's Node worker selects a core at runtime based on CPU SIMD
+      // support and currently requests the non-LSTM core filenames.
+      "./node_modules/tesseract.js-core/tesseract-core.js*",
+      "./node_modules/tesseract.js-core/tesseract-core.wasm*",
+      "./node_modules/tesseract.js-core/tesseract-core-simd.*",
+      "./node_modules/tesseract.js-core/tesseract-core-relaxedsimd.*",
+      "./node_modules/wasm-feature-detect/**/*",
+      "./node_modules/bmp-js/**/*",
       "./node_modules/@napi-rs/canvas/**/*",
       "./node_modules/@napi-rs/canvas-linux-x64-gnu/**/*",
+      "./node_modules/pdfjs-dist/package.json",
+      "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
       "./node_modules/pdfjs-dist/cmaps/**/*",
       "./node_modules/pdfjs-dist/standard_fonts/**/*",
       "./node_modules/pdfjs-dist/wasm/**/*",
