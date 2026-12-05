@@ -249,6 +249,10 @@ export type Database = {
         Args: { p_visit_id: string; p_status: Database["public"]["Enums"]["visit_status"] };
         Returns: undefined;
       };
+      mark_enquiry_handled: {
+        Args: { p_enquiry_id: string };
+        Returns: undefined;
+      };
       review_dealer: { Args: { p_dealer_id: string; p_approve: boolean }; Returns: undefined };
       increment_views: { Args: { p_listing_id: string; p_viewer_key: string }; Returns: boolean };
     };

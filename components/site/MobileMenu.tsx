@@ -7,10 +7,11 @@ import { createPortal } from "react-dom";
 import { useEffect, useId, useRef, useState } from "react";
 import { SignOutButton } from "@/components/sign-out-button";
 import type { MegaMenuGroup } from "@/components/site/MegaMenu";
+import { EnquiriesNavLink } from "@/components/enquiries-nav-link";
 
 export type MobileMenuSection = { label: string; groups: MegaMenuGroup[] };
 
-export function MobileMenu({ isSignedIn, hasLister, isAdmin, profileInitials, sections }: { isSignedIn: boolean; hasLister: boolean; isAdmin: boolean; profileInitials: string; sections: MobileMenuSection[] }) {
+export function MobileMenu({ isSignedIn, hasLister, isAdmin, profileInitials, sections, dealerIds, enquiryCount }: { isSignedIn: boolean; hasLister: boolean; isAdmin: boolean; profileInitials: string; sections: MobileMenuSection[]; dealerIds: string[]; enquiryCount: number }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -81,7 +82,7 @@ export function MobileMenu({ isSignedIn, hasLister, isAdmin, profileInitials, se
         </details>)}
         <Link className="mobile-menu-row" href="/docs" onClick={closeMenu}>About Basera</Link>
         {isSignedIn ? <><Link className="mobile-menu-row" href="/profile" onClick={closeMenu}>Profile and activity</Link><Link className="mobile-menu-row" href="/saved" onClick={closeMenu}>Saved homes</Link><Link className="mobile-menu-row" href="/visits" onClick={closeMenu}>My visits</Link></> : null}
-        {hasLister ? <Link className="mobile-menu-row" href="/dealer" onClick={closeMenu}>My listings</Link> : null}
+        {hasLister ? <><EnquiriesNavLink className="mobile-menu-row" dealerIds={dealerIds} initialCount={enquiryCount} onClick={closeMenu}/><Link className="mobile-menu-row" href="/dealer/slots" onClick={closeMenu}>Viewing schedule</Link><Link className="mobile-menu-row" href="/dealer" onClick={closeMenu}>My listings</Link></> : null}
         {isAdmin ? <Link className="mobile-menu-row" href="/admin" onClick={closeMenu}>Admin</Link> : null}
       </nav>
       <div className="sticky bottom-0 grid gap-3 border-t border-line bg-page p-5 sm:grid-cols-2">
