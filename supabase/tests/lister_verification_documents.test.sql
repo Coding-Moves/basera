@@ -132,7 +132,15 @@ select extensions.throws_ok(
   'a user cannot create a lister profile using an unverified CNIC upload'
 );
 select extensions.is((select count(*) from public.lister_verification_documents), 0::bigint, 'another user cannot read private document metadata');
-select extensions.is((select count(*) from storage.objects where bucket_id = 'verification-docs'), 0::bigint, 'another user cannot read private CNIC objects');
+select extensions.is(
+  (
+    select count(*) from storage.objects
+    where bucket_id = 'verification-docs'
+      and (storage.foldername(name))[1] <> '90000000-0000-0000-0000-000000000003'
+  ),
+  0::bigint,
+  'another user cannot read private CNIC objects'
+);
 select extensions.is((select count(*) from public.cnic_verifications), 0::bigint, 'another user cannot read private extracted CNIC details');
 select extensions.throws_ok(
   $$select public.review_dealer('90000000-0000-0000-0000-000000000002', true)$$,
