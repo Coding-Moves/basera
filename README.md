@@ -6,7 +6,7 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses N
 
 - People create accounts with email and password and confirm their email. There is no forced role picker: new accounts start as simple renters (P0); people who list homes can choose a homeowner (P1) or property dealer (P2) profile later.
 - Renters browse active homes, save listings, send a call request with a phone number they explicitly share, report a listing, book available viewing times and track visit requests.
-- Homeowners and property dealers can create one public profile with a full name, contact phone, profile name, a 20-character introduction, and a private CNIC photo. Profiles require a CNIC image; public pages never expose the image or its storage path. Listers complete these details before publishing, without staff review, and manage homes with 4–12 photos, viewing slots, and renter requests.
+- Homeowners and property dealers can create one public profile with a full name, contact phone, profile name, a 20-character introduction, and a private CNIC document. The uploader accepts front/back images or a two-page PDF. Local OCR checks the sides, image clarity, CNIC number format, and duplicate use before Basera shows its CNIC document-check badge. The images and extracted personal details stay private; the public profile exposes only the badge. Listers manage homes with 4–12 photos, viewing slots, and renter requests.
 - Admins can manage payment workflows and suspend profiles when needed. The first admin must be bootstrapped by a trusted operator in Supabase.
 - The UI subscribes to listing, enquiry, visit and visit-slot changes. Realtime subscriptions and contact visibility are controlled by the hosted database migrations and row-level security.
 
@@ -47,6 +47,8 @@ npm run dev
 
 Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `.env.local` before trying auth or data flows. The public landing page and configuration states can render without them. The anon key is intended for browser use and is constrained by RLS. Never expose `SUPABASE_SERVICE_ROLE_KEY` in browser code.
 
+CNIC document checks run on the Node.js server with `sharp`, `pdf-to-img`, and Tesseract.js. English OCR data is bundled in the app; CNIC images are not sent to a hosted OCR or language-model API. Set `CNIC_FINGERPRINT_SECRET` to a random value of at least 32 characters (`openssl rand -hex 32`) in local and deployment secrets. The server uses it to create a unique HMAC fingerprint for duplicate checks. `CNIC_MIN_LAPLACIAN_VARIANCE` can tune blur detection; calibrate it with representative, consented CNIC samples before production. These automated checks do not contact NADRA or perform biometric matching.
+
 ## Database development
 
 Requirements: Docker and the Supabase CLI included in the npm dependencies.
@@ -69,7 +71,7 @@ The seed contains only four packages and eight Multan areas. It does not invent 
 
 ## Hosted services
 
-The hosted Supabase project is already created and seeded. At the last check it contained four package rows and eight Multan areas, with row-level security enabled on the core tables. The current lister onboarding does not require identity documents or staff approval. The private verification bucket and records from earlier versions remain private and are not part of the current signup flow.
+The hosted Supabase project is already created and seeded. At the last check it contained four package rows and eight Multan areas, with row-level security enabled on the core tables. The private `verification-docs` bucket holds original uploads only during processing, then stores normalized private sides and the cropped portrait. CNIC values, OCR fields, and HMAC fingerprints are readable only by the account owner and authorized admins; only the boolean document-check badge is exposed on an approved public lister profile.
 
 The Supabase project uses email confirmation and a branded signup email. Custom SMTP is configured with a Gmail sender in the Supabase dashboard; its app password is stored only there. Supabase displayed a warning that a personal mail provider may have weaker deliverability. Check the Auth logs and test confirmation with a mailbox you control before public signup.
 
@@ -79,7 +81,7 @@ The app uses the public Supabase URL and anon key for normal requests. In Vercel
 
 ## Access design
 
-Row-level security applies to every application table. Public queries use the `active_listings` view and approved lister profile fields; exact street addresses, photo capture coordinates, CNIC verification state, and CNIC images stay private. Atomic database functions handle lister onboarding, profile verification uploads, listing publishing, visit booking, visit responses, approvals, and view counting. Contact phone access is limited to the lister connected to a renter’s enquiry after the renter explicitly shares it. Public lister profiles show only a profile name, introduction, and active rental homes.
+Row-level security applies to every application table. Public queries use the `active_listings` view and approved lister profile fields; exact street addresses, photo capture coordinates, CNIC data, and CNIC images stay private. A server-only database function atomically saves checked documents and rejects duplicate CNIC fingerprints. Listing publishing requires a completed document check. Other atomic database functions handle lister onboarding, listing updates, visit booking, visit responses, approvals, and view counting. Contact phone access is limited to the lister connected to a renter’s enquiry after the renter explicitly shares it. Public lister profiles show only a profile name, introduction, active rental homes, and the CNIC document-check badge.
 
 ## Validation
 

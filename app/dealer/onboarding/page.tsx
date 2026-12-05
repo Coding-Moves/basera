@@ -5,15 +5,39 @@ import { SiteHeader } from "@/components/site-header";
 import { DealerOnboardingForm } from "@/components/dealer-onboarding-form";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import type { CnicVerificationResult } from "@/lib/kyc/types";
 
 export default async function DealerOnboardingPage() {
   const user = await requireUser("/dealer/onboarding");
   const supabase = await createClient();
-  const [{ data: dealer }, { data: profile }] = await Promise.all([
+  const [{ data: dealer }, { data: profile }, { data: verification }] = await Promise.all([
     supabase.from("dealers").select("profile_id").eq("profile_id", user.id).maybeSingle(),
     supabase.from("profiles").select("full_name, phone").eq("id", user.id).maybeSingle(),
+    supabase.from("cnic_verifications").select("cnic_number, full_name, father_name, date_of_birth, gender, current_address, permanent_address, front_storage_path, back_storage_path, portrait_storage_path").eq("profile_id", user.id).maybeSingle(),
   ]);
   if (dealer) redirect("/dealer");
+
+  let initialVerification: CnicVerificationResult | null = null;
+  if (verification) {
+    const { data: portrait } = await supabase.storage.from("verification-docs").createSignedUrl(verification.portrait_storage_path, 3600);
+    if (portrait?.signedUrl) {
+      initialVerification = {
+        frontStoragePath: verification.front_storage_path,
+        backStoragePath: verification.back_storage_path,
+        portraitStoragePath: verification.portrait_storage_path,
+        portraitUrl: portrait.signedUrl,
+        fields: {
+          cnicNumber: verification.cnic_number,
+          fullName: verification.full_name ?? "",
+          fatherName: verification.father_name ?? "",
+          dateOfBirth: verification.date_of_birth ?? "",
+          gender: verification.gender ?? "",
+          currentAddress: verification.current_address ?? "",
+          permanentAddress: verification.permanent_address ?? "",
+        },
+      };
+    }
+  }
 
   return <main className="min-h-screen text-ink">
     <SiteHeader />
@@ -33,7 +57,7 @@ export default async function DealerOnboardingPage() {
             <p className="flex items-center gap-2"><Check aria-hidden="true" className="text-accent" size={16} /> Add your CNIC privately to complete setup</p>
           </div>
         </section>
-        <DealerOnboardingForm initialFullName={profile?.full_name ?? ""} initialPhone={profile?.phone ?? ""} />
+        <DealerOnboardingForm initialFullName={profile?.full_name ?? ""} initialPhone={profile?.phone ?? ""} initialVerification={initialVerification} />
       </div>
     </div>
   </main>;
