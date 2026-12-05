@@ -79,7 +79,7 @@ export function MegaMenu({ label, groups }: { label: string; groups: MegaMenuGro
   return <div className="relative" data-menu-open={open} onBlur={(event) => {
     if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
   }} onKeyDown={onPanelKeyDown} onMouseEnter={openImmediately} onMouseLeave={closeAfterDelay} ref={rootRef}>
-    <button aria-controls={id} aria-expanded={open} className="navbar-link inline-flex items-center gap-1 rounded-xl px-3 py-2.5 text-sm font-semibold transition" onClick={() => { cancelTimers(); setOpen((value) => !value); }} onKeyDown={(event) => {
+    <button aria-controls={id} aria-expanded={open} className="navbar-link inline-flex min-h-11 items-center gap-1 rounded-xl px-3 py-2.5 text-sm font-semibold transition" onClick={(event) => { cancelTimers(); setOpen((value) => event.detail > 0 ? true : !value); }} onKeyDown={(event) => {
       if (event.key === "ArrowDown") { event.preventDefault(); setOpen(true); window.requestAnimationFrame(() => rootRef.current?.querySelector<HTMLAnchorElement>("[data-menu-item]")?.focus()); }
     }} ref={triggerRef} type="button">
       {label}<ChevronDown aria-hidden="true" className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} size={15} />
