@@ -10,29 +10,6 @@ export const metadata: Metadata = {
   description: "Compare Basera rental listing plans, monthly prices, and agency partnership options.",
 };
 
-const planDetails = [
-  {
-    code: "starter",
-    audience: "For owners getting started",
-    description: "Try listing your rental homes with no subscription.",
-  },
-  {
-    code: "standard",
-    audience: "For growing home lists",
-    description: "Room for more homes and a monthly listing boost.",
-  },
-  {
-    code: "pro",
-    audience: "For active property dealers",
-    description: "More space for a busy rental business.",
-  },
-  {
-    code: "agency",
-    audience: "For agencies and partners",
-    description: "A larger package for teams managing homes together.",
-  },
-] as const;
-
 const formatListingCap = (limit: number | null) => limit === null ? "No listing cap" : `Up to ${limit}`;
 
 const comparisonRows = [
@@ -70,9 +47,7 @@ export default function PricingPage() {
       <section aria-label="Basera listing plans" className="section-space pt-8" id="plans">
         <div className="site-content">
           <div className="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4 xl:gap-4">
-            {planDetails.map((details) => {
-              const plan = pricingPlans.find((item) => item.code === details.code);
-              if (!plan) return null;
+            {pricingPlans.map((plan) => {
               const isAgency = plan.code === "agency";
               const isFree = plan.monthlyPrice === 0;
               const features = [
@@ -93,13 +68,13 @@ export default function PricingPage() {
                   }`}
                   key={plan.code}
                 >
-                  <p className={`text-sm font-bold ${isAgency ? "text-[#F3D69E]" : "text-brand"}`}>{details.audience}</p>
+                  <p className={`text-sm font-bold ${isAgency ? "text-[#F3D69E]" : "text-brand"}`}>{plan.audience}</p>
                   <h2 className="mt-3 text-2xl font-extrabold tracking-tight">{plan.name}</h2>
                   <p className="mt-4 text-3xl font-extrabold tracking-tight">
                     {isFree ? "Free" : formatMonthlyPrice(plan.monthlyPrice)}
                     {!isFree ? <span className={`ml-1 text-sm font-medium ${isAgency ? "text-white/75" : "text-muted"}`}> / month</span> : null}
                   </p>
-                  <p className={`mt-3 min-h-12 text-sm leading-6 ${isAgency ? "text-white/80" : "text-muted"}`}>{details.description}</p>
+                  <p className={`mt-3 min-h-12 text-sm leading-6 ${isAgency ? "text-white/80" : "text-muted"}`}>{plan.description}</p>
                   <ul className="mt-5 flex-1 space-y-3">
                     {features.map((feature) => (
                       <li className="flex gap-3 text-sm leading-6" key={feature}>

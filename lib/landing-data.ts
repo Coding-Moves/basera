@@ -16,7 +16,3 @@ export const demoHomes = [
   { id: "sample-gulgasht", title: "A furnished city apartment", area: "Gulgasht", rent: 38000, beds: 2, baths: 1, kind: "Flat" },
   { id: "sample-model-town", title: "A roomy family home", area: "Model Town", rent: 64000, beds: 3, baths: 3, kind: "House" },
 ] as const;
-
-export const packagePlans = [
-  { name: "Starter", price: "Free", detail: "Up to 10 active rental listings · no payment required" },
-] as const;

@@ -2,6 +2,8 @@ export const pricingPlans = [
   {
     code: "starter",
     name: "Starter",
+    audience: "For owners getting started",
+    description: "Try listing your rental homes with no subscription.",
     monthlyPrice: 0,
     listingsLimit: 10,
     boostsLimit: 0,
@@ -10,6 +12,8 @@ export const pricingPlans = [
   {
     code: "standard",
     name: "Standard",
+    audience: "For growing home lists",
+    description: "Room for more homes and a monthly listing boost.",
     monthlyPrice: 2500,
     listingsLimit: 20,
     boostsLimit: 1,
@@ -18,6 +22,8 @@ export const pricingPlans = [
   {
     code: "pro",
     name: "Pro",
+    audience: "For active property dealers",
+    description: "More space for a busy rental business.",
     monthlyPrice: 6000,
     listingsLimit: 50,
     boostsLimit: 5,
@@ -26,6 +32,8 @@ export const pricingPlans = [
   {
     code: "agency",
     name: "Agency partnership",
+    audience: "For agencies and partners",
+    description: "A larger package for teams managing homes together.",
     monthlyPrice: 15000,
     listingsLimit: null,
     boostsLimit: 15,
