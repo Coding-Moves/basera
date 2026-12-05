@@ -12,7 +12,7 @@ values
 insert into public.dealers (profile_id, business_name, kind, status, cnic_verified)
 values ('51000000-0000-0000-0000-000000000001', 'Security Test Homes', 'dealer', 'approved', true);
 update public.profiles
-set full_name = 'Security Test Dealer', phone = '+92 300 1234567'
+set full_name = 'Security Test Dealer', phone = '+923001234567'
 where id = '51000000-0000-0000-0000-000000000001';
 update public.dealers
 set about = 'A property dealer serving rental homes across Multan.'

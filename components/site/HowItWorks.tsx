@@ -54,6 +54,7 @@ export function HowItWorks() {
         <p className="eyebrow">A simpler way to rent</p>
         <h2 className="section-heading mt-3" id="how-it-works-heading">From first search to front door.</h2>
         <p className="section-copy mt-4">A clear path for renters and the people sharing a home.</p>
+        <p className="mt-3 text-xs leading-5 text-muted">The phone preview uses sample listing content.</p>
       </ScrollReveal>
       <div className="mt-12 grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
         <div className="space-y-5 lg:space-y-0">
@@ -88,7 +89,6 @@ export function HowItWorks() {
               <div className="min-h-0 flex-1 px-3 pb-4">
                 <div className="phone-photo-wrap relative overflow-hidden rounded-2xl">
                   <Image alt="Sample living room interior for the Basera app preview" className="object-cover object-center" fill priority={false} sizes="(min-width: 1024px) 340px, 0px" src="/images/landing/sample-living-room.webp" unoptimized />
-                  <span className="phone-photo-label">Sample home photo</span>
                 </div>
                 <div aria-live="polite" className="phone-step-panel mt-3" key={activeStep}>
                   <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-brand">Step 0{activeStep + 1} · {active.title}</p>

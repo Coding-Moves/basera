@@ -5,6 +5,7 @@ import { ListingCard, type ListingCardData } from "@/components/listing-card";
 import { SiteHeader } from "@/components/site-header";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 type ListerPageProps = { params: Promise<{ id: string }> };
 
@@ -22,10 +23,15 @@ async function getPublicLister(id: string) {
 export async function generateMetadata({ params }: ListerPageProps): Promise<Metadata> {
   const { id } = await params;
   const lister = await getPublicLister(id);
-  if (!lister) return { title: "Property profile | Basera" };
+  if (!lister) return { title: "Property profile | Basera", alternates: { canonical: null }, robots: { index: false, follow: true } };
   const title = `${lister.business_name} | Basera property profile`;
   const description = lister.about?.trim().slice(0, 160) || `${lister.business_name} shares rental homes on Basera.`;
-  return { title, description, openGraph: { title, description, type: "profile" } };
+  return {
+    title,
+    description,
+    alternates: { canonical: absoluteSiteUrl(`/lister/${lister.profile_id}`) },
+    openGraph: { title, description, type: "profile", url: absoluteSiteUrl(`/lister/${lister.profile_id}`) },
+  };
 }
 
 export default async function PublicListerPage({ params }: ListerPageProps) {
@@ -104,7 +110,7 @@ export default async function PublicListerPage({ params }: ListerPageProps) {
             <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Available to rent</p><h2 className="mt-2 text-2xl font-extrabold">Homes from this profile</h2></div>
             <p className="text-sm text-muted">Contact details are shared through each home’s enquiry and visit options.</p>
           </div>
-          {listings.length ? <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{listings.map((listing) => <ListingCard key={listing.id} listing={listing} />)}</div> : <div className="mt-6 rounded-2xl border border-dashed border-line p-7 text-sm leading-6 text-muted">This profile has no active homes available right now.</div>}
+          {listings.length ? <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{listings.map((listing, index) => <ListingCard key={listing.id} listing={listing} priority={index === 0} />)}</div> : <div className="mt-6 rounded-2xl border border-dashed border-line p-7 text-sm leading-6 text-muted">This profile has no active homes available right now.</div>}
           {(count ?? 0) > listings.length ? <p className="mt-5 text-center text-sm text-muted">Showing the newest {listings.length} homes.</p> : null}
         </div>
       </section>

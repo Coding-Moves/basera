@@ -19,11 +19,11 @@ export function VerifiedPhotos() {
       </ScrollReveal>
       <ScrollReveal className="mx-auto w-full max-w-[510px]" direction="right">
         <div className="photo-feature-card">
-          <div className="photo-feature-top"><span className="flex size-10 items-center justify-center rounded-xl bg-brand-light text-brand"><ImageIcon aria-hidden="true" size={20} /></span><div><p className="text-sm font-bold text-ink">Example photo gallery</p><p className="text-xs text-muted">Sample home imagery</p></div></div>
+          <div className="photo-feature-top"><span className="flex size-10 items-center justify-center rounded-xl bg-brand-light text-brand"><ImageIcon aria-hidden="true" size={20} /></span><div><p className="text-sm font-bold text-ink">Listing photo gallery</p></div></div>
           <div className="photo-feature-grid">
-            <div className="photo-feature-art photo-feature-art-main"><Image alt="Sample living room in a South Asian home" className="object-cover" fill sizes="(min-width: 1024px) 250px, 55vw" src="/images/landing/sample-south-asian-living-room.webp" unoptimized /><span className="photo-label">Sample photo</span></div>
-            <div className="photo-feature-art"><Image alt="Sample bedroom interior" className="object-cover" fill sizes="(min-width: 1024px) 200px, 35vw" src="/images/landing/sample-bedroom.webp" unoptimized /></div>
-            <div className="photo-feature-art"><Image alt="Sample apartment kitchen and dining area" className="object-cover" fill sizes="(min-width: 1024px) 200px, 35vw" src="/images/landing/sample-kitchen.webp" unoptimized /></div>
+            <div className="photo-feature-art photo-feature-art-main"><Image alt="Living room photo example" className="object-cover" fill sizes="(min-width: 1024px) 250px, 55vw" src="/images/landing/sample-south-asian-living-room.webp" /></div>
+            <div className="photo-feature-art"><Image alt="Bedroom photo example" className="object-cover" fill sizes="(min-width: 1024px) 200px, 35vw" src="/images/landing/sample-bedroom.webp" /></div>
+            <div className="photo-feature-art"><Image alt="Kitchen photo example" className="object-cover" fill sizes="(min-width: 1024px) 200px, 35vw" src="/images/landing/sample-kitchen.webp" /></div>
           </div>
           <div className="mt-4 rounded-xl bg-page px-4 py-3 text-xs leading-5 text-muted">Sample photos only; these are not Basera listings and their locations have not been verified.</div>
         </div>

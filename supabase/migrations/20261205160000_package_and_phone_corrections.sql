@@ -1,0 +1,116 @@
+-- Repair package limits for environments that applied the earlier 05130000 values,
+-- and keep the latest plan catalog aligned with the pricing UI.
+update public.packages
+set name = case code
+      when 'starter' then 'Starter'
+      when 'standard' then 'Standard'
+      when 'pro' then 'Pro'
+      when 'agency' then 'Agency'
+    end,
+    price_month = case code
+      when 'starter' then 0
+      when 'standard' then 2500
+      when 'pro' then 6000
+      when 'agency' then 15000
+    end,
+    listings_limit = case code
+      when 'starter' then 10
+      when 'standard' then 20
+      when 'pro' then 50
+      when 'agency' then null
+    end,
+    boosts_limit = case code
+      when 'starter' then 0
+      when 'standard' then 1
+      when 'pro' then 5
+      when 'agency' then 15
+    end,
+    seats = case when code = 'agency' then 5 else 1 end
+where code in ('starter', 'standard', 'pro', 'agency');
+
+-- The CNIC onboarding migration superseded the earlier international-phone
+-- definition of this function. Keep E.164 validation on the final write path.
+create or replace function public.create_dealer_profile(
+  p_business_name text,
+  p_kind text,
+  p_phone text,
+  p_verification_document_path text default null,
+  p_about text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_now timestamptz := now();
+  v_verification public.cnic_verifications%rowtype;
+  v_is_verified boolean := false;
+begin
+  if v_user_id is null then
+    raise exception 'Sign in before creating a lister profile.' using errcode = '42501';
+  end if;
+  if p_kind is null or p_kind not in ('owner', 'dealer') then
+    raise exception 'Choose homeowner or property dealer.' using errcode = '22023';
+  end if;
+  if nullif(btrim(p_business_name), '') is null or char_length(btrim(p_business_name)) not between 2 and 160 then
+    raise exception 'Profile name must contain 2 to 160 characters.' using errcode = '22023';
+  end if;
+  if not exists (
+    select 1 from public.profiles as p
+    where p.id = v_user_id and char_length(btrim(p.full_name)) between 2 and 120
+  ) then
+    raise exception 'Enter your full name using 2 to 120 characters before creating a lister profile.' using errcode = '22023';
+  end if;
+  if nullif(btrim(p_phone), '') is null or btrim(p_phone) !~ '^[+][1-9][0-9]{6,14}$' then
+    raise exception 'Enter a valid international contact phone number.' using errcode = '22023';
+  end if;
+  if nullif(btrim(p_about), '') is null or char_length(btrim(p_about)) not between 20 and 2000 then
+    raise exception 'Add an introduction using 20 to 2,000 characters.' using errcode = '22023';
+  end if;
+  if p_verification_document_path is null
+     or (storage.foldername(p_verification_document_path))[1] is distinct from v_user_id::text
+     or not exists (
+       select 1 from storage.objects as o
+       where o.bucket_id = 'verification-docs'
+         and o.name = p_verification_document_path
+         and (storage.foldername(o.name))[1] = v_user_id::text
+     ) then
+    raise exception 'Upload your own CNIC photo before submitting the profile.' using errcode = '22023';
+  end if;
+  if exists (select 1 from public.dealers as d where d.profile_id = v_user_id) then
+    raise exception 'This account already has a lister profile.' using errcode = '23505';
+  end if;
+
+  select * into v_verification
+  from public.cnic_verifications as v
+  where v.profile_id = v_user_id
+    and v.front_storage_path = p_verification_document_path
+    and v.verified_at is not null;
+  v_is_verified := found;
+  if not v_is_verified then
+    raise exception 'Complete both CNIC document checks before submitting the profile.' using errcode = '22023';
+  end if;
+
+  update public.profiles set phone = btrim(p_phone) where id = v_user_id;
+  insert into public.dealers (profile_id, business_name, kind, about, status, cnic_verified)
+  values (v_user_id, btrim(p_business_name), p_kind, nullif(btrim(p_about), ''), 'approved', v_is_verified);
+  insert into public.lister_verification_documents (
+    dealer_id, storage_path, back_storage_path, portrait_storage_path
+  ) values (
+    v_user_id, p_verification_document_path,
+    case when v_is_verified then v_verification.back_storage_path else null end,
+    case when v_is_verified then v_verification.portrait_storage_path else null end
+  );
+
+  insert into public.subscriptions (dealer_id, package_code, status, period_start, period_end)
+  values (v_user_id, 'starter', 'active', v_now, v_now + interval '1 month');
+  insert into public.dealer_usage (dealer_id, period_start) values (v_user_id, v_now);
+
+  return v_user_id;
+end;
+$$;
+
+revoke all on function public.create_dealer_profile(text, text, text, text, text) from public, anon;
+grant execute on function public.create_dealer_profile(text, text, text, text, text) to authenticated;

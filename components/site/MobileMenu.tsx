@@ -2,21 +2,24 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Bell, ChevronDown, Heart, Menu, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useEffect, useId, useRef, useState } from "react";
-import { SignOutButton } from "@/components/sign-out-button";
 import type { MegaMenuGroup } from "@/components/site/MegaMenu";
-import { EnquiriesNavLink } from "@/components/enquiries-nav-link";
+import { AccountMenuSections, type AccountMenuProps } from "@/components/site/UserMenu";
 
 export type MobileMenuSection = { label: string; groups: MegaMenuGroup[] };
 
-export function MobileMenu({ isSignedIn, hasLister, isAdmin, profileInitials, sections, dealerIds, enquiryCount }: { isSignedIn: boolean; hasLister: boolean; isAdmin: boolean; profileInitials: string; sections: MobileMenuSection[]; dealerIds: string[]; enquiryCount: number }) {
+export function MobileMenu({ isSignedIn, hasLister, sections, accountMenu, savedCount, notificationCount }: { isSignedIn: boolean; hasLister: boolean; sections: MobileMenuSection[]; accountMenu: AccountMenuProps; savedCount: number; notificationCount: number }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const pathname = usePathname();
+
+  useEffect(() => { setOpen(false); }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -57,18 +60,23 @@ export function MobileMenu({ isSignedIn, hasLister, isAdmin, profileInitials, se
 
   return <>
     <div className="flex items-center gap-2 lg:hidden">
-      {isSignedIn ? <Link aria-label="View and edit profile" className="grid size-10 place-items-center rounded-full border border-brand/20 bg-brand-light text-xs font-extrabold text-brand-dark" href="/profile" title="Profile">{profileInitials || "Me"}</Link> : null}
       <button aria-controls={`${titleId}-sheet`} aria-expanded={open} aria-label={open ? "Close navigation menu" : "Open navigation menu"} className="grid size-11 place-items-center rounded-xl border border-current/20 bg-white/10 transition hover:bg-white/20" data-menu-open={open} onClick={() => setOpen((value) => !value)} ref={triggerRef} type="button">
         {open ? <X aria-hidden="true" size={21} /> : <Menu aria-hidden="true" size={21} />}
       </button>
     </div>
     {open && typeof document !== "undefined" ? createPortal(<div aria-labelledby={titleId} aria-modal="true" className="mobile-menu-sheet fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-page text-ink lg:hidden" id={`${titleId}-sheet`} ref={sheetRef} role="dialog" tabIndex={-1}>
-      <div className="flex min-h-16 items-center justify-between border-b border-line px-5">
-        <Link aria-label="Basera home" className="inline-flex" href="/" onClick={closeMenu}><Image alt="Basera" className="h-8 w-auto" height={44} src="/brand/basera-logo-horizontal.svg" width={204} /></Link>
-        <button aria-label="Close menu" className="grid size-11 place-items-center rounded-xl border border-line bg-white text-brand-dark" onClick={closeMenu} ref={closeRef} type="button"><X aria-hidden="true" size={20} /></button>
+      <div className="flex min-h-16 items-center justify-between gap-3 border-b border-line px-5">
+        <Link aria-label="Basera home" className="inline-flex min-h-11 items-center" href="/" onClick={closeMenu}><Image alt="Basera" className="h-8 w-auto" height={44} src="/brand/basera-logo-horizontal.svg" width={204} /></Link>
+        <div className="flex items-center gap-1">
+          {isSignedIn ? <>
+            <MobileUtilityLink count={savedCount} href="/saved" label="Saved homes"><Heart aria-hidden="true" size={19} /></MobileUtilityLink>
+            <MobileUtilityLink count={notificationCount} href={hasLister ? "/dealer/enquiries" : "/visits"} label="Notifications"><Bell aria-hidden="true" size={19} /></MobileUtilityLink>
+          </> : null}
+          <button aria-label="Close menu" className="grid size-11 place-items-center rounded-xl border border-line bg-white text-brand-dark" onClick={closeMenu} ref={closeRef} type="button"><X aria-hidden="true" size={20} /></button>
+        </div>
       </div>
-      <nav aria-labelledby={titleId} className="flex-1 px-5 pb-6 pt-5">
-        <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.17em] text-muted" id={titleId}>Explore Basera</h2>
+      <nav aria-labelledby={titleId} className="flex-1 px-5 pb-6 pt-4">
+        <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.17em] text-muted" id={titleId}>Browse</h2>
         <Link className="mobile-menu-row" href="/search" onClick={closeMenu}>Find a home</Link>
         {sections.map((section) => <details className="group border-b border-line" key={section.label}>
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-bold [&::-webkit-details-marker]:hidden">
@@ -80,15 +88,20 @@ export function MobileMenu({ isSignedIn, hasLister, isAdmin, profileInitials, se
             </Link>)}
           </div>
         </details>)}
-        <Link className="mobile-menu-row" href="/#how-it-works" onClick={closeMenu}>How Basera works</Link>
-        {isSignedIn ? <><Link className="mobile-menu-row" href="/profile" onClick={closeMenu}>Profile and activity</Link><Link className="mobile-menu-row" href="/saved" onClick={closeMenu}>Saved homes</Link><Link className="mobile-menu-row" href="/visits" onClick={closeMenu}>My visits</Link></> : null}
-        {hasLister ? <><EnquiriesNavLink className="mobile-menu-row" dealerIds={dealerIds} initialCount={enquiryCount} onClick={closeMenu}/><Link className="mobile-menu-row" href="/dealer/slots" onClick={closeMenu}>Viewing schedule</Link><Link className="mobile-menu-row" href="/dealer" onClick={closeMenu}>My listings</Link></> : null}
-        {isAdmin ? <Link className="mobile-menu-row" href="/admin" onClick={closeMenu}>Admin</Link> : null}
+        {hasLister ? <Link className="mobile-menu-row" href="/dealer" onClick={closeMenu}>My listings</Link> : null}
+        <Link className="mobile-menu-row" href="/#how-it-works" onClick={closeMenu}>How it works</Link>
+        {isSignedIn ? <div className="mobile-account-menu"><AccountMenuSections {...accountMenu} onNavigate={closeMenu} /></div> : null}
       </nav>
-      <div className="sticky bottom-0 grid gap-3 border-t border-line bg-page p-5 sm:grid-cols-2">
-        {isSignedIn ? <div className="flex items-center justify-center"><SignOutButton /></div> : <Link className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-white px-5 text-sm font-bold text-brand-dark" href="/login" onClick={closeMenu}>Sign in</Link>}
-        <Link className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 text-sm font-bold text-ink transition hover:brightness-95" href={hasLister ? "/dealer/new" : "/dealer/onboarding"} onClick={closeMenu}>{hasLister ? "Add a rental home" : "List my property"}</Link>
-      </div>
+      {!isSignedIn ? <div className="sticky bottom-0 grid gap-3 border-t border-line bg-page p-5 sm:grid-cols-2">
+        <Link className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-white px-5 text-sm font-bold text-brand-dark" href="/login" onClick={closeMenu}>Sign in</Link>
+        <Link className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 text-sm font-bold text-ink transition hover:brightness-95" href="/dealer/onboarding" onClick={closeMenu}>List my property</Link>
+      </div> : null}
     </div>, document.body) : null}
   </>;
+}
+
+function MobileUtilityLink({ href, label, count, children }: { href: string; label: string; count: number; children: React.ReactNode }) {
+  return <Link aria-label={count ? `${label}, ${count} updates` : label} className="mobile-utility-link" href={href} title={label}>
+    {children}{count ? <span aria-hidden="true" className="navbar-count-badge">{count > 99 ? "99+" : count}</span> : null}
+  </Link>;
 }

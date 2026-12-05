@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import { ListingCard, type ListingCardData } from "@/components/listing-card";
 import { HomeSearchForm } from "@/components/home-search-form";
-import { RealtimeRefresh } from "@/components/realtime-refresh";
+import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +15,12 @@ import { getSessionUser } from "@/lib/auth";
 
 type SearchParams = Promise<{ area?: string; type?: string; category?: string; min?: string; max?: string; beds?: string; baths?: string; furnishing?: string; amenity?: string | string[]; page?: string }>;
 const pageSize = 24;
+
+export const metadata: Metadata = {
+  title: "Rental homes in Multan",
+  description: "Search houses, flats, portions, rooms and hostels for rent across Multan, Pakistan.",
+  alternates: { canonical: "/search" },
+};
 
 const propertyTypes = new Set<Database["public"]["Enums"]["property_type"]>(["house", "portion", "flat", "room", "hostel"]);
 const searchCategories = new Set(["homes", "rooms", "hostels"] as const);
@@ -125,6 +132,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
 
   return <main className="min-h-screen text-ink">
     <SiteHeader />
+    <RefreshOnFocus />
     <div className="site-shell pb-14 pt-5 sm:pt-9">
       <div className="mx-auto max-w-5xl">
         <p className="text-xs font-bold uppercase tracking-[0.17em] text-brand">{category === "rooms" ? "Rooms for rent" : category === "hostels" ? "Hostels in Multan" : "Rental homes · Multan"}</p>
@@ -139,12 +147,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             <h2 className="text-2xl font-extrabold" id="results-title">{resultsHeading}</h2>
             <p className="mt-1 text-sm text-muted">{activeFilters.length ? activeFilters.join(" · ") : "Available rentals in Multan"}</p>
           </div>
-          {config ? <RealtimeRefresh tables={["listings"]} /> : null}
+          {config ? <span className="text-xs text-muted">Listings refresh when you return to this page.</span> : null}
         </div>
 
         {invalidRange ? <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-medium text-danger" role="alert">Your minimum rent is higher than your maximum rent. Change the amount above and search again.</div> : invalidArea ? <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-medium text-amber-900" role="status">That neighborhood is not available. Choose an area from the list and search again.</div> : loadError ? <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-medium text-amber-900" role="alert">Homes could not be loaded right now. Please try again in a moment.</div> : listings.length ? <>
           <p className="mb-4 text-sm text-muted">Showing {rangeStart}–{rangeEnd} of {totalResults} {totalResults === 1 ? "home" : "homes"}</p>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{listings.map((listing) => <ListingCard key={listing.id} listing={listing} />)}</div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{listings.map((listing, index) => <ListingCard key={listing.id} listing={listing} priority={index === 0} />)}</div>
           {pageCount > 1 ? <nav aria-label="Listings pages" className="mt-8 flex items-center justify-center gap-3">
             {page > 1 ? <Link className="rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-brand-dark transition hover:bg-brand-light" href={pageHref(page - 1)}>Previous</Link> : <span aria-disabled="true" className="rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-muted opacity-50">Previous</span>}
             <span aria-current="page" className="px-2 text-sm font-semibold text-muted">Page {page} of {pageCount}</span>

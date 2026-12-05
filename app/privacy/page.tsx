@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/site/Footer";
-import { SiteHeader } from "@/components/site-header";
+import { Navbar } from "@/components/site/Navbar";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How Basera collects, uses, stores, and protects account and CNIC verification information.",
+  alternates: { canonical: "/privacy" },
 };
 
 const sections = [
@@ -48,7 +49,7 @@ const sections = [
 
 export default function PrivacyPage() {
   return <main className="min-h-screen bg-page text-ink">
-    <SiteHeader />
+    <Navbar />
     <div className="site-shell py-10 sm:py-16">
       <article className="mx-auto max-w-4xl rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-10">
         <p className="text-xs font-bold uppercase tracking-[0.15em] text-brand">Basera · Privacy</p>
