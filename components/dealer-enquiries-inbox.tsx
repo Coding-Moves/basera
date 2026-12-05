@@ -92,7 +92,7 @@ function VisitCard({ visit }: { visit: InboxVisit }) {
   </article>;
 }
 
-export function DealerEnquiriesInbox({ visits, contacts }: { visits: InboxVisit[]; contacts: InboxContact[] }) {
+export function DealerEnquiriesInbox({ visits, contacts, hasLoadError = false }: { visits: InboxVisit[]; contacts: InboxContact[]; hasLoadError?: boolean }) {
   const [filter, setFilter] = useState<Filter>("all");
   const counts: Record<Filter, number> = {
     all: visits.length + contacts.length,
@@ -111,6 +111,6 @@ export function DealerEnquiriesInbox({ visits, contacts }: { visits: InboxVisit[
 
   return <>
     <div aria-label="Filter requests" className="flex flex-wrap gap-2" role="group">{tabs.map((tab) => <button aria-pressed={filter === tab.id} className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition ${filter === tab.id ? "border-brand bg-brand text-white" : "border-line bg-white text-brand-dark hover:bg-brand-light"}`} key={tab.id} onClick={() => setFilter(tab.id)} type="button">{tab.label}<span className={`rounded-full px-2 py-0.5 text-xs ${filter === tab.id ? "bg-white/20" : "bg-page"}`}>{counts[tab.id]}</span></button>)}</div>
-    {cards.length ? <div className="mt-5 grid gap-3 lg:grid-cols-2">{cards.map((card) => card.kind === "visit" ? <VisitCard key={`visit-${card.item.id}`} visit={card.item}/> : <ContactEnquiryCard key={`enquiry-${card.item.id}`} enquiry={card.item}/>)}</div> : <div className="mt-5 rounded-2xl border border-dashed border-line bg-white/70 p-8 text-center"><p className="font-semibold">Nothing in this inbox yet</p><p className="mt-1 text-sm text-muted">New calls, WhatsApp requests, and viewing requests will appear here.</p></div>}
+    {cards.length ? <div className="mt-5 grid gap-3 lg:grid-cols-2">{cards.map((card) => card.kind === "visit" ? <VisitCard key={`visit-${card.item.id}`} visit={card.item}/> : <ContactEnquiryCard key={`enquiry-${card.item.id}`} enquiry={card.item}/>)}</div> : <div className="mt-5 rounded-2xl border border-dashed border-line bg-white/70 p-8 text-center"><p className="font-semibold">{hasLoadError ? "Your inbox could not be loaded" : "Nothing in this inbox yet"}</p><p className="mt-1 text-sm text-muted">{hasLoadError ? "Try refreshing the page. Your requests have not been changed." : "New calls, WhatsApp requests, and viewing requests will appear here."}</p></div>}
   </>;
 }
