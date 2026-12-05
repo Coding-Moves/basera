@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BriefcaseBusiness, House, ShieldCheck } from "lucide-react";
 import { getCnicFileError, makeCnicStoragePath } from "@/lib/cnic-document";
+import { normalizePhoneNumber } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/client";
+import { InternationalPhoneField } from "@/components/international-phone-field";
 
 type ListerKind = "owner" | "dealer";
 
@@ -18,7 +20,6 @@ export function DealerOnboardingForm({ initialFullName = "", initialPhone = "" }
   const [kind, setKind] = useState<ListerKind>("owner");
   const [fullName, setFullName] = useState(initialFullName);
   const [profileName, setProfileName] = useState("");
-  const [phone, setPhone] = useState(initialPhone);
   const [about, setAbout] = useState("");
   const [cnicFile, setCnicFile] = useState<File | null>(null);
   const [error, setError] = useState("");
@@ -30,8 +31,9 @@ export function DealerOnboardingForm({ initialFullName = "", initialPhone = "" }
 
     const cleanFullName = fullName.trim();
     const cleanProfileName = profileName.trim();
-    const normalizedPhone = phone.trim();
-    const phoneDigits = normalizedPhone.replace(/\D/g, "");
+    const formData = new FormData(event.currentTarget);
+    const phoneCountry = String(formData.get("phoneCountry") ?? "PK");
+    const normalizedPhone = normalizePhoneNumber(String(formData.get("phone") ?? ""), phoneCountry);
     if (cleanFullName.length < 2 || cleanFullName.length > 120) {
       setError("Enter your full name using 2 to 120 characters.");
       return;
@@ -44,8 +46,8 @@ export function DealerOnboardingForm({ initialFullName = "", initialPhone = "" }
       setError("Add an introduction using 20 to 2,000 characters.");
       return;
     }
-    if (!/^[+\d\s().-]+$/.test(normalizedPhone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
-      setError("Enter a valid phone number, including your country code if needed.");
+    if (!normalizedPhone) {
+      setError("Enter a valid phone number for the selected country.");
       return;
     }
     if (!cnicFile) {
@@ -141,11 +143,11 @@ export function DealerOnboardingForm({ initialFullName = "", initialPhone = "" }
     <p className="rounded-xl bg-page px-4 py-3 text-sm text-muted">P0 · Simple account: browse, save homes, and request visits without creating a property profile.</p>
 
     <div className="grid gap-5 sm:grid-cols-2">
-      <label className="block text-sm font-semibold" htmlFor="lister-full-name">Your full name<input autoComplete="name" className="form-input mt-2" id="lister-full-name" maxLength={120} minLength={2} onChange={(event) => setFullName(event.target.value)} placeholder="Your legal name" required value={fullName} /></label>
-      <label className="block text-sm font-semibold" htmlFor="lister-phone">Contact phone<input autoComplete="tel" className="form-input mt-2" id="lister-phone" inputMode="tel" maxLength={32} onChange={(event) => setPhone(event.target.value)} placeholder="+92 300 1234567" required type="tel" value={phone} /></label>
+      <label className="block text-sm font-semibold" htmlFor="lister-full-name">Your full name<input autoComplete="name" className="form-input mt-2" id="lister-full-name" maxLength={120} minLength={2} onChange={(event) => setFullName(event.target.value)} placeholder="Your legal name" required value={fullName} /><span className="mt-1 block text-xs font-normal text-muted">{fullName.length}/120 characters</span></label>
+      <InternationalPhoneField id="lister-phone" label="Contact phone" required value={initialPhone} />
     </div>
-    <label className="block text-sm font-semibold" htmlFor="lister-profile-name">{kind === "owner" ? "Name renters will see" : "Business name"}<input className="form-input mt-2" id="lister-profile-name" maxLength={160} minLength={2} onChange={(event) => setProfileName(event.target.value)} placeholder={kind === "owner" ? "Your name or home profile name" : "Your rental business"} required value={profileName} /></label>
-    <label className="block text-sm font-semibold" htmlFor="lister-about">Short introduction<textarea className="form-input mt-2" id="lister-about" maxLength={2000} minLength={20} onChange={(event) => setAbout(event.target.value)} placeholder={kind === "owner" ? "Introduce yourself and the homes you manage." : "Describe your rental business and the homes you manage."} required value={about} /></label>
+    <label className="block text-sm font-semibold" htmlFor="lister-profile-name">{kind === "owner" ? "Name renters will see" : "Business name"}<input autoComplete="organization" className="form-input mt-2" id="lister-profile-name" maxLength={160} minLength={2} onChange={(event) => setProfileName(event.target.value)} placeholder={kind === "owner" ? "Your name or home profile name" : "Your rental business"} required value={profileName} /><span className="mt-1 block text-xs font-normal text-muted">{profileName.length}/160 characters</span></label>
+    <label className="block text-sm font-semibold" htmlFor="lister-about">Short introduction<textarea className="form-input mt-2" id="lister-about" maxLength={2000} minLength={20} onChange={(event) => setAbout(event.target.value)} placeholder={kind === "owner" ? "Introduce yourself and the homes you manage." : "Describe your rental business and the homes you manage."} required value={about} /><span className="mt-1 block text-xs font-normal text-muted">{about.length}/2,000 characters · minimum 20</span></label>
 
     <div className="rounded-2xl border border-line p-4">
       <label className="block text-sm font-semibold" htmlFor="lister-cnic">CNIC photo <span className="text-danger">Required</span></label>

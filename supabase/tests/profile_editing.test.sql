@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(8);
+select extensions.plan(11);
 
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -39,6 +39,18 @@ select extensions.is(
   'Homes I personally manage.',
   'owner description is saved'
 );
+select extensions.throws_ok(
+  $$select public.update_my_profile('Amir Homeowner', '03001234567', 'Amir Rentals', 'Homes I personally manage.')$$,
+  '22023',
+  'Enter a valid international contact phone number.',
+  'a lister cannot save a national number without its country code'
+);
+select extensions.throws_ok(
+  $$select public.update_my_profile('Amir Homeowner', '+1234567890123456', 'Amir Rentals', 'Homes I personally manage.')$$,
+  '22023',
+  'Enter a valid international contact phone number.',
+  'a lister cannot save more than 15 international digits'
+);
 
 select set_config('request.jwt.claim.sub', '11000000-0000-0000-0000-000000000002', true);
 select extensions.lives_ok(
@@ -49,6 +61,12 @@ select extensions.is(
   (select full_name from public.profiles where id = '11000000-0000-0000-0000-000000000002'),
   'Renter Account',
   'the renter can edit their own name'
+);
+select extensions.throws_ok(
+  $$select public.update_my_profile('Renter Account', 'letters', null, null)$$,
+  '22023',
+  'Enter a valid international contact phone number.',
+  'a simple account cannot save malformed phone text'
 );
 select extensions.is(
   (select business_name from public.dealers where profile_id = '11000000-0000-0000-0000-000000000001'),

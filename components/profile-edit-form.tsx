@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { saveProfile, type ProfileFormState } from "@/app/actions/profile";
+import { InternationalPhoneField } from "@/components/international-phone-field";
 
 const initialState: ProfileFormState = { error: null, success: false };
 
-export function ProfileEditForm({ fullName, phone, businessName, about, canEditBusiness, kind }: {
+export function ProfileEditForm({ fullName: initialFullName, phone, businessName: initialBusinessName, about: initialAbout, canEditBusiness, kind }: {
   fullName: string;
   phone: string;
   businessName: string;
@@ -14,26 +15,29 @@ export function ProfileEditForm({ fullName, phone, businessName, about, canEditB
   kind: "owner" | "dealer" | "agency" | null;
 }) {
   const [state, formAction, pending] = useActionState(saveProfile, initialState);
+  const [fullName, setFullName] = useState(initialFullName);
+  const [businessName, setBusinessName] = useState(initialBusinessName);
+  const [about, setAbout] = useState(initialAbout);
 
   return <form action={formAction} className="grid gap-5">
     <div className="grid gap-5 sm:grid-cols-2">
       <label className="grid gap-2 text-sm font-semibold text-ink" htmlFor="profile-full-name">
-        Full name
-        <input autoComplete="name" className="form-input" id="profile-full-name" maxLength={120} name="fullName" required defaultValue={fullName} />
+        <span>Full name</span>
+        <input autoComplete="name" className="form-input" id="profile-full-name" maxLength={120} minLength={2} name="fullName" onChange={(event) => setFullName(event.target.value)} placeholder="Enter your full name" required value={fullName} />
+        <span className="text-xs font-normal text-muted">{fullName.length}/120 characters</span>
       </label>
-      <label className="grid gap-2 text-sm font-semibold text-ink" htmlFor="profile-phone">
-        Phone number {!canEditBusiness ? <span className="font-normal text-muted">(optional)</span> : null}
-        <input autoComplete="tel" className="form-input" id="profile-phone" inputMode="tel" maxLength={32} name="phone" required={canEditBusiness} type="tel" defaultValue={phone} />
-      </label>
+      <InternationalPhoneField id="profile-phone" label="Phone number" required={canEditBusiness} value={phone} />
     </div>
     {canEditBusiness ? <>
       <label className="grid gap-2 text-sm font-semibold text-ink" htmlFor="profile-business-name">
-        {kind === "owner" ? "Name renters will see" : "Business name"}
-        <input className="form-input" id="profile-business-name" maxLength={160} minLength={2} name="businessName" required defaultValue={businessName} />
+        <span>{kind === "owner" ? "Name renters will see" : "Business name"}</span>
+        <input autoComplete="organization" className="form-input" id="profile-business-name" maxLength={160} minLength={2} name="businessName" onChange={(event) => setBusinessName(event.target.value)} placeholder={kind === "owner" ? "Your name or home profile name" : "Your rental business name"} required value={businessName} />
+        <span className="text-xs font-normal text-muted">{businessName.length}/160 characters · minimum 2</span>
       </label>
       <label className="grid gap-2 text-sm font-semibold text-ink" htmlFor="profile-about">
-        About your homes
-        <textarea className="form-input min-h-28 resize-y" id="profile-about" maxLength={2000} minLength={20} name="about" required defaultValue={about} />
+        <span>About your homes</span>
+        <textarea className="form-input min-h-28 resize-y" id="profile-about" maxLength={2000} minLength={20} name="about" onChange={(event) => setAbout(event.target.value)} placeholder="Tell renters about your homes, area, and what to expect." required value={about} />
+        <span className="text-xs font-normal text-muted">{about.length}/2,000 characters · minimum 20</span>
       </label>
     </> : <input name="businessName" type="hidden" value="" />}
     {state.error ? <p aria-live="polite" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">{state.error}</p> : null}
