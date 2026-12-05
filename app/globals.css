@@ -90,7 +90,7 @@ header[data-scrolled="false"] .navbar-icon-link, header[data-scrolled="false"] .
 
 /* Hero and search form */
 .home-hero { min-height: max(680px, 100svh); }
-.home-hero-image { transform: scale(1.06); }
+.home-hero-image { object-position: 50% 46%; transform: scale(1.06); }
 .hero-glow { background: radial-gradient(ellipse at 50% 32%, rgba(246,242,234,.11), transparent 55%); }
 .hero-copy { padding-top: clamp(15px, 3vh, 36px); }
 .hero-title { color: #F6F2EA; text-wrap: balance; }
@@ -240,6 +240,8 @@ input[type="file"].form-input::file-selector-button { margin-right: .85rem; bord
 @media (max-height: 700px) and (min-width: 768px) {
   .hero-scroll-cue { display: none; }
   .home-hero { min-height: 760px; }
+  /* The compact hero is shorter than the old search card; retain the original top framing. */
+  .home-hero-image { object-position: 50% 21%; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .home-hero-image { animation: hero-image-settle 8s cubic-bezier(.22,1,.36,1) both; }

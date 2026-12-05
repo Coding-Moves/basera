@@ -5,7 +5,7 @@ import { SearchCard } from "@/components/site/SearchCard";
 
 export function Hero({ areas }: { areas: { name: string; slug: string }[] }) {
   return <section aria-labelledby="home-title" className="home-hero relative isolate flex min-h-[100svh] flex-col overflow-hidden">
-    <Image alt="People relaxing together at home" className="home-hero-image absolute inset-0 -z-20 object-cover object-[50%_46%]" fetchPriority="high" fill priority sizes="100vw" src="/images/basera-home-hero.webp" />
+    <Image alt="People relaxing together at home" className="home-hero-image absolute inset-0 -z-20 object-cover" fetchPriority="high" fill priority sizes="100vw" src="/images/basera-home-hero.webp" />
     <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(6,44,35,0.72)_0%,rgba(6,44,35,0.63)_45%,rgba(6,44,35,0.82)_100%)]" />
     <div aria-hidden="true" className="hero-glow absolute inset-0 -z-10" />
     <div className="site-shell flex min-h-[100svh] w-full flex-1 flex-col px-0 pb-8 pt-24 sm:pb-10 sm:pt-28">
