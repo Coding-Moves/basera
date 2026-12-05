@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(6);
+select extensions.plan(14);
 
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -24,7 +24,9 @@ from public.areas as a where a.slug = 'bosan-road';
 insert into public.visit_slots (id, dealer_id, starts_at, ends_at, is_booked)
 values
   ('63000000-0000-0000-0000-000000000001', '61000000-0000-0000-0000-000000000001', now() + interval '2 days', now() + interval '2 days 30 minutes', false),
-  ('63000000-0000-0000-0000-000000000002', '61000000-0000-0000-0000-000000000001', now() + interval '3 days', now() + interval '3 days 30 minutes', true);
+  ('63000000-0000-0000-0000-000000000002', '61000000-0000-0000-0000-000000000001', now() + interval '3 days', now() + interval '3 days 30 minutes', true),
+  ('63000000-0000-0000-0000-000000000003', '61000000-0000-0000-0000-000000000001', now() + interval '4 days', now() + interval '4 days 30 minutes', false),
+  ('63000000-0000-0000-0000-000000000004', '61000000-0000-0000-0000-000000000001', now() + interval '5 days', now() + interval '5 days 30 minutes', false);
 insert into public.visits (id, listing_id, tenant_id, dealer_id, slot_id, status)
 values ('64000000-0000-0000-0000-000000000001', '62000000-0000-0000-0000-000000000001', '61000000-0000-0000-0000-000000000002', '61000000-0000-0000-0000-000000000001', '63000000-0000-0000-0000-000000000002', 'confirmed');
 
@@ -76,6 +78,54 @@ select extensions.throws_ok(
   '42501',
   'That request is not available to your lister team.',
   'a renter cannot mark another lister’s enquiry handled'
+);
+
+select extensions.lives_ok(
+  $$select public.book_visit('63000000-0000-0000-0000-000000000001', '62000000-0000-0000-0000-000000000001', '  I would like to see this home.  ')$$,
+  'a renter can book a future slot for another owner’s home'
+);
+select extensions.is(
+  (select note from public.visits where slot_id = '63000000-0000-0000-0000-000000000001'),
+  'I would like to see this home.',
+  'booking trims the optional note before saving it'
+);
+select extensions.is(
+  (select is_booked from public.visit_slots where id = '63000000-0000-0000-0000-000000000001'),
+  true,
+  'a successful booking marks its slot as taken'
+);
+select extensions.throws_ok(
+  $$select public.book_visit('63000000-0000-0000-0000-000000000001', '62000000-0000-0000-0000-000000000001', null)$$,
+  '23505',
+  'That visit slot is no longer available.',
+  'a second renter request cannot take an already booked slot'
+);
+select extensions.throws_ok(
+  $$select public.book_visit('63000000-0000-0000-0000-000000000004', '62000000-0000-0000-0000-000000000001', repeat('x', 1001))$$,
+  '23514',
+  'new row for relation "visits" violates check constraint "visits_note_check"',
+  'the database rejects a note longer than the form limit'
+);
+select extensions.is(
+  (select is_booked from public.visit_slots where id = '63000000-0000-0000-0000-000000000004'),
+  false,
+  'a rejected booking leaves its slot open'
+);
+
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.role', 'authenticated', true);
+select set_config('request.jwt.claim.sub', '61000000-0000-0000-0000-000000000001', true);
+select extensions.throws_ok(
+  $$select public.book_visit('63000000-0000-0000-0000-000000000003', '62000000-0000-0000-0000-000000000001', null)$$,
+  '42501',
+  'You cannot book a visit for a listing you manage.',
+  'an owner cannot book a visit for their own listing'
+);
+select extensions.is(
+  (select is_booked from public.visit_slots where id = '63000000-0000-0000-0000-000000000003'),
+  false,
+  'a rejected owner request leaves the slot open'
 );
 
 reset role;
