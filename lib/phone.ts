@@ -26,6 +26,14 @@ export function normalizePhoneNumber(value: string, country: string): string | n
   return number.number;
 }
 
+export function normalizeInternationalPhoneNumber(value: string): string | null {
+  const input = value.trim();
+  if (!input || input.length > 32 || !input.startsWith("+") || !/^\+[0-9().\s-]+$/.test(input)) return null;
+  const number = parsePhoneNumberFromString(input, { extract: false });
+  if (!number?.isValid() || number.number.length > 16) return null;
+  return number.number;
+}
+
 export function phoneInputFromStoredValue(value: string, fallbackCountry = DEFAULT_PHONE_COUNTRY): {
   country: CountryCode;
   nationalNumber: string;
