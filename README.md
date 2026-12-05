@@ -10,7 +10,7 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses N
 - Admins can manage payment workflows and suspend profiles when needed. The first admin must be bootstrapped by a trusted operator in Supabase.
 - The UI subscribes to listing, enquiry, visit and visit-slot changes. Realtime subscriptions and contact visibility are controlled by the hosted database migrations and row-level security.
 
-The public pricing page describes the free Starter package, which allows up to ten active listings. Paid packages and checkout are not available yet. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
+The public pricing page shows the seeded monthly plan prices: Starter is free for up to ten active listings; Standard is Rs 2,500 for 20 slots; Pro is Rs 6,000 for 50 slots; and Agency is Rs 15,000 with no listing cap and five team accounts. Checkout and payment methods are not available yet, so these paid plans cannot currently be activated. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
 
 The original [MVP overview PDF](docs/Basera-Project-Overview.pdf) is kept with the repository’s internal project documents. Its proposed features and prices are not a statement that every proposal is implemented.
 
@@ -23,7 +23,7 @@ Basera is an installable web app. Open the HTTPS site on your phone; Android Chr
 - **Web app:** Next.js 15 App Router, React, TypeScript and Tailwind CSS.
 - **Data and identity:** Supabase Postgres, email/password Auth, Storage and Realtime.
 - **Hosting:** Vercel.
-- **Payments:** paid plans and checkout are deferred; future invoice/challan payments require a merchant payment gateway.
+- **Payments:** the plan catalog and prices are visible, but paid checkout is deferred; future invoice/challan payments require a merchant payment gateway.
 - **Launch area:** Multan only. Phone OTP and social sign-in are not used.
 
 ```text
