@@ -24,8 +24,8 @@ const rentalGroups: MegaMenuGroup[] = [
     { title: "Rs 60,000 and up", description: "See higher-budget homes", href: "/search?category=homes&min=60000", icon: "price" },
   ] },
   { title: "Plan your search", entries: [
-    { title: "How Basera works", description: "From choosing an area to arranging a visit", href: "/docs", icon: "visit" },
-    { title: "Photos and details", description: "Know what to compare in a listing", href: "/docs", icon: "camera" },
+    { title: "How Basera works", description: "From choosing an area to arranging a visit", href: "/#how-it-works", icon: "visit" },
+    { title: "Photos and details", description: "Know what to compare in a listing", href: "/#photos-heading", icon: "camera" },
   ] },
 ];
 
@@ -41,17 +41,14 @@ const areaGroups: MegaMenuGroup[] = [
 const listerGroups: MegaMenuGroup[] = [
   { title: "Get started", entries: [
     { title: "List a property", description: "Create a home listing with photos", href: "/dealer/onboarding", icon: "post" },
-    { title: "Packages and pricing", description: "See the current proposal for homeowners", href: "/#packages", icon: "package" },
-    { title: "Publishing your home", description: "Choose when a complete listing appears in search", href: "/docs", icon: "post" },
+    { title: "Packages and pricing", description: "Compare the free plan and partnership options", href: "/pricing", icon: "package" },
+    { title: "Publishing your home", description: "Complete your profile and publish a home", href: "/dealer/onboarding", icon: "post" },
   ] },
   { title: "Manage your homes", entries: [
     { title: "My listings", description: "Manage drafts, listings, visits and requests", href: "/dealer", icon: "owner" },
     { title: "Enquiries inbox", description: "Reply to calls, WhatsApp and visit requests", href: "/dealer/enquiries", icon: "visit" },
     { title: "Viewing schedule", description: "Add or remove open times for visits", href: "/dealer/slots", icon: "visit" },
     { title: "Sign in to Basera", description: "Use one account to find or list homes", href: "/login", icon: "shield" },
-  ] },
-  { title: "Need a hand?", entries: [
-    { title: "Basera guide", description: "Learn how to list and manage a rental home", href: "/docs", icon: "visit" },
   ] },
 ];
 
@@ -89,7 +86,7 @@ export async function Navbar({ overlayOnTop = false }: { overlayOnTop?: boolean 
       <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/search">Find a home</Link>
       <MegaMenu groups={areaGroups} label="Areas" />
       <MegaMenu groups={listerGroups} label="For owners" />
-      <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/docs">About</Link>
+      <Link className="navbar-link rounded-xl px-3 py-2.5 text-sm font-semibold transition" href="/#how-it-works">How it works</Link>
     </nav>
     <div className="ml-auto hidden items-center gap-2 lg:flex">
       {user ? <>

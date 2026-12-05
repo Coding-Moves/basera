@@ -8,27 +8,25 @@ export function PackagesTeaser() {
     <div className="site-content">
       <div className="mx-auto max-w-2xl text-center">
         <ScrollReveal>
-          <p className="eyebrow">For homeowners</p>
-          <h2 className="section-heading mt-3" id="packages-heading">A plan for every portfolio.</h2>
-          <p className="section-copy mt-4">Review the current Basera package options before you decide how to list.</p>
+          <p className="eyebrow">Free to get started</p>
+          <h2 className="section-heading mt-3" id="packages-heading">Find a home or list one, free.</h2>
+          <p className="section-copy mt-4">Renters can browse and contact listers for free. Owners and property dealers can publish up to ten active homes.</p>
         </ScrollReveal>
       </div>
-      <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mx-auto mt-9 grid max-w-md gap-4">
         {packagePlans.map((plan, index) => {
-          const featured = plan.name === "Pro";
           return <ScrollReveal className="h-full" delay={index * 60} key={plan.name}>
-          <article className={`package-card h-full ${featured ? "package-card-featured" : ""}`}>
-            {featured ? <span className="package-ribbon">Most popular</span> : null}
+          <article className="package-card h-full">
             <p className="text-sm font-bold text-brand">{plan.name}</p>
             <p className="mt-3 text-3xl font-extrabold tracking-tight text-ink">{plan.price}</p>
             <p className="mt-3 flex items-start gap-2 text-sm leading-6 text-muted"><Check aria-hidden="true" className="mt-1 shrink-0 text-brand" size={16} />{plan.detail}</p>
-            <Link className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand transition hover:gap-3" href="/dealer/onboarding">Get started <ArrowRight aria-hidden="true" size={16} /></Link>
+            <Link className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand transition hover:gap-3" href="/dealer/onboarding">List a home <ArrowRight aria-hidden="true" size={16} /></Link>
           </article>
         </ScrollReveal>;
         })}
       </div>
-      <p className="mt-4 text-center text-xs leading-5 text-muted">These are the current proposed prices and limits. They are not a live purchase offer, and online checkout is not available yet.</p>
-      <div className="mt-5 text-center"><Link className="text-sm font-bold text-brand hover:underline" href="/docs">Compare package details</Link></div>
+      <p className="mx-auto mt-4 max-w-2xl text-center text-xs leading-5 text-muted">Paid plans and online payments are not available yet. We’ll add them after Basera has an affordable merchant payment connection.</p>
+      <div className="mt-5 text-center"><Link className="text-sm font-bold text-brand hover:underline" href="/pricing">Compare package details</Link></div>
     </div>
   </section>;
 }
