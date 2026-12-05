@@ -61,19 +61,27 @@ export function NewListingForm({ areas, listers }: { areas: Area[]; listers: Lis
   function addPhotos(files: File[]) {
     const next = [...selectedPhotos];
     const keys = new Set(next.map((file) => `${file.name}:${file.size}:${file.lastModified}`));
-    let skipped = 0;
+    let unsupported = false;
+    let overLimit = false;
     for (const file of files) {
       const key = `${file.name}:${file.size}:${file.lastModified}`;
       if (keys.has(key)) continue;
+      if (!allowedImageTypes.has(file.type) || file.size > 5 * 1024 * 1024) {
+        unsupported = true;
+        continue;
+      }
       if (next.length === 12) {
-        skipped += 1;
+        overLimit = true;
         continue;
       }
       keys.add(key);
       next.push(file);
     }
     replacePhotos(next, false);
-    setError(skipped ? "A listing can have at most 12 photos. Extra files were not added." : "");
+    setError([
+      unsupported ? "Some files were skipped. Use JPG, PNG or WebP images up to 5 MB each." : "",
+      overLimit ? "A listing can have at most 12 photos." : "",
+    ].filter(Boolean).join(" "));
     if (photoInput.current) photoInput.current.value = "";
   }
 
