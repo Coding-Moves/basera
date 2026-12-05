@@ -116,8 +116,8 @@ select extensions.is(
 );
 select extensions.is(
   (select listings_limit from public.packages where code = 'starter'),
-  5,
-  'the free Starter package allows five active listings'
+  10,
+  'the free Starter package allows ten active listings'
 );
 select extensions.lives_ok(
   $$select public.book_visit('54000000-0000-0000-0000-000000000001', '52000000-0000-0000-0000-000000000002', null)$$,
