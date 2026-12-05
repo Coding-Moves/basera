@@ -219,8 +219,8 @@ export async function POST(request: NextRequest) {
 
       send({ step: "verifying_both_sides", state: "started" });
       const recognized = await recognizeSides(first, second);
-      const firstSide = classifyCnicSide(recognized.front.text);
-      const secondSide = classifyCnicSide(recognized.back.text);
+      const firstSide = classifyCnicSide(recognized.front.text, recognized.front.evidence);
+      const secondSide = classifyCnicSide(recognized.back.text, recognized.back.evidence);
       const orientationFailure = getOrientationFailure(firstSide, secondSide);
       if (orientationFailure) throw orientationFailure;
       const front = firstSide === "front" ? recognized.front : recognized.back;
