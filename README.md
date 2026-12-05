@@ -10,9 +10,9 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses N
 - Admins can manage payment workflows and suspend profiles when needed. The first admin must be bootstrapped by a trusted operator in Supabase.
 - The UI subscribes to listing, enquiry, visit and visit-slot changes. Realtime subscriptions and contact visibility are controlled by the hosted database migrations and row-level security.
 
-Package payments and plan selection are not yet built. The free Starter package allows up to five active listings. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
+Paid packages and plan selection are not yet built. The free Starter package allows up to ten active listings. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
 
-The project documentation is available in the in-app [Docs section](/docs). The supplied [MVP overview PDF](public/docs/Basera-Project-Overview.pdf) describes planned features and package prices; it is not a statement that every proposal is implemented.
+The supplied [MVP overview PDF](public/docs/Basera-Project-Overview.pdf) describes planned features and package prices; it is not a statement that every proposal is implemented.
 
 ## Install on a phone
 
@@ -23,11 +23,11 @@ Basera is an installable web app. Open the HTTPS site on your phone; Android Chr
 - **Web app:** Next.js 15 App Router, React, TypeScript and Tailwind CSS.
 - **Data and identity:** Supabase Postgres, email/password Auth, Storage and Realtime.
 - **Hosting:** Vercel.
-- **Payments:** manual JazzCash/Easypaisa receipt review remains planned; there is no payment gateway or checkout yet.
+- **Payments:** paid plans and checkout are deferred; future invoice/challan payments require a merchant payment gateway.
 - **Launch area:** Multan only. Phone OTP and social sign-in are not used.
 
 ```text
-app/                         Routes, docs and global styles
+app/                         Routes and global styles
 components/                  Auth, renter, owner and realtime UI
 lib/supabase/                Browser, server, middleware clients and database types
 supabase/migrations/         Versioned schema, policies and workflows
