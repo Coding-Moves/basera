@@ -39,6 +39,32 @@ create policy cnic_verifications_read_owner_or_admin
   for select to authenticated
   using (profile_id = (select auth.uid()) or (select private.current_user_is_admin()));
 
+-- Keep every saved side and portrait protected from owner-side cleanup. The
+-- older policy only protected lister_verification_documents.storage_path.
+drop policy if exists verification_docs_delete_own_unreferenced_folder on storage.objects;
+create policy verification_docs_delete_own_unreferenced_folder
+  on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'verification-docs'
+    and (
+      (select private.current_user_is_admin())
+      or (
+        (storage.foldername(name))[1] = (select auth.uid())::text
+        and not exists (
+          select 1 from public.lister_verification_documents as d
+          where d.dealer_id = (select auth.uid())
+            and storage.objects.name in (d.storage_path, d.back_storage_path, d.portrait_storage_path)
+        )
+        and not exists (
+          select 1 from public.cnic_verifications as v
+          where v.profile_id = (select auth.uid())
+            and storage.objects.name in (v.front_storage_path, v.back_storage_path, v.portrait_storage_path)
+        )
+      )
+    )
+  );
+
 create or replace function public.complete_cnic_verification(
   p_profile_id uuid,
   p_cnic_number text,
@@ -209,6 +235,9 @@ begin
     and v.front_storage_path = p_verification_document_path
     and v.verified_at is not null;
   v_is_verified := found;
+  if not v_is_verified then
+    raise exception 'Complete both CNIC document checks before submitting the profile.' using errcode = '22023';
+  end if;
 
   update public.profiles set phone = btrim(p_phone) where id = v_user_id;
   insert into public.dealers (profile_id, business_name, kind, about, status, cnic_verified)

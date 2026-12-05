@@ -47,7 +47,7 @@ npm run dev
 
 Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `.env.local` before trying auth or data flows. The public landing page and configuration states can render without them. The anon key is intended for browser use and is constrained by RLS. Never expose `SUPABASE_SERVICE_ROLE_KEY` in browser code.
 
-CNIC document checks run on the Node.js server with `sharp`, `pdf-to-img`, and Tesseract.js. English OCR data is bundled in the app; CNIC images are not sent to a hosted OCR or language-model API. Set `CNIC_FINGERPRINT_SECRET` to a random value of at least 32 characters (`openssl rand -hex 32`) in local and deployment secrets. The server uses it to create a unique HMAC fingerprint for duplicate checks. `CNIC_MIN_LAPLACIAN_VARIANCE` can tune blur detection; calibrate it with representative, consented CNIC samples before production. These automated checks do not contact NADRA or perform biometric matching.
+CNIC document checks run on the Node.js server with `sharp`, `pdf-to-img`, and Tesseract.js. English OCR data is bundled in the app; CNIC images are not sent to a hosted OCR or language-model API. Set `CNIC_FINGERPRINT_SECRET` to a random value of at least 32 characters (`openssl rand -hex 32`) in local and deployment secrets. The server uses it to create a unique HMAC fingerprint for duplicate checks. Environments connected to the same database must use the same secret so a CNIC cannot produce different fingerprints across environments. `CNIC_MIN_LAPLACIAN_VARIANCE` can tune blur detection; calibrate it with representative, consented CNIC samples before production. These automated checks do not contact NADRA or perform biometric matching.
 
 ## Database development
 
