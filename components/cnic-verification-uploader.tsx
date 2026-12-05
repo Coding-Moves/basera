@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { AlertTriangle, BadgeCheck, Check, FileText, ImagePlus, LoaderCircle, ShieldCheck, Upload } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { getCnicFileError, makeCnicStoragePath } from "@/lib/cnic-document";
@@ -117,6 +118,7 @@ export function CnicVerificationUploader({
   const [failure, setFailure] = useState<VerificationError | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [inlineError, setInlineError] = useState("");
+  const [privacyConsent, setPrivacyConsent] = useState(false);
 
   function selectMode(nextMode: "images" | "pdf") {
     if (busy) return;
@@ -219,6 +221,11 @@ export function CnicVerificationUploader({
     if (invalidFile) {
       const fileError = getCnicFileError(invalidFile) ?? "Choose a supported CNIC file.";
       setInlineError(fileError);
+      return;
+    }
+
+    if (!privacyConsent) {
+      setInlineError("Read the Privacy Policy and confirm consent before uploading your CNIC.");
       return;
     }
 
@@ -329,6 +336,14 @@ export function CnicVerificationUploader({
 
     <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-muted"><ShieldCheck aria-hidden="true" className="mt-0.5 shrink-0 text-brand" size={15} /> CNIC images and extracted details stay private. Automated document checks do not contact NADRA or perform biometric matching.</p>
     {inlineError ? <p aria-live="polite" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{inlineError}</p> : null}
+
+    <div className="mt-4 rounded-xl border border-line bg-white p-3">
+      <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-ink">
+        <input checked={privacyConsent} className="mt-1 size-4 accent-brand" disabled={busy} onChange={(event) => setPrivacyConsent(event.target.checked)} type="checkbox" />
+        <span>I agree to Basera processing my CNIC images and extracted details for this document check and duplicate check.</span>
+      </label>
+      <p className="ml-7 mt-1 text-xs leading-5 text-muted">Read the <Link className="font-semibold text-brand underline underline-offset-2" href="/privacy">Privacy Policy</Link> before uploading.</p>
+    </div>
 
     <button className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark disabled:cursor-wait disabled:opacity-60" disabled={busy} onClick={() => void verify()} type="button">
       {busy ? <><LoaderCircle aria-hidden="true" className="animate-spin" size={17} /> Checking CNIC…</> : <><Upload aria-hidden="true" size={17} /> {result ? "Verify replacement CNIC" : "Upload and verify CNIC"}</>}
