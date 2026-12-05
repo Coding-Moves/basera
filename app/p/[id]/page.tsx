@@ -8,20 +8,21 @@ import { ListingViewTracker } from "@/components/listing-view-tracker";
 import { ListingCard, type ListingCardData } from "@/components/listing-card";
 import { VisitBooker } from "@/components/visit-booker";
 import { RetryNotice } from "@/components/retry-notice";
-import { RealtimeRefresh } from "@/components/realtime-refresh";
+import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import { createClient } from "@/lib/supabase/server";
 import { getListerContexts, getProfile, getSessionUser } from "@/lib/auth";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { amenityOptions, furnishingOptions } from "@/lib/listing-filters";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 type ListingPageProps = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: ListingPageProps): Promise<Metadata> {
   const { id } = await params;
-  if (!getSupabasePublicConfig()) return { title: "Rental home | Basera" };
+  if (!getSupabasePublicConfig()) return { title: "Rental home | Basera", alternates: { canonical: null }, robots: { index: false, follow: true } };
   const supabase = await createClient();
   const { data: listing } = await supabase.from("active_listings").select("id, title, about, area_id, rent").eq("id", id).maybeSingle();
-  if (!listing) return { title: "Home no longer available | Basera", description: "Browse current rental homes on Basera." };
+  if (!listing) return { title: "Home no longer available | Basera", description: "Browse current rental homes on Basera.", alternates: { canonical: null }, robots: { index: false, follow: true } };
   const [{ data: area }, { data: photo }] = await Promise.all([
     supabase.from("areas").select("name").eq("id", listing.area_id).maybeSingle(),
     supabase.from("listing_photos").select("path").eq("listing_id", listing.id).order("sort").limit(1).maybeSingle(),
@@ -32,7 +33,8 @@ export async function generateMetadata({ params }: ListingPageProps): Promise<Me
   return {
     title,
     description,
-    openGraph: { title, description, type: "article", images: image ? [{ url: image }] : [] },
+    alternates: { canonical: absoluteSiteUrl(`/p/${listing.id}`) },
+    openGraph: { title, description, type: "article", url: absoluteSiteUrl(`/p/${listing.id}`), images: image ? [{ url: image }] : [] },
     twitter: { card: image ? "summary_large_image" : "summary", title, description, images: image ? [image] : [] },
   };
 }
@@ -75,11 +77,11 @@ export default async function ListingPage({ params }: ListingPageProps) {
   const furnishing = furnishingOptions.find((option) => option.value === listing.furnishing)?.label ?? listing.furnishing;
   const amenities = listing.amenities.map((key) => amenityOptions.find((option) => option.value === key)?.label ?? key);
 
-  return <main className="min-h-screen text-ink"><ListingViewTracker listingId={listing.id} /><SiteHeader /><div className="site-shell pb-14 pt-4 sm:pt-6"><div className="mb-4 flex items-center justify-between gap-3"><p className="text-sm text-muted">{area?.name ?? "Multan"}, Multan</p><RealtimeRefresh tables={["listings", "visit_slots"]} /></div><ListingPhotoGallery photos={photoUrls} title={listing.title} /><div className="mt-7 flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">{listing.type} for rent</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{listing.title}</h1><p className="mt-3 flex items-center gap-2 text-sm text-muted"><MapPin aria-hidden="true" size={16} />{area?.name ?? "Multan"}, Multan <span aria-hidden="true">·</span> Exact street address shared privately</p></div><p className="shrink-0 text-2xl font-extrabold text-brand-dark">Rs {listing.rent.toLocaleString()}<span className="ml-1 text-sm font-semibold text-muted">/ month</span></p></div>
+  return <main className="min-h-screen text-ink"><ListingViewTracker listingId={listing.id} /><SiteHeader /><RefreshOnFocus/><div className="site-shell pb-14 pt-4 sm:pt-6"><div className="mb-4 flex items-center justify-between gap-3"><p className="text-sm text-muted">{area?.name ?? "Multan"}, Multan</p><span className="text-xs text-muted">Availability refreshes when you return.</span></div><ListingPhotoGallery photos={photoUrls} title={listing.title} /><div className="mt-7 flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">{listing.type} for rent</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{listing.title}</h1><p className="mt-3 flex items-center gap-2 text-sm text-muted"><MapPin aria-hidden="true" size={16} />{area?.name ?? "Multan"}, Multan <span aria-hidden="true">·</span> Exact street address shared privately</p></div><p className="shrink-0 text-2xl font-extrabold text-brand-dark">Rs {listing.rent.toLocaleString()}<span className="ml-1 text-sm font-semibold text-muted">/ month</span></p></div>
     <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]"><div className="order-2 min-w-0 lg:order-1"><section><h2 className="text-xl font-bold">Home details</h2><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4"><div className="rounded-2xl bg-white p-4"><p className="text-xs text-muted">Advance</p><p className="mt-1 font-bold">Rs {listing.advance.toLocaleString()}</p></div><div className="rounded-2xl bg-white p-4"><p className="text-xs text-muted">Bedrooms</p><p className="mt-1 inline-flex items-center gap-1 font-bold"><BedDouble aria-hidden="true" size={16} />{listing.beds}</p></div><div className="rounded-2xl bg-white p-4"><p className="text-xs text-muted">Bathrooms</p><p className="mt-1 font-bold">{listing.baths}</p></div><div className="rounded-2xl bg-white p-4"><p className="text-xs text-muted">Furnishing</p><p className="mt-1 font-bold">{furnishing}</p></div>{listing.size_text ? <div className="rounded-2xl bg-white p-4"><p className="text-xs text-muted">Approximate area</p><p className="mt-1 font-bold">{listing.size_text}</p></div> : null}</div></section>
       {amenities.length ? <section className="mt-8"><h2 className="text-lg font-bold">Home features</h2><ul className="mt-3 flex flex-wrap gap-2">{amenities.map((item) => <li className="rounded-full bg-brand-light px-3 py-2 text-sm font-semibold text-brand-dark" key={item}>{item}</li>)}</ul></section> : null}
       <section className="mt-8"><h2 className="text-lg font-bold">About this home</h2><p className="mt-3 whitespace-pre-wrap leading-7 text-muted">{listing.about || "The owner has not added a description yet."}</p></section>
-      <section className="mt-8 rounded-2xl border border-line bg-white p-5"><h2 className="text-lg font-bold">About the {dealer?.kind === "agency" ? "agency" : dealer?.kind === "owner" ? "owner" : "property dealer"}</h2><p className="mt-2 font-semibold">{dealer?.business_name ?? "Basera member"}</p>{dealer?.about ? <p className="mt-1 text-sm leading-6 text-muted">{dealer.about}</p> : null}{dealer?.profile_id && dealer.status === "approved" ? <Link className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-line px-3 py-2 text-sm font-bold text-brand-dark transition hover:bg-brand-light" href={`/lister/${dealer.profile_id}`}>View public profile</Link> : null}<p className="mt-3 text-xs text-muted">Posted {new Date(listing.published_at ?? listing.created_at).toLocaleDateString("en-PK", { dateStyle: "medium" })}</p></section>
+      <section className="mt-8 rounded-2xl border border-line bg-white p-5"><h2 className="text-lg font-bold">About the {dealer?.kind === "agency" ? "agency" : dealer?.kind === "owner" ? "owner" : "property dealer"}</h2><p className="mt-2 font-semibold">{dealer?.business_name ?? "Basera member"}</p>{dealer?.about ? <p className="mt-1 text-sm leading-6 text-muted">{dealer.about}</p> : null}{dealer?.profile_id && dealer.status === "approved" ? <Link className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-line px-3 py-2 text-sm font-bold text-brand-dark transition hover:bg-brand-light" href={`/lister/${dealer.profile_id}`}>View public profile</Link> : null}<p className="mt-3 text-xs text-muted">Posted {new Date(listing.published_at ?? listing.created_at).toLocaleDateString("en-PK", { dateStyle: "medium" })}</p></section>
       <ReportListingForm isOwnListing={isOwnListing} listingId={listing.id} /></div>
       <aside className="order-1 space-y-4 self-start lg:sticky lg:top-24 lg:order-2"><div className="rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6"><p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Interested in this home?</p><ListingActions initialPhone={profile?.phone ?? ""} initialSaved={saved} isOwnListing={isOwnListing} listingId={listing.id} listingTitle={listing.title} nextPath={`/p/${listing.id}`} /></div>{!isOwnListing ? slotsError ? <RetryNotice href={`/p/${listing.id}`} message="Viewing times could not be checked. Refresh this home before requesting a visit."/> : <VisitBooker listingId={listing.id} slots={slots ?? []} /> : <p className="rounded-2xl bg-white p-4 text-sm leading-6 text-muted">Viewing requests are available for other homes.</p>}</aside></div></div></main>;
 }

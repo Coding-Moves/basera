@@ -71,7 +71,7 @@ export function HomeSearchForm({ areas, initialValues = {} }: { areas: Area[]; i
     }
   }
 
-  return <form action="/search" className="rounded-2xl border border-white/80 bg-white/[0.97] p-4 text-ink shadow-[0_18px_54px_rgba(10,31,39,0.28)] backdrop-blur-xl sm:rounded-3xl sm:p-6 lg:p-7" method="get" onSubmit={submit}>
+  return <form action="/search" className="rounded-2xl border border-white/80 bg-white/[0.97] p-4 text-ink shadow-[0_18px_54px_rgba(10,31,39,0.28)] sm:rounded-3xl sm:p-6 lg:p-7" method="get" onSubmit={submit}>
     <input name="category" type="hidden" value={category} />
     <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
       <div>
