@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     "/api/kyc/verify": [
       "./node_modules/@img/sharp-linux-x64/**/*",
       "./node_modules/@img/sharp-libvips-linux-x64/**/*",
+      "./node_modules/@tesseract.js-data/eng/**/*",
     ],
   },
   async redirects() {
