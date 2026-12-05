@@ -68,6 +68,54 @@ $$;
 revoke all on function public.create_dealer_profile(text, text, text, text, text) from public, anon;
 grant execute on function public.create_dealer_profile(text, text, text, text, text) to authenticated;
 
+create or replace function public.update_lister_verification(
+  p_phone text,
+  p_verification_document_path text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := (select auth.uid());
+begin
+  if v_user_id is null then
+    raise exception 'Sign in before updating lister verification.' using errcode = '42501';
+  end if;
+  if nullif(btrim(p_phone), '') is null or btrim(p_phone) !~ '^[+][1-9][0-9]{6,14}$' then
+    raise exception 'Enter a valid international contact phone number.' using errcode = '22023';
+  end if;
+  if p_verification_document_path is null
+     or (storage.foldername(p_verification_document_path))[1] is distinct from v_user_id::text
+     or not exists (
+       select 1 from storage.objects as o
+       where o.bucket_id = 'verification-docs'
+         and o.name = p_verification_document_path
+         and (storage.foldername(o.name))[1] = v_user_id::text
+     ) then
+    raise exception 'Upload your own CNIC photo before submitting the profile.' using errcode = '22023';
+  end if;
+
+  update public.dealers
+  set updated_at = now()
+  where profile_id = v_user_id and status = 'pending';
+  if not found then
+    raise exception 'Only a pending lister profile can update its verification photo.' using errcode = '42501';
+  end if;
+
+  update public.profiles set phone = btrim(p_phone) where id = v_user_id;
+  insert into public.lister_verification_documents (dealer_id, storage_path)
+  values (v_user_id, p_verification_document_path)
+  on conflict (dealer_id) do update set
+    storage_path = excluded.storage_path,
+    updated_at = now();
+end;
+$$;
+
+revoke all on function public.update_lister_verification(text, text) from public, anon;
+grant execute on function public.update_lister_verification(text, text) to authenticated;
+
 create or replace function public.update_my_profile(
   p_full_name text,
   p_phone text,
