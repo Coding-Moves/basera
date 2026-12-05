@@ -21,7 +21,7 @@ where profile_id = '51000000-0000-0000-0000-000000000001';
 insert into public.subscriptions (dealer_id, package_code, status, period_start, period_end)
 values ('51000000-0000-0000-0000-000000000001', 'starter', 'active', date_trunc('second', now()), now() + interval '1 month');
 insert into public.dealer_usage (dealer_id, period_start, listings_used)
-values ('51000000-0000-0000-0000-000000000001', date_trunc('second', now()), 4);
+values ('51000000-0000-0000-0000-000000000001', date_trunc('second', now()), 9);
 
 insert into public.listings (id, dealer_id, title, type, area_id, rent, status, published_at)
 select '52000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001',
@@ -33,11 +33,11 @@ select '52000000-0000-0000-0000-000000000002', '51000000-0000-0000-0000-00000000
 from public.areas as a where a.slug = 'bosan-road';
 insert into public.listings (id, dealer_id, title, type, area_id, rent, status)
 select '52000000-0000-0000-0000-000000000003', '51000000-0000-0000-0000-000000000001',
-       'Fifth Starter listing', 'house', a.id, 50000, 'draft'
+       'Tenth Starter listing', 'house', a.id, 50000, 'draft'
 from public.areas as a where a.slug = 'bosan-road';
 insert into public.listings (id, dealer_id, title, type, area_id, rent, status)
 select '52000000-0000-0000-0000-000000000004', '51000000-0000-0000-0000-000000000001',
-       'Sixth Starter listing', 'house', a.id, 52000, 'draft'
+       'Eleventh Starter listing', 'house', a.id, 52000, 'draft'
 from public.areas as a where a.slug = 'bosan-road';
 insert into public.listings (id, dealer_id, title, type, area_id, rent, status, published_at)
 select fixture.id, '51000000-0000-0000-0000-000000000001', fixture.title,
@@ -45,7 +45,12 @@ select fixture.id, '51000000-0000-0000-0000-000000000001', fixture.title,
 from (values
   ('52000000-0000-0000-0000-000000000005'::uuid, 'Existing active listing two'),
   ('52000000-0000-0000-0000-000000000006'::uuid, 'Existing active listing three'),
-  ('52000000-0000-0000-0000-000000000007'::uuid, 'Existing active listing four')
+  ('52000000-0000-0000-0000-000000000007'::uuid, 'Existing active listing four'),
+  ('52000000-0000-0000-0000-000000000008'::uuid, 'Existing active listing five'),
+  ('52000000-0000-0000-0000-000000000009'::uuid, 'Existing active listing six'),
+  ('52000000-0000-0000-0000-000000000010'::uuid, 'Existing active listing seven'),
+  ('52000000-0000-0000-0000-000000000011'::uuid, 'Existing active listing eight'),
+  ('52000000-0000-0000-0000-000000000012'::uuid, 'Existing active listing nine')
 ) as fixture(id, title)
 cross join public.areas as a
 where a.slug = 'bosan-road';
@@ -116,8 +121,8 @@ select extensions.is(
 );
 select extensions.is(
   (select listings_limit from public.packages where code = 'starter'),
-  5,
-  'the free Starter package allows five active listings'
+  10,
+  'the free Starter package allows ten active listings'
 );
 select extensions.lives_ok(
   $$select public.book_visit('54000000-0000-0000-0000-000000000001', '52000000-0000-0000-0000-000000000002', null)$$,
@@ -145,24 +150,24 @@ select extensions.throws_ok(
 select set_config('request.jwt.claim.sub', '51000000-0000-0000-0000-000000000001', true);
 select extensions.lives_ok(
   $$select public.publish_listing('52000000-0000-0000-0000-000000000003')$$,
-  'a dealer can publish the fifth listing on the free plan'
+  'a dealer can publish the tenth listing on the free plan'
 );
 select extensions.is(
   (select count(*) from public.listings
     where dealer_id = '51000000-0000-0000-0000-000000000001' and status = 'active'),
-  5::bigint,
-  'the account now has exactly five active listings'
+  10::bigint,
+  'the account now has exactly ten active listings'
 );
 select extensions.is(
   (select listings_used from public.dealer_usage where dealer_id = '51000000-0000-0000-0000-000000000001'),
-  5,
-  'publishing the fifth listing uses the fifth Starter slot'
+  10,
+  'publishing the tenth listing uses the tenth Starter slot'
 );
 select extensions.throws_ok(
   $$select public.publish_listing('52000000-0000-0000-0000-000000000004')$$,
   '23514',
   'The active package has no listing slots left.',
-  'a dealer cannot publish a sixth listing on the free plan'
+  'a dealer cannot publish an eleventh listing on the free plan'
 );
 
 reset role;

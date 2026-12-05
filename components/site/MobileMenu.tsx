@@ -80,7 +80,7 @@ export function MobileMenu({ isSignedIn, hasLister, isAdmin, profileInitials, se
             </Link>)}
           </div>
         </details>)}
-        <Link className="mobile-menu-row" href="/docs" onClick={closeMenu}>About Basera</Link>
+        <Link className="mobile-menu-row" href="/#how-it-works" onClick={closeMenu}>How Basera works</Link>
         {isSignedIn ? <><Link className="mobile-menu-row" href="/profile" onClick={closeMenu}>Profile and activity</Link><Link className="mobile-menu-row" href="/saved" onClick={closeMenu}>Saved homes</Link><Link className="mobile-menu-row" href="/visits" onClick={closeMenu}>My visits</Link></> : null}
         {hasLister ? <><EnquiriesNavLink className="mobile-menu-row" dealerIds={dealerIds} initialCount={enquiryCount} onClick={closeMenu}/><Link className="mobile-menu-row" href="/dealer/slots" onClick={closeMenu}>Viewing schedule</Link><Link className="mobile-menu-row" href="/dealer" onClick={closeMenu}>My listings</Link></> : null}
         {isAdmin ? <Link className="mobile-menu-row" href="/admin" onClick={closeMenu}>Admin</Link> : null}

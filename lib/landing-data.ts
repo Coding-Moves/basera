@@ -18,7 +18,5 @@ export const demoHomes = [
 ] as const;
 
 export const packagePlans = [
-  { name: "Starter", price: "Free", detail: "5 active listings · no boosts" },
-  { name: "Standard", price: "Rs 2,500", detail: "5 listings · 1 boost" },
-  { name: "Pro", price: "Rs 6,000", detail: "20 listings · 5 boosts", featured: true },
+  { name: "Starter", price: "Free", detail: "Up to 10 active rental listings · no payment required" },
 ] as const;
