@@ -59,9 +59,9 @@ export function InternationalPhoneField({
   }, [error]);
 
   return <div>
-    <p className="block text-sm font-semibold">
+    <label className="block text-sm font-semibold" htmlFor={inputId}>
       {label}{required ? <span className="ml-1 text-danger" aria-hidden="true">*</span> : <span className="ml-1 font-normal text-muted">(optional)</span>}
-    </p>
+    </label>
     <div className="mt-2 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <label className="sr-only" htmlFor={countryId}>{label} country calling code</label>
       <select
@@ -76,7 +76,6 @@ export function InternationalPhoneField({
           {item.name} (+{getCountryCallingCode(item.country)})
         </option>)}
       </select>
-      <label className="sr-only" htmlFor={inputId}>{label} in {countryOptions.find((item) => item.country === country)?.name ?? country}</label>
       <input
         autoComplete="tel-national"
         className="form-input min-w-0"
