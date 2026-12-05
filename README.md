@@ -10,7 +10,18 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses N
 - Admins can manage payment workflows and suspend profiles when needed. The first admin must be bootstrapped by a trusted operator in Supabase.
 - The UI subscribes to listing, enquiry, visit and visit-slot changes. Realtime subscriptions and contact visibility are controlled by the hosted database migrations and row-level security.
 
-Package payments and plan selection are not yet built. The free Starter package allows up to five active listings. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
+Package payments and plan selection are not yet built. The Starter package allows one active listing. Proposed package prices and caps are shown from one shared UI definition. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
+
+Area tiles use clearly illustrated placeholders at `public/images/areas/area-<slug>.jpg`; they are not photos of these neighborhoods. Replace them with these real, landscape neighborhood photos when available (street or outdoor neighborhood views only, no home interiors):
+
+- `area-bosan-road.jpg` — a recognizable Bosan Road residential streetscape.
+- `area-cantt.jpg` — a tree-lined Cantt street or neighborhood exterior.
+- `area-gulgasht.jpg` — a Gulgasht residential or mixed-use streetscape.
+- `area-dha.jpg` — a DHA residential street or neighborhood exterior.
+- `area-model-town.jpg` — a Model Town residential streetscape.
+- `area-wapda-town.jpg` — a Wapda Town residential street.
+- `area-near-nfc-iet.jpg` — a neighborhood street near NFC IET.
+- `area-shah-rukn-e-alam.jpg` — a Shah Rukn-e-Alam residential streetscape.
 
 The project documentation is available in the in-app [Docs section](/docs). The supplied [MVP overview PDF](public/docs/Basera-Project-Overview.pdf) describes planned features and package prices; it is not a statement that every proposal is implemented.
 
@@ -45,7 +56,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `.env.local` before trying auth or data flows. The public landing page and configuration states can render without them. The anon key is intended for browser use and is constrained by RLS. Never expose `SUPABASE_SERVICE_ROLE_KEY` in browser code.
+Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `.env.local` before trying auth or data flows. The public landing page and configuration states can render without them. Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS website origin for metadata, `robots.txt`, and the sitemap. Preview and `.vercel.app` origins remain noindex until a verified custom domain is configured. Configure `NEXT_PUBLIC_SUPPORT_EMAIL` to a monitored address before publishing the policy pages. The anon key is intended for browser use and is constrained by RLS. Never expose `SUPABASE_SERVICE_ROLE_KEY` in browser code.
+
+Sentry error, performance, and diagnostic logging are optional until a Sentry project is configured. Set `NEXT_PUBLIC_SENTRY_DSN` for runtime events; set `SENTRY_ORG`, `SENTRY_PROJECT`, and the secret `SENTRY_AUTH_TOKEN` in the deployment build environment to upload source maps. The SDK omits user context, cookies, request bodies, headers, and URL query values. Exception messages and stack traces are still sent and may contain values if application code embeds them. Keep the auth token out of source control.
 
 ## Database development
 
@@ -80,6 +93,10 @@ The app uses the public Supabase URL and anon key for normal requests. In Vercel
 ## Access design
 
 Row-level security applies to every application table. Public queries use the `active_listings` view and approved lister profile fields; exact street addresses, photo capture coordinates, CNIC verification state, and CNIC images stay private. Atomic database functions handle lister onboarding, profile verification uploads, listing publishing, visit booking, visit responses, approvals, and view counting. Contact phone access is limited to the lister connected to a renter’s enquiry after the renter explicitly shares it. Public lister profiles show only a profile name, introduction, and active rental homes.
+
+## Launch polish
+
+The app includes global loading, not-found, and error screens; public-page metadata and sitemap routes; privacy and terms pages; and optional Sentry instrumentation. These code changes do not configure a custom domain, enable hosted database backups, create a Sentry project, or provide a support mailbox. Verify those hosted-service settings before public launch. Supabase database backups do not include Storage objects, so listing and verification-file recovery needs a separate plan.
 
 ## Validation
 

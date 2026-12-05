@@ -1,6 +1,6 @@
 insert into public.packages (code, name, price_month, listings_limit, boosts_limit, seats)
 values
-  ('starter', 'Starter', 0, 5, 0, 1),
+  ('starter', 'Starter', 0, 1, 0, 1),
   ('standard', 'Standard', 2500, 5, 1, 1),
   ('pro', 'Pro', 6000, 20, 5, 1),
   ('agency', 'Agency', 15000, null, 15, 5)

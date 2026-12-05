@@ -33,11 +33,11 @@ select '52000000-0000-0000-0000-000000000002', '51000000-0000-0000-0000-00000000
 from public.areas as a where a.slug = 'bosan-road';
 insert into public.listings (id, dealer_id, title, type, area_id, rent, status)
 select '52000000-0000-0000-0000-000000000003', '51000000-0000-0000-0000-000000000001',
-       'Fifth Starter listing', 'house', a.id, 50000, 'draft'
+       'Second Starter listing', 'house', a.id, 50000, 'draft'
 from public.areas as a where a.slug = 'bosan-road';
 insert into public.listings (id, dealer_id, title, type, area_id, rent, status)
 select '52000000-0000-0000-0000-000000000004', '51000000-0000-0000-0000-000000000001',
-       'Sixth Starter listing', 'house', a.id, 52000, 'draft'
+       'Third Starter listing', 'house', a.id, 52000, 'draft'
 from public.areas as a where a.slug = 'bosan-road';
 insert into public.listings (id, dealer_id, title, type, area_id, rent, status, published_at)
 select fixture.id, '51000000-0000-0000-0000-000000000001', fixture.title,
@@ -116,8 +116,8 @@ select extensions.is(
 );
 select extensions.is(
   (select listings_limit from public.packages where code = 'starter'),
-  5,
-  'the free Starter package allows five active listings'
+  1,
+  'the free Starter package allows one active listing'
 );
 select extensions.lives_ok(
   $$select public.book_visit('54000000-0000-0000-0000-000000000001', '52000000-0000-0000-0000-000000000002', null)$$,
@@ -143,26 +143,28 @@ select extensions.throws_ok(
 );
 
 select set_config('request.jwt.claim.sub', '51000000-0000-0000-0000-000000000001', true);
-select extensions.lives_ok(
+select extensions.throws_ok(
   $$select public.publish_listing('52000000-0000-0000-0000-000000000003')$$,
-  'a dealer can publish the fifth listing on the free plan'
+  '23514',
+  'The active package has no listing slots left.',
+  'a dealer cannot publish a second listing on the free plan'
 );
 select extensions.is(
   (select count(*) from public.listings
     where dealer_id = '51000000-0000-0000-0000-000000000001' and status = 'active'),
-  5::bigint,
-  'the account now has exactly five active listings'
+  4::bigint,
+  'the account retains existing homes and cannot publish another'
 );
 select extensions.is(
   (select listings_used from public.dealer_usage where dealer_id = '51000000-0000-0000-0000-000000000001'),
-  5,
-  'publishing the fifth listing uses the fifth Starter slot'
+  4,
+  'existing usage is retained when the Starter limit changes'
 );
 select extensions.throws_ok(
   $$select public.publish_listing('52000000-0000-0000-0000-000000000004')$$,
   '23514',
   'The active package has no listing slots left.',
-  'a dealer cannot publish a sixth listing on the free plan'
+  'a dealer cannot publish another listing on the free plan'
 );
 
 reset role;

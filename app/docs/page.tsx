@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownToLine, ArrowLeft, ArrowUpRight } from "lucide-react";
+import { packagePlans } from "@/lib/packages";
 
 export const metadata: Metadata = {
   title: "Project documentation",
@@ -123,22 +124,18 @@ export default function DocsPage() {
               </div>
             </div>
             <div className="mt-9">
-              <h3 className="text-lg font-extrabold tracking-[-0.025em]">Proposed homeowner packages</h3>
+              <h3 className="text-lg font-extrabold tracking-[-0.025em]">Proposed packages</h3>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">
-                These are proposed prices for individual homeowners, not a live purchase offer.
-                Team packages are planned for a later version. The MVP plan describes manual
-                JazzCash or Easypaisa receipt review; this version has no checkout screen.
+                These proposed prices and limits are shared with the landing page. Agency includes
+                five seats. Checkout is not available yet; the MVP plan describes manual JazzCash
+                or Easypaisa receipt review.
               </p>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {[
-                  { name: "Starter", price: "Free", listings: "5 active listings", boosts: "No boosts" },
-                  { name: "Standard", price: "Rs 2,500", listings: "5 listings", boosts: "1 boost" },
-                  { name: "Pro", price: "Rs 6,000", listings: "20 listings", boosts: "5 boosts" },
-                ].map((plan) => (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {packagePlans.map((plan) => (
                   <div className="rounded-2xl border border-line bg-white/75 p-4" key={plan.name}>
                     <p className="text-sm font-bold">{plan.name}</p>
                     <p className="mt-2 text-lg font-extrabold text-brand-dark">{plan.price}</p>
-                    <p className="mt-2 text-xs leading-5 text-muted">{plan.listings} · {plan.boosts}</p>
+                    <p className="mt-2 text-xs leading-5 text-muted">{plan.listings} · {plan.boosts} · {plan.seats}</p>
                   </div>
                 ))}
               </div>
@@ -165,8 +162,9 @@ export default function DocsPage() {
             </div>
             <p className="mt-4 leading-7 text-muted">
               Listing plans and payments are not purchasable in the app. New lister profiles can
-              publish homes once their listing details and photos are complete. The starter package
-              allows up to five active listings. Team listings and seats are planned for a later version.
+              publish homes once their listing details and photos are complete. The Starter package
+              allows one active listing. Package prices and limits are shared with the landing page;
+              checkout is not available yet.
             </p>
           </section>
 
