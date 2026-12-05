@@ -12,16 +12,7 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses N
 
 Package payments and plan selection are not yet built. The Starter package allows one active listing. Proposed package prices and caps are shown from one shared UI definition. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
 
-Area tiles use clearly illustrated placeholders at `public/images/areas/area-<slug>.jpg`; they are not photos of these neighborhoods. Replace them with these real, landscape neighborhood photos when available (street or outdoor neighborhood views only, no home interiors):
-
-- `area-bosan-road.jpg` — a recognizable Bosan Road residential streetscape.
-- `area-cantt.jpg` — a tree-lined Cantt street or neighborhood exterior.
-- `area-gulgasht.jpg` — a Gulgasht residential or mixed-use streetscape.
-- `area-dha.jpg` — a DHA residential street or neighborhood exterior.
-- `area-model-town.jpg` — a Model Town residential streetscape.
-- `area-wapda-town.jpg` — a Wapda Town residential street.
-- `area-near-nfc-iet.jpg` — a neighborhood street near NFC IET.
-- `area-shah-rukn-e-alam.jpg` — a Shah Rukn-e-Alam residential streetscape.
+Landing area tiles and featured cards use the licensed sample photos in `public/images/landing`. These are illustrative stock photos, not verified photos of the named neighborhoods or available rentals.
 
 The project documentation is available in the in-app [Docs section](/docs). The supplied [MVP overview PDF](public/docs/Basera-Project-Overview.pdf) describes planned features and package prices; it is not a statement that every proposal is implemented.
 

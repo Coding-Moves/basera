@@ -10,7 +10,7 @@ export function AreaTiles() {
       <ScrollReveal className="max-w-2xl" direction="right">
         <p className="eyebrow">Explore Multan</p>
         <h2 className="section-heading mt-3" id="areas-heading">Start with a neighborhood you know.</h2>
-        <p className="section-copy mt-4">Choose an area to narrow the rental search. These illustrated placeholders will be replaced with neighborhood photos.</p>
+        <p className="section-copy mt-4">Choose an area to narrow the rental search. Photos are examples and are not tied to these neighborhoods.</p>
       </ScrollReveal>
       <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {landingAreas.map((area, index) => <ScrollReveal className="h-full" delay={(index % 4) * 55} direction={index % 2 ? "right" : "left"} key={area.slug}>
