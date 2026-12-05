@@ -9,8 +9,8 @@ values
   ('51000000-0000-0000-0000-000000000002', 'security-renter-a@example.test', 'authenticated', 'authenticated', '', now(), '{"provider":"email","providers":["email"]}', '{}'),
   ('51000000-0000-0000-0000-000000000003', 'security-renter-b@example.test', 'authenticated', 'authenticated', '', now(), '{"provider":"email","providers":["email"]}', '{}');
 
-insert into public.dealers (profile_id, business_name, kind, status)
-values ('51000000-0000-0000-0000-000000000001', 'Security Test Homes', 'dealer', 'approved');
+insert into public.dealers (profile_id, business_name, kind, status, cnic_verified)
+values ('51000000-0000-0000-0000-000000000001', 'Security Test Homes', 'dealer', 'approved', true);
 update public.profiles
 set full_name = 'Security Test Dealer', phone = '+92 300 1234567'
 where id = '51000000-0000-0000-0000-000000000001';
@@ -77,9 +77,31 @@ values ('54000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-0000000
 insert into storage.objects (bucket_id, name)
 values
   ('receipts', '51000000-0000-0000-0000-000000000001/payment-receipt.pdf'),
-  ('verification-docs', '51000000-0000-0000-0000-000000000001/cnic-front.png');
-insert into public.lister_verification_documents (dealer_id, storage_path)
-values ('51000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001/cnic-front.png');
+  ('verification-docs', '51000000-0000-0000-0000-000000000001/cnic-front.png'),
+  ('verification-docs', '51000000-0000-0000-0000-000000000001/cnic-back.png'),
+  ('verification-docs', '51000000-0000-0000-0000-000000000001/cnic-portrait.png');
+insert into public.lister_verification_documents (
+  dealer_id, storage_path, back_storage_path, portrait_storage_path
+)
+values (
+  '51000000-0000-0000-0000-000000000001',
+  '51000000-0000-0000-0000-000000000001/cnic-front.png',
+  '51000000-0000-0000-0000-000000000001/cnic-back.png',
+  '51000000-0000-0000-0000-000000000001/cnic-portrait.png'
+);
+insert into public.cnic_verifications (
+  profile_id, cnic_number, cnic_fingerprint, full_name, father_name,
+  date_of_birth, gender, current_address, permanent_address,
+  front_storage_path, back_storage_path, portrait_storage_path, verified_at
+)
+values (
+  '51000000-0000-0000-0000-000000000001', '51000-0000001-1', repeat('5', 64),
+  'Security Test Dealer', 'Security Test Father', '01-01-1980', 'Male',
+  'Current Test Road, Multan', 'Permanent Test Road, Multan',
+  '51000000-0000-0000-0000-000000000001/cnic-front.png',
+  '51000000-0000-0000-0000-000000000001/cnic-back.png',
+  '51000000-0000-0000-0000-000000000001/cnic-portrait.png', now()
+);
 
 set local role anon;
 select set_config('request.jwt.claim.role', 'anon', true);

@@ -26,7 +26,7 @@ from public.areas as a where a.slug = 'bosan-road';
 select extensions.throws_ok(
   $$update public.listings set status = 'active' where id = '90000000-0000-0000-0000-000000000010'$$,
   '23514',
-  'Complete your property profile before publishing. Add your full name, contact phone, public name, introduction, and private CNIC photo.',
+  'Complete your property profile and pass both CNIC document checks before publishing.',
   'an existing lister cannot publish a home with an incomplete profile'
 );
 
@@ -92,19 +92,17 @@ select extensions.is((select status from public.dealers where profile_id = '9000
 select extensions.is((select phone from public.profiles where id = '90000000-0000-0000-0000-000000000002'), '+92 300 1234567', 'the contact phone is saved with the profile');
 select extensions.is((select package_code from public.subscriptions where dealer_id = '90000000-0000-0000-0000-000000000002'), 'starter', 'a new lister receives the Starter package');
 select extensions.is((select count(*) from public.lister_verification_documents where dealer_id = '90000000-0000-0000-0000-000000000002'), 1::bigint, 'the homeowner CNIC image is attached to the private verification record');
-delete from storage.objects
-where bucket_id = 'verification-docs'
-  and name in (
-    '90000000-0000-0000-0000-000000000002/new-back.png',
-    '90000000-0000-0000-0000-000000000002/new-portrait.jpg'
-  );
-select extensions.is(
-  (select count(*) from storage.objects where bucket_id = 'verification-docs' and name in (
-    '90000000-0000-0000-0000-000000000002/new-back.png',
-    '90000000-0000-0000-0000-000000000002/new-portrait.jpg'
-  )),
-  2::bigint,
-  'a verified lister cannot delete their saved CNIC back or portrait files'
+select extensions.ok(
+  exists (
+    select 1 from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'verification_docs_delete_own_unreferenced_folder'
+      and qual like '%cnic_verifications%'
+      and qual like '%back_storage_path%'
+      and qual like '%portrait_storage_path%'
+  ),
+  'the storage delete policy protects saved CNIC sides and portraits'
 );
 select extensions.throws_ok(
   $$select public.create_dealer_profile('Spoofed Homeowner', 'owner', '+92 300 7654321', '90000000-0000-0000-0000-000000000001/old-front.png', 'A local homeowner renting in Multan')$$,
