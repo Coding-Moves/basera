@@ -114,13 +114,63 @@ export function extractCnicFields(frontText: string, backText: string): CnicFiel
   };
 }
 
+function getBmpDimensions(input: Buffer) {
+  if (input.length < 26) throw new CnicVerificationError("INVALID_FILE", "This file is not a readable CNIC image.");
+
+  const dibHeaderSize = input.readUInt32LE(14);
+  let width: number;
+  let height: number;
+  if (dibHeaderSize === 12) {
+    width = input.readUInt16LE(18);
+    height = input.readUInt16LE(20);
+  } else if (dibHeaderSize >= 40 && input.length >= 26) {
+    width = input.readInt32LE(18);
+    height = input.readInt32LE(22);
+  } else {
+    throw new CnicVerificationError("INVALID_FILE", "This file is not a supported BMP image.");
+  }
+
+  const pixelOffset = input.readUInt32LE(10);
+  const pixelCount = width * Math.abs(height);
+  if (
+    width <= 0 ||
+    height === 0 ||
+    !Number.isSafeInteger(pixelCount) ||
+    pixelCount > maxInputPixels ||
+    pixelOffset < 14 + dibHeaderSize ||
+    pixelOffset >= input.length
+  ) {
+    throw new CnicVerificationError("INVALID_FILE", "This BMP image is empty, too large, or malformed.");
+  }
+
+  return { width, height: Math.abs(height) };
+}
+
+async function decodeBmpToPng(input: Buffer): Promise<Buffer> {
+  const dimensions = getBmpDimensions(input);
+  try {
+    const { createCanvas, loadImage } = await import("@napi-rs/canvas");
+    const image = await loadImage(input);
+    if (image.width !== dimensions.width || image.height !== dimensions.height) {
+      throw new CnicVerificationError("INVALID_FILE", "This BMP image could not be decoded.");
+    }
+    const canvas = createCanvas(image.width, image.height);
+    canvas.getContext("2d").drawImage(image, 0, 0);
+    return canvas.toBuffer("image/png");
+  } catch (error) {
+    if (error instanceof CnicVerificationError) throw error;
+    throw new CnicVerificationError("INVALID_FILE", "This file is not a readable BMP image.");
+  }
+}
+
 export async function normalizeImage(input: Buffer): Promise<Omit<NormalizedSide, "text" | "rotateRadians" | "sharpness">> {
+  const imageInput = input.subarray(0, 2).toString("ascii") === "BM" ? await decodeBmpToPng(input) : input;
   let imageFormat: string | undefined;
   let imageWidth: number | undefined;
   let imageHeight: number | undefined;
   let imagePages: number | undefined;
   try {
-    const metadata = await sharp(input, { limitInputPixels: maxInputPixels, failOn: "error" }).metadata();
+    const metadata = await sharp(imageInput, { limitInputPixels: maxInputPixels, failOn: "error" }).metadata();
     imageFormat = metadata.format;
     imageWidth = metadata.width;
     imageHeight = metadata.height;
@@ -133,7 +183,7 @@ export async function normalizeImage(input: Buffer): Promise<Omit<NormalizedSide
     throw new CnicVerificationError("INVALID_FILE", "Use one JPG, PNG, WebP, TIFF, or BMP image for each side.");
   }
 
-  const color = await sharp(input, { limitInputPixels: maxInputPixels, failOn: "error" })
+  const color = await sharp(imageInput, { limitInputPixels: maxInputPixels, failOn: "error" })
     .rotate()
     .resize({ width: 2600, height: 2600, fit: "inside", withoutEnlargement: true })
     .png({ compressionLevel: 6 })
