@@ -12,9 +12,9 @@ set name = case code
       when 'agency' then 15000
     end,
     listings_limit = case code
-      when 'starter' then 1
-      when 'standard' then 5
-      when 'pro' then 20
+      when 'starter' then 10
+      when 'standard' then 20
+      when 'pro' then 50
       when 'agency' then null
     end,
     boosts_limit = case code

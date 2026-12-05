@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/search", "/p/", "/lister/", "/docs", "/privacy", "/terms"],
+      allow: ["/", "/search", "/p/", "/lister/", "/pricing", "/privacy", "/terms"],
       disallow: ["/admin", "/api", "/auth", "/dealer", "/login", "/profile", "/saved", "/visits"],
     },
     sitemap: new URL("/sitemap.xml", getSiteUrl()).toString(),

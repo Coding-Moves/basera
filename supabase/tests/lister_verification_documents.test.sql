@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(32);
+select extensions.plan(36);
 
 insert into auth.users (id, email, aud, role, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -14,6 +14,7 @@ values
 update public.profiles set is_admin = true where id = '90000000-0000-0000-0000-000000000004';
 update public.profiles set full_name = 'Legacy Lister' where id = '90000000-0000-0000-0000-000000000001';
 update public.profiles set full_name = 'New Homeowner' where id = '90000000-0000-0000-0000-000000000002';
+update public.profiles set full_name = 'Other User' where id = '90000000-0000-0000-0000-000000000003';
 update public.profiles set full_name = 'New Property Dealer' where id = '90000000-0000-0000-0000-000000000005';
 insert into public.dealers (profile_id, business_name, kind)
 values ('90000000-0000-0000-0000-000000000001', 'Legacy Lister Homes', 'owner');
@@ -25,7 +26,7 @@ from public.areas as a where a.slug = 'bosan-road';
 select extensions.throws_ok(
   $$update public.listings set status = 'active' where id = '90000000-0000-0000-0000-000000000010'$$,
   '23514',
-  'Complete your property profile before publishing. Add your full name, contact phone, public name, introduction, and private CNIC photo.',
+  'Complete your property profile and pass both CNIC document checks before publishing.',
   'an existing lister cannot publish a home with an incomplete profile'
 );
 
@@ -33,8 +34,40 @@ insert into storage.objects (bucket_id, name)
 values
   ('verification-docs', '90000000-0000-0000-0000-000000000001/old-front.png'),
   ('verification-docs', '90000000-0000-0000-0000-000000000001/replacement-front.png'),
+  ('verification-docs', '90000000-0000-0000-0000-000000000001/replacement-back.png'),
+  ('verification-docs', '90000000-0000-0000-0000-000000000001/replacement-portrait.jpg'),
   ('verification-docs', '90000000-0000-0000-0000-000000000002/new-front.png'),
+  ('verification-docs', '90000000-0000-0000-0000-000000000002/new-back.png'),
+  ('verification-docs', '90000000-0000-0000-0000-000000000002/new-portrait.jpg'),
+  ('verification-docs', '90000000-0000-0000-0000-000000000003/unverified-front.png'),
   ('verification-docs', '90000000-0000-0000-0000-000000000005/dealer-front.png');
+
+insert into storage.objects (bucket_id, name)
+values
+  ('verification-docs', '90000000-0000-0000-0000-000000000005/dealer-back.png'),
+  ('verification-docs', '90000000-0000-0000-0000-000000000005/dealer-portrait.jpg');
+
+insert into public.cnic_verifications (
+  profile_id, cnic_number, cnic_fingerprint, full_name, father_name,
+  date_of_birth, gender, current_address, permanent_address,
+  front_storage_path, back_storage_path, portrait_storage_path, verified_at
+) values
+  (
+    '90000000-0000-0000-0000-000000000002', '12345-1234567-1', repeat('1', 64),
+    'New Homeowner', 'Homeowner Father', '01-01-1990', 'Female',
+    'Current Road, Multan', 'Permanent Road, Multan',
+    '90000000-0000-0000-0000-000000000002/new-front.png',
+    '90000000-0000-0000-0000-000000000002/new-back.png',
+    '90000000-0000-0000-0000-000000000002/new-portrait.jpg', now()
+  ),
+  (
+    '90000000-0000-0000-0000-000000000005', '23456-2345678-2', repeat('2', 64),
+    'New Property Dealer', 'Dealer Father', '02-02-1980', 'Male',
+    'Dealer Current Road, Multan', 'Dealer Permanent Road, Multan',
+    '90000000-0000-0000-0000-000000000005/dealer-front.png',
+    '90000000-0000-0000-0000-000000000005/dealer-back.png',
+    '90000000-0000-0000-0000-000000000005/dealer-portrait.jpg', now()
+  );
 
 set local role authenticated;
 select set_config('request.jwt.claim.role', 'authenticated', true);
@@ -51,14 +84,32 @@ select extensions.throws_ok(
   'Upload your own CNIC photo before submitting the profile.',
   'a lister profile cannot be created without a CNIC image'
 );
+select extensions.throws_ok(
+  $$select public.create_dealer_profile('New Homeowner', 'owner', '03001234567', '90000000-0000-0000-0000-000000000002/new-front.png', 'A local homeowner renting in Multan')$$,
+  '22023',
+  'Enter a valid international contact phone number.',
+  'lister onboarding rejects local phone formatting instead of silently accepting it'
+);
 select extensions.lives_ok(
   $$select public.create_dealer_profile('New Homeowner', 'owner', '+923001234567', '90000000-0000-0000-0000-000000000002/new-front.png', 'A local homeowner renting in Multan')$$,
   'a signed-in homeowner can create a profile with their private CNIC image'
 );
 select extensions.is((select status from public.dealers where profile_id = '90000000-0000-0000-0000-000000000002'), 'approved', 'new homeowners can publish without staff review');
-select extensions.is((select phone from public.profiles where id = '90000000-0000-0000-0000-000000000002'), '+923001234567', 'the contact phone is saved in international format');
+select extensions.is((select phone from public.profiles where id = '90000000-0000-0000-0000-000000000002'), '+923001234567', 'the contact phone is saved with the profile');
 select extensions.is((select package_code from public.subscriptions where dealer_id = '90000000-0000-0000-0000-000000000002'), 'starter', 'a new lister receives the Starter package');
 select extensions.is((select count(*) from public.lister_verification_documents where dealer_id = '90000000-0000-0000-0000-000000000002'), 1::bigint, 'the homeowner CNIC image is attached to the private verification record');
+select extensions.ok(
+  exists (
+    select 1 from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'verification_docs_delete_own_unreferenced_folder'
+      and qual like '%cnic_verifications%'
+      and qual like '%back_storage_path%'
+      and qual like '%portrait_storage_path%'
+  ),
+  'the storage delete policy protects saved CNIC sides and portraits'
+);
 select extensions.throws_ok(
   $$select public.create_dealer_profile('Spoofed Homeowner', 'owner', '+923007654321', '90000000-0000-0000-0000-000000000001/old-front.png', 'A local homeowner renting in Multan')$$,
   '22023',
@@ -80,8 +131,23 @@ select extensions.lives_ok(
 select extensions.is((select kind from public.dealers where profile_id = '90000000-0000-0000-0000-000000000005'), 'dealer', 'the profile is stored as a property dealer');
 
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000003', true);
+select extensions.throws_ok(
+  $$select public.create_dealer_profile('Unverified Homeowner', 'owner', '+923001112222', '90000000-0000-0000-0000-000000000003/unverified-front.png', 'A local homeowner renting in Multan')$$,
+  '22023',
+  'Complete both CNIC document checks before submitting the profile.',
+  'a user cannot create a lister profile using an unverified CNIC upload'
+);
 select extensions.is((select count(*) from public.lister_verification_documents), 0::bigint, 'another user cannot read private document metadata');
-select extensions.is((select count(*) from storage.objects where bucket_id = 'verification-docs'), 0::bigint, 'another user cannot read private CNIC objects');
+select extensions.is(
+  (
+    select count(*) from storage.objects
+    where bucket_id = 'verification-docs'
+      and (storage.foldername(name))[1] <> '90000000-0000-0000-0000-000000000003'
+  ),
+  0::bigint,
+  'another user cannot read private CNIC objects'
+);
+select extensions.is((select count(*) from public.cnic_verifications), 0::bigint, 'another user cannot read private extracted CNIC details');
 select extensions.throws_ok(
   $$select public.review_dealer('90000000-0000-0000-0000-000000000002', true)$$,
   '42501',
@@ -98,21 +164,15 @@ select extensions.throws_ok(
 );
 
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000001', true);
-select extensions.throws_ok(
-  $$select public.update_lister_verification('+92 301 9876543', '90000000-0000-0000-0000-000000000001/old-front.png')$$,
-  '22023',
-  'Enter a valid international contact phone number.',
-  'a pending lister cannot save a phone number outside international format'
-);
 select extensions.lives_ok(
   $$select public.update_lister_verification('+923019876543', '90000000-0000-0000-0000-000000000001/old-front.png')$$,
   'a legacy pending lister can finish verification without recreating the profile'
 );
-select extensions.is((select phone from public.profiles where id = '90000000-0000-0000-0000-000000000001'), '+923019876543', 'the legacy profile phone is updated in international format');
+select extensions.is((select phone from public.profiles where id = '90000000-0000-0000-0000-000000000001'), '+923019876543', 'the legacy profile phone is updated');
 select extensions.throws_ok(
   $$select public.update_my_profile('Legacy Lister', '+923019876543', 'Legacy Lister Homes', 'Too short')$$,
   '22023',
-  'Add at least 20 characters about your homes so renters know what to expect.',
+  'Add an introduction using 20 to 2,000 characters.',
   'a lister cannot leave required public profile information incomplete'
 );
 select extensions.lives_ok(
@@ -125,7 +185,24 @@ select extensions.lives_ok(
 );
 select extensions.is((select storage_path from public.lister_verification_documents where dealer_id = '90000000-0000-0000-0000-000000000001'), '90000000-0000-0000-0000-000000000001/replacement-front.png', 'the replacement CNIC image becomes the active private document');
 
+set local role service_role;
+select set_config('request.jwt.claim.role', 'service_role', true);
+select extensions.lives_ok(
+  $$select public.complete_cnic_verification(
+    '90000000-0000-0000-0000-000000000001', '34567-3456789-3', repeat('3', 64),
+    'Legacy Lister', 'Legacy Father', '03-03-1975', 'Male',
+    'Legacy Current Road, Multan', 'Legacy Permanent Road, Multan',
+    '90000000-0000-0000-0000-000000000001/replacement-front.png',
+    '90000000-0000-0000-0000-000000000001/replacement-back.png',
+    '90000000-0000-0000-0000-000000000001/replacement-portrait.jpg'
+  )$$,
+  'the server verification workflow saves both sides and marks a legacy lister verified'
+);
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.role', 'authenticated', true);
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000004', true);
+
 select extensions.lives_ok(
   $$select public.review_dealer('90000000-0000-0000-0000-000000000001', true)$$,
   'an admin can approve a legacy lister after they complete their CNIC record'

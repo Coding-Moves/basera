@@ -19,6 +19,10 @@ const nextConfig: NextConfig = {
       pathname: "/storage/v1/object/public/**",
     }] : [],
   },
+  serverExternalPackages: ["pdf-to-img", "tesseract.js", "@tesseract.js-data/eng"],
+  async redirects() {
+    return [{ source: "/docs", destination: "/#how-it-works", permanent: true }];
+  },
 };
 
 const hasSentryUploadCredentials = Boolean(

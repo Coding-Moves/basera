@@ -6,6 +6,9 @@ import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { SiteHeader } from "@/components/site-header";
 import { getListerContexts, getProfile, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import type { CnicVerificationResult } from "@/lib/kyc/types";
+
+/* eslint-disable @next/next/no-img-element -- CNIC portraits use short-lived private URLs and must not pass through an image proxy. */
 
 export const dynamic = "force-dynamic";
 
@@ -16,13 +19,36 @@ function formatDate(value: string) {
 export default async function ProfilePage() {
   const user = await requireUser("/profile");
   const supabase = await createClient();
-  const [profile, listers, ownListerResult] = await Promise.all([
+  const [profile, listers, ownListerResult, verificationResult] = await Promise.all([
     getProfile(user.id),
     getListerContexts(user.id),
     supabase.from("dealers").select("business_name, kind, status, about, created_at").eq("profile_id", user.id).maybeSingle(),
+    supabase.from("cnic_verifications").select("cnic_number, full_name, father_name, date_of_birth, gender, current_address, permanent_address, front_storage_path, back_storage_path, portrait_storage_path").eq("profile_id", user.id).maybeSingle(),
   ]);
   const ownLister = ownListerResult.data;
   const { data: ownCnicDocument } = await supabase.from("lister_verification_documents").select("storage_path").eq("dealer_id", user.id).maybeSingle();
+  let initialVerification: CnicVerificationResult | null = null;
+  const verification = verificationResult.data;
+  if (verification) {
+    const { data: portrait } = await supabase.storage.from("verification-docs").createSignedUrl(verification.portrait_storage_path, 3600);
+    if (portrait?.signedUrl) {
+      initialVerification = {
+        frontStoragePath: verification.front_storage_path,
+        backStoragePath: verification.back_storage_path,
+        portraitStoragePath: verification.portrait_storage_path,
+        portraitUrl: portrait.signedUrl,
+        fields: {
+          cnicNumber: verification.cnic_number,
+          fullName: verification.full_name ?? "",
+          fatherName: verification.father_name ?? "",
+          dateOfBirth: verification.date_of_birth ?? "",
+          gender: verification.gender ?? "",
+          currentAddress: verification.current_address ?? "",
+          permanentAddress: verification.permanent_address ?? "",
+        },
+      };
+    }
+  }
   const dealerIds = [...new Set(listers.map((lister) => lister.profile_id))];
   const [{ data: listings }, { data: visits }, { data: enquiries }] = await Promise.all([
     dealerIds.length ? supabase.from("listings").select("id, title, status, views, created_at, published_at").in("dealer_id", dealerIds).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
@@ -75,14 +101,14 @@ export default async function ProfilePage() {
       <section aria-label="Account profile" className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-7">
           <div className="flex items-center gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-light text-brand-dark"><UserRound aria-hidden="true" size={25} /></span>
-            <div className="min-w-0"><h2 className="truncate text-xl font-extrabold">{displayName}</h2><p className="truncate text-sm text-muted">{user.email}</p><span className="mt-2 inline-flex rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-dark">{accountLevel}</span></div>
+            {initialVerification ? <img alt="CNIC portrait stored privately" className="size-14 shrink-0 rounded-2xl object-cover" src={initialVerification.portraitUrl} /> : <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-light text-brand-dark"><UserRound aria-hidden="true" size={25} /></span>}
+            <div className="min-w-0"><h2 className="truncate text-xl font-extrabold">{displayName}</h2><p className="truncate text-sm text-muted">{user.email}</p><div className="mt-2 flex flex-wrap gap-2"><span className="inline-flex rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-dark">{accountLevel}</span>{ownLister && initialVerification ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800"><BadgeCheck aria-hidden="true" size={14} /> CNIC verified</span> : null}</div></div>
           </div>
           <div className="mt-6 border-t border-line pt-6">
             <h2 className="mb-4 font-bold">Edit your details</h2>
             <ProfileEditForm about={ownLister?.about ?? ""} businessName={ownLister?.business_name ?? ""} canEditBusiness={Boolean(ownLister)} fullName={profile?.full_name ?? ""} kind={ownLister?.kind ?? null} phone={profile?.phone ?? ""} />
           </div>
-          {ownLister ? <div className="mt-6 border-t border-line pt-6"><CnicDocumentForm currentPath={ownCnicDocument?.storage_path ?? null} /></div> : null}
+          {ownLister ? <div className="mt-6 border-t border-line pt-6"><CnicDocumentForm currentPath={ownCnicDocument?.storage_path ?? null} initialVerification={initialVerification} /></div> : null}
         </div>
 
         <div className="rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-7">

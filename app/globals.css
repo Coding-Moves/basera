@@ -89,7 +89,7 @@ header[data-scrolled="false"] .navbar-icon-link, header[data-scrolled="false"] .
 .mobile-menu-sheet details[open] > div { animation: menu-enter 180ms ease-out both; }
 
 /* Hero and search form */
-.home-hero { min-height: max(680px, 100svh); }
+.home-hero { min-height: max(900px, 100svh); }
 .home-hero-image { object-position: 50% 46%; transform: scale(1.06); }
 .hero-glow { background: radial-gradient(ellipse at 50% 32%, rgba(246,242,234,.11), transparent 55%); }
 .hero-copy { padding-top: clamp(15px, 3vh, 36px); }
@@ -239,9 +239,7 @@ input[type="file"].form-input::file-selector-button { margin-right: .85rem; bord
 }
 @media (max-height: 700px) and (min-width: 768px) {
   .hero-scroll-cue { display: none; }
-  .home-hero { min-height: 760px; }
-  /* The compact hero is shorter than the old search card; retain the original top framing. */
-  .home-hero-image { object-position: 50% 21%; }
+  .home-hero { min-height: 900px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .home-hero-image { animation: hero-image-settle 8s cubic-bezier(.22,1,.36,1) both; }
@@ -266,3 +264,8 @@ input[type="file"].form-input::file-selector-button { margin-right: .85rem; bord
 @keyframes menu-enter { from { opacity: 0; transform: translate3d(0,8px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
 @keyframes user-menu-enter { from { opacity: 0; transform: translate3d(0,-8px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
 @keyframes sheet-enter { from { opacity: .7; transform: translate3d(18px,0,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
+@keyframes kyc-check-pop {
+  0% { opacity: 0; transform: scale(0.65); }
+  70% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}

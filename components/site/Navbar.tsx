@@ -22,8 +22,8 @@ const areaGroups: MegaMenuGroup[] = [
 const listerGroups: MegaMenuGroup[] = [
   { title: "Get started", entries: [
     { title: "List a property", description: "Create a home listing with photos", href: "/dealer/onboarding", icon: "post" },
-    { title: "Packages and pricing", description: "See the current proposal for homeowners", href: "/#packages", icon: "package" },
-    { title: "Publishing your home", description: "Choose when a complete listing appears in search", href: "/docs", icon: "post" },
+    { title: "Packages and pricing", description: "Compare current listing plans", href: "/pricing", icon: "package" },
+    { title: "How it works", description: "See how Basera helps renters and listers", href: "/#how-it-works", icon: "post" },
   ] },
   { title: "Manage your homes", entries: [
     { title: "My listings", description: "Manage drafts, listings, visits and requests", href: "/dealer", icon: "owner" },

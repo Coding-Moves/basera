@@ -76,9 +76,28 @@ export type Database = {
       lister_verification_documents: Table<{
         dealer_id: string;
         storage_path: string;
+        back_storage_path: string | null;
+        portrait_storage_path: string | null;
         created_at: string;
         updated_at: string;
       }, "dealer_id" | "storage_path">;
+      cnic_verifications: Table<{
+        profile_id: string;
+        cnic_number: string;
+        cnic_fingerprint: string;
+        full_name: string | null;
+        father_name: string | null;
+        date_of_birth: string | null;
+        gender: string | null;
+        current_address: string | null;
+        permanent_address: string | null;
+        front_storage_path: string;
+        back_storage_path: string;
+        portrait_storage_path: string;
+        verified_at: string;
+        created_at: string;
+        updated_at: string;
+      }, "profile_id" | "cnic_number" | "cnic_fingerprint" | "front_storage_path" | "back_storage_path" | "portrait_storage_path" | "verified_at">;
       dealer_members: Table<DealerMember, "dealer_id" | "profile_id" | "role">;
       packages: Table<{
         code: "starter" | "standard" | "pro" | "agency";
@@ -254,6 +273,24 @@ export type Database = {
         Returns: undefined;
       };
       review_dealer: { Args: { p_dealer_id: string; p_approve: boolean }; Returns: undefined };
+      complete_cnic_verification: {
+        Args: {
+          p_profile_id: string;
+          p_cnic_number: string;
+          p_cnic_fingerprint: string;
+          p_full_name: string | null;
+          p_father_name: string | null;
+          p_date_of_birth: string | null;
+          p_gender: string | null;
+          p_current_address: string | null;
+          p_permanent_address: string | null;
+          p_front_storage_path: string;
+          p_back_storage_path: string;
+          p_portrait_storage_path: string;
+        };
+        Returns: undefined;
+      };
+      lister_has_verified_cnic: { Args: { p_profile_id: string }; Returns: boolean };
       increment_views: { Args: { p_listing_id: string; p_viewer_key: string }; Returns: boolean };
     };
     Enums: {

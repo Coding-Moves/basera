@@ -51,7 +51,7 @@ export function AccountMenuSections(props: AccountMenuProps) {
         <MenuLink href="/dealer" onClick={onNavigate} menuItem={menuItems}><LayoutDashboard aria-hidden="true" size={17} />Dashboard</MenuLink>
         <MenuLink href="/dealer/enquiries" onClick={onNavigate} menuItem={menuItems} trailing={newEnquiries > 0 ? <span className="user-menu-new-count">{newEnquiries} new</span> : null}><CalendarDays aria-hidden="true" size={17} />Enquiries</MenuLink>
         <MenuLink href="/dealer" onClick={onNavigate} menuItem={menuItems}><Building2 aria-hidden="true" size={17} />My properties</MenuLink>
-        <MenuLink href="/#packages" onClick={onNavigate} menuItem={menuItems}><Package aria-hidden="true" size={17} />Packages</MenuLink>
+        <MenuLink href="/pricing" onClick={onNavigate} menuItem={menuItems}><Package aria-hidden="true" size={17} />Packages</MenuLink>
       </> : <>
         <MenuLink href="/dealer/onboarding" onClick={onNavigate} menuItem={menuItems}><Building2 aria-hidden="true" size={17} />List your property <span aria-hidden="true" className="ml-auto">+</span></MenuLink>
       </>}
@@ -59,7 +59,7 @@ export function AccountMenuSections(props: AccountMenuProps) {
     <div aria-label="Account links" className="user-menu-section" role={menuItems ? "group" : undefined}>
       <div className="grid grid-cols-2 gap-1">
         <MenuLink href="/profile" onClick={onNavigate} menuItem={menuItems}><Settings aria-hidden="true" size={17} />Settings</MenuLink>
-        <MenuLink href="/docs" onClick={onNavigate} menuItem={menuItems}><CircleHelp aria-hidden="true" size={17} />Help</MenuLink>
+        <MenuLink href="/#how-it-works" onClick={onNavigate} menuItem={menuItems}><CircleHelp aria-hidden="true" size={17} />Help</MenuLink>
       </div>
       {isAdmin ? <MenuLink href="/admin" onClick={onNavigate} menuItem={menuItems}><Settings aria-hidden="true" size={17} />Admin</MenuLink> : null}
     </div>

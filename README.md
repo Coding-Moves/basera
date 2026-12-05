@@ -6,15 +6,13 @@ Basera is a mobile-first rental home marketplace for Multan, Pakistan. It uses N
 
 - People create accounts with email and password and confirm their email. There is no forced role picker: new accounts start as simple renters (P0); people who list homes can choose a homeowner (P1) or property dealer (P2) profile later.
 - Renters browse active homes, save listings, send a call request with a phone number they explicitly share, report a listing, book available viewing times and track visit requests.
-- Homeowners and property dealers can create one public profile with a full name, contact phone, profile name, a 20-character introduction, and a private CNIC photo. Profiles require a CNIC image; public pages never expose the image or its storage path. Listers complete these details before publishing, without staff review, and manage homes with 4–12 photos, viewing slots, and renter requests.
+- Homeowners and property dealers can create one public profile with a full name, contact phone, profile name, a 20-character introduction, and a private CNIC document. The uploader accepts front/back images or a two-page PDF. Local OCR checks the sides, image clarity, CNIC number format, and duplicate use before Basera shows its CNIC document-check badge. The images and extracted personal details stay private; the public profile exposes only the badge. Listers manage homes with 4–12 photos, viewing slots, and renter requests.
 - Admins can manage payment workflows and suspend profiles when needed. The first admin must be bootstrapped by a trusted operator in Supabase.
 - The UI subscribes to listing, enquiry, visit and visit-slot changes. Realtime subscriptions and contact visibility are controlled by the hosted database migrations and row-level security.
 
-Package payments and plan selection are not yet built. The Starter package allows one active listing. Proposed package prices and caps are shown from one shared UI definition. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
+The public pricing page shows the seeded monthly plan prices: Starter is free for up to ten active listings; Standard is Rs 2,500 for 20 slots; Pro is Rs 6,000 for 50 slots; and Agency is Rs 15,000 with no listing cap and five team accounts. Checkout and payment methods are not available yet, so these paid plans cannot currently be activated. The private street address is kept separate from public listing data. A renter’s phone is visible to the owner/dealer only after the renter submits a call request or books a visit.
 
-Landing area tiles and featured cards use the licensed sample photos in `public/images/landing`. These are illustrative stock photos, not verified photos of the named neighborhoods or available rentals.
-
-The project documentation is available in the in-app [Docs section](/docs). The supplied [MVP overview PDF](public/docs/Basera-Project-Overview.pdf) describes planned features and package prices; it is not a statement that every proposal is implemented.
+The original [MVP overview PDF](docs/Basera-Project-Overview.pdf) is kept with the repository’s internal project documents. Its proposed features and prices are not a statement that every proposal is implemented.
 
 ## Install on a phone
 
@@ -25,11 +23,11 @@ Basera is an installable web app. Open the HTTPS site on your phone; Android Chr
 - **Web app:** Next.js 15 App Router, React, TypeScript and Tailwind CSS.
 - **Data and identity:** Supabase Postgres, email/password Auth, Storage and Realtime.
 - **Hosting:** Vercel.
-- **Payments:** manual JazzCash/Easypaisa receipt review remains planned; there is no payment gateway or checkout yet.
+- **Payments:** the plan catalog and prices are visible, but paid checkout is deferred; future invoice/challan payments require a merchant payment gateway.
 - **Launch area:** Multan only. Phone OTP and social sign-in are not used.
 
 ```text
-app/                         Routes, docs and global styles
+app/                         Routes and global styles
 components/                  Auth, renter, owner and realtime UI
 lib/supabase/                Browser, server, middleware clients and database types
 supabase/migrations/         Versioned schema, policies and workflows
@@ -47,9 +45,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `.env.local` before trying auth or data flows. The public landing page and configuration states can render without them. Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS website origin for metadata, `robots.txt`, and the sitemap. Preview and `.vercel.app` origins remain noindex until a verified custom domain is configured. Configure `NEXT_PUBLIC_SUPPORT_EMAIL` to a monitored address before publishing the policy pages. The anon key is intended for browser use and is constrained by RLS. Never expose `SUPABASE_SERVICE_ROLE_KEY` in browser code.
+Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `.env.local` before trying auth or data flows. The public landing page and configuration states can render without them. The anon key is intended for browser use and is constrained by RLS. Never expose `SUPABASE_SERVICE_ROLE_KEY` in browser code.
 
-Sentry error, performance, and diagnostic logging are optional until a Sentry project is configured. Set `NEXT_PUBLIC_SENTRY_DSN` for runtime events; set `SENTRY_ORG`, `SENTRY_PROJECT`, and the secret `SENTRY_AUTH_TOKEN` in the deployment build environment to upload source maps. The SDK omits user context, cookies, request bodies, headers, and URL query values. Exception messages and stack traces are still sent and may contain values if application code embeds them. Keep the auth token out of source control.
+CNIC document checks run on the Node.js server with `sharp`, `pdf-to-img`, and Tesseract.js. English OCR data is bundled in the app; CNIC images are not sent to a hosted OCR or language-model API. Set `CNIC_FINGERPRINT_SECRET` to a random value of at least 32 characters (`openssl rand -hex 32`) in local and deployment secrets. The server uses it to create a unique HMAC fingerprint for duplicate checks. Environments connected to the same database must use the same secret so a CNIC cannot produce different fingerprints across environments. `CNIC_MIN_LAPLACIAN_VARIANCE` can tune blur detection; calibrate it with representative, consented CNIC samples before production. These automated checks do not contact NADRA or perform biometric matching.
 
 ## Database development
 
@@ -73,21 +71,19 @@ The seed contains only four packages and eight Multan areas. It does not invent 
 
 ## Hosted services
 
-The hosted Supabase project is already created and seeded. At the last check it contained four package rows and eight Multan areas, with row-level security enabled on the core tables. The current lister onboarding does not require identity documents or staff approval. The private verification bucket and records from earlier versions remain private and are not part of the current signup flow.
+The hosted Supabase project is already created and seeded. At the last check it contained four package rows and eight Multan areas, with row-level security enabled on the core tables. The private `verification-docs` bucket holds original uploads only during processing, then stores normalized private sides and the cropped portrait. CNIC values, OCR fields, and HMAC fingerprints are readable only by the account owner and authorized admins; only the boolean document-check badge is exposed on an approved public lister profile.
+
+The public `/privacy` page describes the CNIC data collected, verification limits, access, and current retention behavior. The upload flow links to it and requires consent before sending files.
 
 The Supabase project uses email confirmation and a branded signup email. Custom SMTP is configured with a Gmail sender in the Supabase dashboard; its app password is stored only there. Supabase displayed a warning that a personal mail provider may have weaker deliverability. Check the Auth logs and test confirmation with a mailbox you control before public signup.
 
 Supabase Auth’s Site URL is `https://basera-rho.vercel.app`; callback allowlist entries cover that production URL, Vercel previews and localhost. A custom Basera website domain is not configured yet. See [`docs/supabase-auth-setup.md`](docs/supabase-auth-setup.md) for the current values and the later domain update.
 
-The app uses the public Supabase URL and anon key for normal requests. In Vercel’s Startups9 project, the Preview environment has branch-scoped values for `feat/basera-first-issues-auth-dashboard`; the public URL and anon key are also present in Production. `SUPABASE_SERVICE_ROLE_KEY` is stored as a Secret in Production and for this PR’s Preview branch only. Vercel redeploys of the current Production build and this PR Preview completed successfully after the change. Keep the key server-only; never expose it through a `NEXT_PUBLIC_` variable or browser code. The hosted Supabase project has database SSL enforcement enabled and is in Tokyo (`ap-northeast-1`); the owner chose to keep it there for now. Moving it to Mumbai or Singapore requires a new project and a coordinated migration. The latest Security Advisor check showed remaining warnings, including leaked-password protection being unavailable on the Free plan and multiple-permissive-policy advisories. Review those findings before claiming a warning-free setup.
+The app uses the public Supabase URL and anon key for normal requests. Set `SUPABASE_SERVICE_ROLE_KEY` only as a server-side deployment secret; never expose it through a `NEXT_PUBLIC_` variable or browser code. Deployments connected to the same Supabase project must share the same `CNIC_FINGERPRINT_SECRET` so duplicate checks produce consistent fingerprints. Apply database migrations only to the intended Supabase project and review pending migrations before pushing them. The hosted Supabase project has database SSL enforcement enabled and is in Tokyo (`ap-northeast-1`); the owner chose to keep it there for now. Moving it to Mumbai or Singapore requires a new project and a coordinated migration. The latest Security Advisor check showed remaining warnings, including leaked-password protection being unavailable on the Free plan and multiple-permissive-policy advisories. Review those findings before claiming a warning-free setup.
 
 ## Access design
 
-Row-level security applies to every application table. Public queries use the `active_listings` view and approved lister profile fields; exact street addresses, photo capture coordinates, CNIC verification state, and CNIC images stay private. Atomic database functions handle lister onboarding, profile verification uploads, listing publishing, visit booking, visit responses, approvals, and view counting. Contact phone access is limited to the lister connected to a renter’s enquiry after the renter explicitly shares it. Public lister profiles show only a profile name, introduction, and active rental homes.
-
-## Launch polish
-
-The app includes global loading, not-found, and error screens; public-page metadata and sitemap routes; privacy and terms pages; and optional Sentry instrumentation. These code changes do not configure a custom domain, enable hosted database backups, create a Sentry project, or provide a support mailbox. Verify those hosted-service settings before public launch. Supabase database backups do not include Storage objects, so listing and verification-file recovery needs a separate plan.
+Row-level security applies to every application table. Public queries use the `active_listings` view and approved lister profile fields; exact street addresses, photo capture coordinates, CNIC data, and CNIC images stay private. A server-only database function atomically saves checked documents and rejects duplicate CNIC fingerprints. Listing publishing requires a completed document check. Other atomic database functions handle lister onboarding, listing updates, visit booking, visit responses, approvals, and view counting. Contact phone access is limited to the lister connected to a renter’s enquiry after the renter explicitly shares it. Public lister profiles show only a profile name, introduction, active rental homes, and the CNIC document-check badge.
 
 ## Validation
 
